@@ -2029,7 +2029,7 @@ export default function TradeMap() {
           </div>
         </div>
 
-        <TradeStatistics />
+        <TradeStatistics selectedCountry={selectedCountry} />
       </div>
     </section>
   );
