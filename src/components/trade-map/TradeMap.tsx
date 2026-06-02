@@ -473,6 +473,7 @@ type AnimatedFlowIcon = {
   startTime: number | null;
   tx: number;
   ty: number;
+  maxOpacity: number;
 };
 
 type FlowTier = 'large' | 'medium' | 'small' | 'tiny';
@@ -1118,16 +1119,18 @@ export default function TradeMap() {
       const arrowSize = tier === 'small' || tier === 'tiny' ? 10 : 8;
       const arrowGroup = movingIcon.append("g").attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
 
+      const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : 0.35;
+      const arrowStrokeColor = tier === 'large' ? tierColors[tier].primary : "#ffffff";
       arrowGroup.append("path")
         .attr("d", getArrowPath(tier, arrowSize))
-        .attr("fill", tierColors[tier].secondary)
-        .attr("fill-opacity", 0.35)
-        .attr("stroke", "#ffffff")
-        .attr("stroke-opacity", 0.5)
+        .attr("fill", tierColors[tier].primary)
+        .attr("fill-opacity", arrowMaxOpacity)
+        .attr("stroke", arrowStrokeColor)
+        .attr("stroke-opacity", 1)
         .attr("stroke-width", 0.8)
         .attr("stroke-linejoin", "round");
 
-      animatedIcons.push({ delay, duration, fx, fy, movingIcon, mx, my, startTime: null, tx, ty });
+      animatedIcons.push({ delay, duration, fx, fy, movingIcon, mx, my, startTime: null, tx, ty, maxOpacity: arrowMaxOpacity });
 
       flowPathGroup.append("path")
         .attr("d", pathD)
@@ -1169,7 +1172,7 @@ export default function TradeMap() {
       const fadeStep = () => {
         fadeItems.each(function(_, i) {
           if (i === fadeIdx) {
-            (this as SVGGElement).style.opacity = "0.6";
+            (this as SVGGElement).style.opacity = "0.85";
           }
         });
         fadeIdx++;
@@ -1208,7 +1211,7 @@ export default function TradeMap() {
 
           const node = iconNodes[i];
           node.style.transform = `translate(${px}px, ${py}px) rotate(${angle}deg)`;
-          node.style.opacity = progress < 0.15 ? `${(progress / 0.15) * 0.6}` : progress > 0.85 ? `${((1 - progress) / 0.15) * 0.6}` : "0.6";
+          node.style.opacity = progress < 0.15 ? `${(progress / 0.15) * icon.maxOpacity}` : progress > 0.85 ? `${((1 - progress) / 0.15) * icon.maxOpacity}` : String(icon.maxOpacity);
         }
 
         animationFrameIdRef.current = requestAnimationFrame(animateAllIcons);
@@ -1383,12 +1386,14 @@ export default function TradeMap() {
       const arrowGroup = movingIcon.append("g")
         .attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
 
+      const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : 0.35;
+      const arrowStrokeColor = tier === 'large' ? tierColors[tier].primary : "#ffffff";
       arrowGroup.append("path")
         .attr("d", getArrowPath(tier, arrowSize))
-        .attr("fill", tierColors[tier].secondary)
-        .attr("fill-opacity", 0.35)
-        .attr("stroke", "#ffffff")
-        .attr("stroke-opacity", 0.5)
+        .attr("fill", tierColors[tier].primary)
+        .attr("fill-opacity", arrowMaxOpacity)
+        .attr("stroke", arrowStrokeColor)
+        .attr("stroke-opacity", 1)
         .attr("stroke-width", 0.8)
         .attr("stroke-linejoin", "round");
 
@@ -1403,6 +1408,7 @@ export default function TradeMap() {
         startTime: null,
         tx,
         ty,
+        maxOpacity: arrowMaxOpacity,
       });
 
       // Invisible interaction area for hover
@@ -1463,7 +1469,7 @@ export default function TradeMap() {
 
           const node = iconNodes[i];
           node.style.transform = `translate(${px}px, ${py}px) rotate(${angle}deg)`;
-          node.style.opacity = progress < 0.15 ? `${(progress / 0.15) * 0.6}` : progress > 0.85 ? `${((1 - progress) / 0.15) * 0.6}` : "0.6";
+          node.style.opacity = progress < 0.15 ? `${(progress / 0.15) * icon.maxOpacity}` : progress > 0.85 ? `${((1 - progress) / 0.15) * icon.maxOpacity}` : String(icon.maxOpacity);
         }
 
         animationFrameIdRef.current = requestAnimationFrame(animateAllIcons);
