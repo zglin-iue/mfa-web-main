@@ -1,11 +1,3 @@
-{
-  "version": "0.0.1",
-  "autoPort": true,
-  "configurations": [
-    {
-      "name": "dev",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["next", "dev"]
-    }
-  ]
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3ee079b9501a79ddeade9b9c3b4cbf8adef190759dae0c982b439728e8a5f0fb
+size 176
