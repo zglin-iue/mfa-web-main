@@ -1,0 +1,5672 @@
+[
+  {
+    "year": 2005,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 1001415.370415945,
+    "embodied_imports_kgco2e": 12896674.39075502,
+    "net_embodied_exports_kgco2e": -11895259.02033907
+  },
+  {
+    "year": 2005,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 40511.97985220401,
+    "embodied_imports_kgco2e": 1251739.850724313,
+    "net_embodied_exports_kgco2e": -1211227.870872109
+  },
+  {
+    "year": 2005,
+    "location_code": "ANT",
+    "embodied_exports_kgco2e": 2334169.270704351,
+    "embodied_imports_kgco2e": 440369873.6572683,
+    "net_embodied_exports_kgco2e": -438035704.386564
+  },
+  {
+    "year": 2005,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 863394.3507390667,
+    "embodied_imports_kgco2e": 1018300.878131334,
+    "net_embodied_exports_kgco2e": -154906.5273922672
+  },
+  {
+    "year": 2005,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 15147.10391979781,
+    "embodied_imports_kgco2e": 68145.5457971598,
+    "net_embodied_exports_kgco2e": -52998.44187736198
+  },
+  {
+    "year": 2005,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 124015840.1109592,
+    "embodied_imports_kgco2e": 98180434.18760382,
+    "net_embodied_exports_kgco2e": 25835405.92335539
+  },
+  {
+    "year": 2005,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 27152.02066032079,
+    "net_embodied_exports_kgco2e": -27152.02066032079
+  },
+  {
+    "year": 2005,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 101903037736.4234,
+    "embodied_imports_kgco2e": 11273873867.0667,
+    "net_embodied_exports_kgco2e": 90629163869.35672
+  },
+  {
+    "year": 2005,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 1042440.483527457,
+    "embodied_imports_kgco2e": 3737563.154173696,
+    "net_embodied_exports_kgco2e": -2695122.670646239
+  },
+  {
+    "year": 2005,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 50480.5008469497,
+    "net_embodied_exports_kgco2e": -50480.5008469497
+  },
+  {
+    "year": 2005,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 29507142.65079214,
+    "embodied_imports_kgco2e": 128367295.1696208,
+    "net_embodied_exports_kgco2e": -98860152.51882869
+  },
+  {
+    "year": 2005,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 49482569024.18436,
+    "embodied_imports_kgco2e": 95295527046.07224,
+    "net_embodied_exports_kgco2e": -45812958021.88788
+  },
+  {
+    "year": 2005,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 817552.7945000001,
+    "embodied_imports_kgco2e": 67466.5856816008,
+    "net_embodied_exports_kgco2e": 750086.2088183992
+  },
+  {
+    "year": 2005,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 7162688.029485015,
+    "embodied_imports_kgco2e": 98248036.51285945,
+    "net_embodied_exports_kgco2e": -91085348.48337443
+  },
+  {
+    "year": 2005,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 33919771.07847395,
+    "embodied_imports_kgco2e": 125667145.2665607,
+    "net_embodied_exports_kgco2e": -91747374.18808672
+  },
+  {
+    "year": 2005,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 489401.6649871559,
+    "embodied_imports_kgco2e": 8586197.95726012,
+    "net_embodied_exports_kgco2e": -8096796.292272964
+  },
+  {
+    "year": 2005,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 621037.7406884879,
+    "embodied_imports_kgco2e": 4470095.551830302,
+    "net_embodied_exports_kgco2e": -3849057.811141814
+  },
+  {
+    "year": 2005,
+    "location_code": "HMD",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 7003.758506859084,
+    "net_embodied_exports_kgco2e": -7003.758506859084
+  },
+  {
+    "year": 2005,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 3827312966.693688,
+    "embodied_imports_kgco2e": 4015561936.238615,
+    "net_embodied_exports_kgco2e": -188248969.5449271
+  },
+  {
+    "year": 2005,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 27924667042.9323,
+    "embodied_imports_kgco2e": 28287582293.90465,
+    "net_embodied_exports_kgco2e": -362915250.9723549
+  },
+  {
+    "year": 2005,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 28406529972.73674,
+    "embodied_imports_kgco2e": 46599985845.07444,
+    "net_embodied_exports_kgco2e": -18193455872.3377
+  },
+  {
+    "year": 2005,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 265003.176315752,
+    "embodied_imports_kgco2e": 429249.1407555211,
+    "net_embodied_exports_kgco2e": -164245.964439769
+  },
+  {
+    "year": 2005,
+    "location_code": "MYT",
+    "embodied_exports_kgco2e": 365364.5140087215,
+    "embodied_imports_kgco2e": 10872712.26173856,
+    "net_embodied_exports_kgco2e": -10507347.74772984
+  },
+  {
+    "year": 2005,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 879211.6508434337,
+    "embodied_imports_kgco2e": 74440584.93289208,
+    "net_embodied_exports_kgco2e": -73561373.28204866
+  },
+  {
+    "year": 2005,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 5349.909024172201,
+    "embodied_imports_kgco2e": 240668.5167063333,
+    "net_embodied_exports_kgco2e": -235318.6076821611
+  },
+  {
+    "year": 2005,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 127596.1496562148,
+    "net_embodied_exports_kgco2e": -127596.1496562148
+  },
+  {
+    "year": 2005,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 1207280.102371469,
+    "embodied_imports_kgco2e": 67480663.58398771,
+    "net_embodied_exports_kgco2e": -66273383.48161624
+  },
+  {
+    "year": 2005,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 22132309474.36532,
+    "embodied_imports_kgco2e": 51608106049.63531,
+    "net_embodied_exports_kgco2e": -29475796575.26999
+  },
+  {
+    "year": 2005,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 114331773844.2128,
+    "embodied_imports_kgco2e": 63016632325.94439,
+    "net_embodied_exports_kgco2e": 51315141518.26836
+  },
+  {
+    "year": 2005,
+    "location_code": "SCG",
+    "embodied_exports_kgco2e": 2635596841.718624,
+    "embodied_imports_kgco2e": 597412375.0101877,
+    "net_embodied_exports_kgco2e": 2038184466.708436
+  },
+  {
+    "year": 2005,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 55694.99877795588,
+    "embodied_imports_kgco2e": 429644.9258666531,
+    "net_embodied_exports_kgco2e": -373949.9270886972
+  },
+  {
+    "year": 2005,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 3095.20188071316,
+    "embodied_imports_kgco2e": 564295.8963957217,
+    "net_embodied_exports_kgco2e": -561200.6945150086
+  },
+  {
+    "year": 2005,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 64003.40617020649,
+    "embodied_imports_kgco2e": 2668202.930613319,
+    "net_embodied_exports_kgco2e": -2604199.524443113
+  },
+  {
+    "year": 2005,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 533861.8504741979,
+    "embodied_imports_kgco2e": 1930765.38045518,
+    "net_embodied_exports_kgco2e": -1396903.529980982
+  },
+  {
+    "year": 2005,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 61444.60881378758,
+    "embodied_imports_kgco2e": 1546767.99985249,
+    "net_embodied_exports_kgco2e": -1485323.391038703
+  },
+  {
+    "year": 2005,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 25396607451.08575,
+    "embodied_imports_kgco2e": 74058162179.02663,
+    "net_embodied_exports_kgco2e": -48661554727.94088
+  },
+  {
+    "year": 2005,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 7391971.418745718,
+    "embodied_imports_kgco2e": 416374996.6693153,
+    "net_embodied_exports_kgco2e": -408983025.2505696
+  },
+  {
+    "year": 2005,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 103476.4697546911,
+    "net_embodied_exports_kgco2e": -103476.4697546911
+  },
+  {
+    "year": 2006,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 3203490.975913391,
+    "embodied_imports_kgco2e": 11950182.89573695,
+    "net_embodied_exports_kgco2e": -8746691.91982356
+  },
+  {
+    "year": 2006,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 98150.7410448792,
+    "embodied_imports_kgco2e": 1699393.163348272,
+    "net_embodied_exports_kgco2e": -1601242.422303393
+  },
+  {
+    "year": 2006,
+    "location_code": "ANT",
+    "embodied_exports_kgco2e": 39402656.75125739,
+    "embodied_imports_kgco2e": 8220410.036379622,
+    "net_embodied_exports_kgco2e": 31182246.71487777
+  },
+  {
+    "year": 2006,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 3652976.65744479,
+    "embodied_imports_kgco2e": 2475809.298839105,
+    "net_embodied_exports_kgco2e": 1177167.358605685
+  },
+  {
+    "year": 2006,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 68.96876872076797,
+    "net_embodied_exports_kgco2e": -68.96876872076797
+  },
+  {
+    "year": 2006,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 40776.83163369117,
+    "embodied_imports_kgco2e": 78601.55125563395,
+    "net_embodied_exports_kgco2e": -37824.71962194279
+  },
+  {
+    "year": 2006,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 129505340.0657711,
+    "embodied_imports_kgco2e": 947475128.5628124,
+    "net_embodied_exports_kgco2e": -817969788.4970413
+  },
+  {
+    "year": 2006,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 120000666046.1051,
+    "embodied_imports_kgco2e": 13225841403.61009,
+    "net_embodied_exports_kgco2e": 106774824642.495
+  },
+  {
+    "year": 2006,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 196318.465784816,
+    "embodied_imports_kgco2e": 2951709.843376441,
+    "net_embodied_exports_kgco2e": -2755391.377591625
+  },
+  {
+    "year": 2006,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 177940.0327681178,
+    "net_embodied_exports_kgco2e": -177940.0327681178
+  },
+  {
+    "year": 2006,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 90733369.58654012,
+    "embodied_imports_kgco2e": 218652837.2463567,
+    "net_embodied_exports_kgco2e": -127919467.6598166
+  },
+  {
+    "year": 2006,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 61907442808.5123,
+    "embodied_imports_kgco2e": 129966777425.3259,
+    "net_embodied_exports_kgco2e": -68059334616.81363
+  },
+  {
+    "year": 2006,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 2992690.713246386,
+    "embodied_imports_kgco2e": 30277336.26407392,
+    "net_embodied_exports_kgco2e": -27284645.55082753
+  },
+  {
+    "year": 2006,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 12148620.310386,
+    "embodied_imports_kgco2e": 94955581.87310691,
+    "net_embodied_exports_kgco2e": -82806961.56272091
+  },
+  {
+    "year": 2006,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 3398528.445170796,
+    "embodied_imports_kgco2e": 9248771.453455783,
+    "net_embodied_exports_kgco2e": -5850243.008284988
+  },
+  {
+    "year": 2006,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 351391.3182964041,
+    "embodied_imports_kgco2e": 4971553.973962024,
+    "net_embodied_exports_kgco2e": -4620162.655665619
+  },
+  {
+    "year": 2006,
+    "location_code": "HMD",
+    "embodied_exports_kgco2e": 3919.928,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 3919.928
+  },
+  {
+    "year": 2006,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 4223301189.499416,
+    "embodied_imports_kgco2e": 5969600995.530564,
+    "net_embodied_exports_kgco2e": -1746299806.031148
+  },
+  {
+    "year": 2006,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 32255531767.67372,
+    "embodied_imports_kgco2e": 30957891965.75196,
+    "net_embodied_exports_kgco2e": 1297639801.921761
+  },
+  {
+    "year": 2006,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 55568740379.45205,
+    "embodied_imports_kgco2e": 57113402881.14681,
+    "net_embodied_exports_kgco2e": -1544662501.694763
+  },
+  {
+    "year": 2006,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 42.201,
+    "embodied_imports_kgco2e": 150484.5832806238,
+    "net_embodied_exports_kgco2e": -150442.3822806238
+  },
+  {
+    "year": 2006,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 24975.42672742436,
+    "embodied_imports_kgco2e": 394138.8989631878,
+    "net_embodied_exports_kgco2e": -369163.4722357634
+  },
+  {
+    "year": 2006,
+    "location_code": "MYT",
+    "embodied_exports_kgco2e": 411816.6237160322,
+    "embodied_imports_kgco2e": 20337253.52758376,
+    "net_embodied_exports_kgco2e": -19925436.90386772
+  },
+  {
+    "year": 2006,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 1477410.649163673,
+    "embodied_imports_kgco2e": 82738784.96707982,
+    "net_embodied_exports_kgco2e": -81261374.31791614
+  },
+  {
+    "year": 2006,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 47302.40125969969,
+    "embodied_imports_kgco2e": 183199.8802732258,
+    "net_embodied_exports_kgco2e": -135897.4790135261
+  },
+  {
+    "year": 2006,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 73745.97141847704,
+    "net_embodied_exports_kgco2e": -73745.97141847704
+  },
+  {
+    "year": 2006,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 1499025.312708816,
+    "embodied_imports_kgco2e": 64455068.0125336,
+    "net_embodied_exports_kgco2e": -62956042.69982478
+  },
+  {
+    "year": 2006,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 26074260078.90059,
+    "embodied_imports_kgco2e": 60776524509.82175,
+    "net_embodied_exports_kgco2e": -34702264430.92117
+  },
+  {
+    "year": 2006,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 131933057377.6366,
+    "embodied_imports_kgco2e": 79506516210.39307,
+    "net_embodied_exports_kgco2e": 52426541167.2435
+  },
+  {
+    "year": 2006,
+    "location_code": "SCG",
+    "embodied_exports_kgco2e": 1508135300.329724,
+    "embodied_imports_kgco2e": 25067231.63178739,
+    "net_embodied_exports_kgco2e": 1483068068.697937
+  },
+  {
+    "year": 2006,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 95557.84241226099,
+    "embodied_imports_kgco2e": 4157636.13365498,
+    "net_embodied_exports_kgco2e": -4062078.291242719
+  },
+  {
+    "year": 2006,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 167227.930604878,
+    "embodied_imports_kgco2e": 809347.5208432091,
+    "net_embodied_exports_kgco2e": -642119.5902383311
+  },
+  {
+    "year": 2006,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 2291928.682839996,
+    "embodied_imports_kgco2e": 4279025.548303214,
+    "net_embodied_exports_kgco2e": -1987096.865463218
+  },
+  {
+    "year": 2006,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 1159626.441983603,
+    "embodied_imports_kgco2e": 1844109.713409796,
+    "net_embodied_exports_kgco2e": -684483.2714261925
+  },
+  {
+    "year": 2006,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 21202.91868188573,
+    "embodied_imports_kgco2e": 3764946.083798209,
+    "net_embodied_exports_kgco2e": -3743743.165116324
+  },
+  {
+    "year": 2006,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 28773993475.64848,
+    "embodied_imports_kgco2e": 83236242019.60994,
+    "net_embodied_exports_kgco2e": -54462248543.96146
+  },
+  {
+    "year": 2006,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 6532052.656593728,
+    "embodied_imports_kgco2e": 250232367.6959347,
+    "net_embodied_exports_kgco2e": -243700315.039341
+  },
+  {
+    "year": 2006,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 12266.41514013387,
+    "embodied_imports_kgco2e": 177013.5280009839,
+    "net_embodied_exports_kgco2e": -164747.11286085
+  },
+  {
+    "year": 2007,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 4601230.489449044,
+    "embodied_imports_kgco2e": 11557069.85121423,
+    "net_embodied_exports_kgco2e": -6955839.361765186
+  },
+  {
+    "year": 2007,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 83115.52939257088,
+    "embodied_imports_kgco2e": 1335812.356353604,
+    "net_embodied_exports_kgco2e": -1252696.826961033
+  },
+  {
+    "year": 2007,
+    "location_code": "ANT",
+    "embodied_exports_kgco2e": 16542828.36937863,
+    "embodied_imports_kgco2e": 8755336.201013505,
+    "net_embodied_exports_kgco2e": 7787492.168365128
+  },
+  {
+    "year": 2007,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 51608.93107352713,
+    "embodied_imports_kgco2e": 757174.6447516725,
+    "net_embodied_exports_kgco2e": -705565.7136781454
+  },
+  {
+    "year": 2007,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 2330.246693658863,
+    "net_embodied_exports_kgco2e": -2330.246693658863
+  },
+  {
+    "year": 2007,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 5499.584130031504,
+    "embodied_imports_kgco2e": 702918.2618054668,
+    "net_embodied_exports_kgco2e": -697418.6776754353
+  },
+  {
+    "year": 2007,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 11205775.76223248,
+    "embodied_imports_kgco2e": 184819428.8226876,
+    "net_embodied_exports_kgco2e": -173613653.0604551
+  },
+  {
+    "year": 2007,
+    "location_code": "BVT",
+    "embodied_exports_kgco2e": 551383.26,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 551383.26
+  },
+  {
+    "year": 2007,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 127147282173.7753,
+    "embodied_imports_kgco2e": 10698334121.74692,
+    "net_embodied_exports_kgco2e": 116448948052.0284
+  },
+  {
+    "year": 2007,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 1107803.673959753,
+    "embodied_imports_kgco2e": 4152643.695212935,
+    "net_embodied_exports_kgco2e": -3044840.021253182
+  },
+  {
+    "year": 2007,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 677392.5805272881,
+    "net_embodied_exports_kgco2e": -677392.5805272881
+  },
+  {
+    "year": 2007,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 1169175.327982775,
+    "embodied_imports_kgco2e": 319980716.8273385,
+    "net_embodied_exports_kgco2e": -318811541.4993557
+  },
+  {
+    "year": 2007,
+    "location_code": "ESH",
+    "embodied_exports_kgco2e": 1785286.71,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 1785286.71
+  },
+  {
+    "year": 2007,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 51371486870.71185,
+    "embodied_imports_kgco2e": 127014388181.8299,
+    "net_embodied_exports_kgco2e": -75642901311.11801
+  },
+  {
+    "year": 2007,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 12016.38892610854,
+    "net_embodied_exports_kgco2e": -12016.38892610854
+  },
+  {
+    "year": 2007,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 1884430.437821194,
+    "embodied_imports_kgco2e": 46076349.55572249,
+    "net_embodied_exports_kgco2e": -44191919.1179013
+  },
+  {
+    "year": 2007,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 50694216.76851165,
+    "embodied_imports_kgco2e": 103715701.4157276,
+    "net_embodied_exports_kgco2e": -53021484.64721594
+  },
+  {
+    "year": 2007,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 138195.6101381054,
+    "embodied_imports_kgco2e": 6551508.884855303,
+    "net_embodied_exports_kgco2e": -6413313.274717198
+  },
+  {
+    "year": 2007,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 218032.8858074715,
+    "embodied_imports_kgco2e": 5165998.98704469,
+    "net_embodied_exports_kgco2e": -4947966.101237219
+  },
+  {
+    "year": 2007,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 4606261925.870542,
+    "embodied_imports_kgco2e": 6794546695.390193,
+    "net_embodied_exports_kgco2e": -2188284769.519651
+  },
+  {
+    "year": 2007,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 31740457367.36542,
+    "embodied_imports_kgco2e": 31316720469.26336,
+    "net_embodied_exports_kgco2e": 423736898.1020584
+  },
+  {
+    "year": 2007,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 41644438798.2318,
+    "embodied_imports_kgco2e": 53783493156.84634,
+    "net_embodied_exports_kgco2e": -12139054358.61453
+  },
+  {
+    "year": 2007,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 21.033,
+    "embodied_imports_kgco2e": 413.9445676953497,
+    "net_embodied_exports_kgco2e": -392.9115676953497
+  },
+  {
+    "year": 2007,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 19995.81320560151,
+    "embodied_imports_kgco2e": 198790.8165432243,
+    "net_embodied_exports_kgco2e": -178795.0033376228
+  },
+  {
+    "year": 2007,
+    "location_code": "MYT",
+    "embodied_exports_kgco2e": 272022.4717540764,
+    "embodied_imports_kgco2e": 17602718.16859043,
+    "net_embodied_exports_kgco2e": -17330695.69683636
+  },
+  {
+    "year": 2007,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 942839.1889854745,
+    "embodied_imports_kgco2e": 55020888.1513627,
+    "net_embodied_exports_kgco2e": -54078048.96237723
+  },
+  {
+    "year": 2007,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 11953.31255411604,
+    "embodied_imports_kgco2e": 261243.2647603281,
+    "net_embodied_exports_kgco2e": -249289.9522062121
+  },
+  {
+    "year": 2007,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 55102.7800896906,
+    "net_embodied_exports_kgco2e": -55102.7800896906
+  },
+  {
+    "year": 2007,
+    "location_code": "PCN",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2007,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 149248.0212745639,
+    "embodied_imports_kgco2e": 41654726.63981578,
+    "net_embodied_exports_kgco2e": -41505478.61854122
+  },
+  {
+    "year": 2007,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 22707139776.90459,
+    "embodied_imports_kgco2e": 51339513439.13972,
+    "net_embodied_exports_kgco2e": -28632373662.23513
+  },
+  {
+    "year": 2007,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 128896521351.9926,
+    "embodied_imports_kgco2e": 75482790569.4158,
+    "net_embodied_exports_kgco2e": 53413730782.57681
+  },
+  {
+    "year": 2007,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 224202.4749670716,
+    "embodied_imports_kgco2e": 541470.7887553256,
+    "net_embodied_exports_kgco2e": -317268.313788254
+  },
+  {
+    "year": 2007,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 10941.17138825617,
+    "embodied_imports_kgco2e": 1175263.99906429,
+    "net_embodied_exports_kgco2e": -1164322.827676034
+  },
+  {
+    "year": 2007,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 1966758.691662592,
+    "embodied_imports_kgco2e": 4529140.248455105,
+    "net_embodied_exports_kgco2e": -2562381.556792513
+  },
+  {
+    "year": 2007,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 483780.4644460515,
+    "embodied_imports_kgco2e": 3501336.913198542,
+    "net_embodied_exports_kgco2e": -3017556.448752491
+  },
+  {
+    "year": 2007,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 15727.99572246842,
+    "net_embodied_exports_kgco2e": -15727.99572246842
+  },
+  {
+    "year": 2007,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 25127846874.04259,
+    "embodied_imports_kgco2e": 76019718711.45438,
+    "net_embodied_exports_kgco2e": -50891871837.41179
+  },
+  {
+    "year": 2007,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 6734524.309728236,
+    "embodied_imports_kgco2e": 73838123.54965158,
+    "net_embodied_exports_kgco2e": -67103599.23992334
+  },
+  {
+    "year": 2007,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 127318.1205454458,
+    "net_embodied_exports_kgco2e": -127318.1205454458
+  },
+  {
+    "year": 2008,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 2523344.33123103,
+    "embodied_imports_kgco2e": 9119033.236065881,
+    "net_embodied_exports_kgco2e": -6595688.904834852
+  },
+  {
+    "year": 2008,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 44010.30820602449,
+    "embodied_imports_kgco2e": 1970277.968628109,
+    "net_embodied_exports_kgco2e": -1926267.660422085
+  },
+  {
+    "year": 2008,
+    "location_code": "ANT",
+    "embodied_exports_kgco2e": 2205978.283993643,
+    "embodied_imports_kgco2e": 22431887.08425812,
+    "net_embodied_exports_kgco2e": -20225908.80026447
+  },
+  {
+    "year": 2008,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 304358.7172526626,
+    "embodied_imports_kgco2e": 6798721.541822922,
+    "net_embodied_exports_kgco2e": -6494362.82457026
+  },
+  {
+    "year": 2008,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 345.4899508417316,
+    "net_embodied_exports_kgco2e": -345.4899508417316
+  },
+  {
+    "year": 2008,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 18758.2464793675,
+    "embodied_imports_kgco2e": 715481.6028803518,
+    "net_embodied_exports_kgco2e": -696723.3564009843
+  },
+  {
+    "year": 2008,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 152513804.2683672,
+    "embodied_imports_kgco2e": 752865911.2265137,
+    "net_embodied_exports_kgco2e": -600352106.9581466
+  },
+  {
+    "year": 2008,
+    "location_code": "BVT",
+    "embodied_exports_kgco2e": 532563.768,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 532563.768
+  },
+  {
+    "year": 2008,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 44.5417,
+    "embodied_imports_kgco2e": 44562.56923665597,
+    "net_embodied_exports_kgco2e": -44518.02753665597
+  },
+  {
+    "year": 2008,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 132208206834.6838,
+    "embodied_imports_kgco2e": 12491182273.9745,
+    "net_embodied_exports_kgco2e": 119717024560.7093
+  },
+  {
+    "year": 2008,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 52236.61276325805,
+    "embodied_imports_kgco2e": 3749415.399900628,
+    "net_embodied_exports_kgco2e": -3697178.78713737
+  },
+  {
+    "year": 2008,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 134870.7511590593,
+    "net_embodied_exports_kgco2e": -134870.7511590593
+  },
+  {
+    "year": 2008,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 4066182.413861282,
+    "embodied_imports_kgco2e": 364198544.5629676,
+    "net_embodied_exports_kgco2e": -360132362.1491063
+  },
+  {
+    "year": 2008,
+    "location_code": "ESH",
+    "embodied_exports_kgco2e": 1241304.675,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 1241304.675
+  },
+  {
+    "year": 2008,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 82443856454.46326,
+    "embodied_imports_kgco2e": 137968548053.9205,
+    "net_embodied_exports_kgco2e": -55524691599.45724
+  },
+  {
+    "year": 2008,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 3572.547312836615,
+    "net_embodied_exports_kgco2e": -3572.547312836615
+  },
+  {
+    "year": 2008,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 9951077.305500437,
+    "embodied_imports_kgco2e": 16542646.45034292,
+    "net_embodied_exports_kgco2e": -6591569.144842479
+  },
+  {
+    "year": 2008,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 28740315.38961294,
+    "embodied_imports_kgco2e": 145546146.9025817,
+    "net_embodied_exports_kgco2e": -116805831.5129687
+  },
+  {
+    "year": 2008,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 224002.2939912879,
+    "embodied_imports_kgco2e": 6712950.585080511,
+    "net_embodied_exports_kgco2e": -6488948.291089223
+  },
+  {
+    "year": 2008,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 449723.3357960504,
+    "embodied_imports_kgco2e": 4588620.107425026,
+    "net_embodied_exports_kgco2e": -4138896.771628975
+  },
+  {
+    "year": 2008,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 6946737588.078222,
+    "embodied_imports_kgco2e": 6704595607.668129,
+    "net_embodied_exports_kgco2e": 242141980.4100933
+  },
+  {
+    "year": 2008,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 3519535.36491224,
+    "embodied_imports_kgco2e": 2361218.083832474,
+    "net_embodied_exports_kgco2e": 1158317.281079766
+  },
+  {
+    "year": 2008,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 29992288461.11863,
+    "embodied_imports_kgco2e": 31652956174.69766,
+    "net_embodied_exports_kgco2e": -1660667713.579029
+  },
+  {
+    "year": 2008,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 52269108740.20862,
+    "embodied_imports_kgco2e": 67369061564.8483,
+    "net_embodied_exports_kgco2e": -15099952824.63969
+  },
+  {
+    "year": 2008,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 3170.706990528472,
+    "embodied_imports_kgco2e": 304.3027232094893,
+    "net_embodied_exports_kgco2e": 2866.404267318983
+  },
+  {
+    "year": 2008,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 25472.205,
+    "embodied_imports_kgco2e": 260702.5311335976,
+    "net_embodied_exports_kgco2e": -235230.3261335976
+  },
+  {
+    "year": 2008,
+    "location_code": "MYT",
+    "embodied_exports_kgco2e": 340683.2477918103,
+    "embodied_imports_kgco2e": 21922672.18804971,
+    "net_embodied_exports_kgco2e": -21581988.9402579
+  },
+  {
+    "year": 2008,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 1280115.693962084,
+    "embodied_imports_kgco2e": 99558995.99732645,
+    "net_embodied_exports_kgco2e": -98278880.30336437
+  },
+  {
+    "year": 2008,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 10476.06862114942,
+    "embodied_imports_kgco2e": 383421.7512848279,
+    "net_embodied_exports_kgco2e": -372945.6826636785
+  },
+  {
+    "year": 2008,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 272097.2848248977,
+    "embodied_imports_kgco2e": 522183.1775486481,
+    "net_embodied_exports_kgco2e": -250085.8927237504
+  },
+  {
+    "year": 2008,
+    "location_code": "PCN",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 4082.540348320703,
+    "net_embodied_exports_kgco2e": -4082.540348320703
+  },
+  {
+    "year": 2008,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 58312.2149986794,
+    "embodied_imports_kgco2e": 35087347.78264932,
+    "net_embodied_exports_kgco2e": -35029035.56765064
+  },
+  {
+    "year": 2008,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 26147730779.03123,
+    "embodied_imports_kgco2e": 57892724261.97399,
+    "net_embodied_exports_kgco2e": -31744993482.94276
+  },
+  {
+    "year": 2008,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 119704292605.9076,
+    "embodied_imports_kgco2e": 95165934042.45758,
+    "net_embodied_exports_kgco2e": 24538358563.45004
+  },
+  {
+    "year": 2008,
+    "location_code": "SGS",
+    "embodied_exports_kgco2e": 7899.839,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 7899.839
+  },
+  {
+    "year": 2008,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 439345.4482993184,
+    "embodied_imports_kgco2e": 701564.4919794402,
+    "net_embodied_exports_kgco2e": -262219.0436801218
+  },
+  {
+    "year": 2008,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 182593.8952181826,
+    "embodied_imports_kgco2e": 1105580.910110054,
+    "net_embodied_exports_kgco2e": -922987.0148918713
+  },
+  {
+    "year": 2008,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 653713.8315267236,
+    "embodied_imports_kgco2e": 4839168.371058823,
+    "net_embodied_exports_kgco2e": -4185454.539532099
+  },
+  {
+    "year": 2008,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 26208.17764610097,
+    "embodied_imports_kgco2e": 20239902.63166718,
+    "net_embodied_exports_kgco2e": -20213694.45402108
+  },
+  {
+    "year": 2008,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 5684.258500000001,
+    "embodied_imports_kgco2e": 90136.44486777743,
+    "net_embodied_exports_kgco2e": -84452.18636777744
+  },
+  {
+    "year": 2008,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 28686106655.95896,
+    "embodied_imports_kgco2e": 67709149075.7805,
+    "net_embodied_exports_kgco2e": -39023042419.82155
+  },
+  {
+    "year": 2008,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 11972360.07989994,
+    "embodied_imports_kgco2e": 141627036.3013808,
+    "net_embodied_exports_kgco2e": -129654676.2214808
+  },
+  {
+    "year": 2008,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 1715131.406051923,
+    "net_embodied_exports_kgco2e": -1715131.406051923
+  },
+  {
+    "year": 2009,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 4183199.447121561,
+    "embodied_imports_kgco2e": 9838642.951486766,
+    "net_embodied_exports_kgco2e": -5655443.504365206
+  },
+  {
+    "year": 2009,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 205583.5393702286,
+    "embodied_imports_kgco2e": 1135249.975010296,
+    "net_embodied_exports_kgco2e": -929666.4356400676
+  },
+  {
+    "year": 2009,
+    "location_code": "ANT",
+    "embodied_exports_kgco2e": 300294.6604280284,
+    "embodied_imports_kgco2e": 24062442.87531935,
+    "net_embodied_exports_kgco2e": -23762148.21489132
+  },
+  {
+    "year": 2009,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 90062.80475559118,
+    "embodied_imports_kgco2e": 977707.7200084522,
+    "net_embodied_exports_kgco2e": -887644.915252861
+  },
+  {
+    "year": 2009,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 129.521392337352,
+    "net_embodied_exports_kgco2e": -129.521392337352
+  },
+  {
+    "year": 2009,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 3016.219309265193,
+    "embodied_imports_kgco2e": 497051.796031257,
+    "net_embodied_exports_kgco2e": -494035.5767219918
+  },
+  {
+    "year": 2009,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 142137.0785809284,
+    "embodied_imports_kgco2e": 1426619767.298359,
+    "net_embodied_exports_kgco2e": -1426477630.219779
+  },
+  {
+    "year": 2009,
+    "location_code": "BVT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 3974133.257612233,
+    "net_embodied_exports_kgco2e": -3974133.257612233
+  },
+  {
+    "year": 2009,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 33107.8895,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 33107.8895
+  },
+  {
+    "year": 2009,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 92981352944.76326,
+    "embodied_imports_kgco2e": 26505643598.00941,
+    "net_embodied_exports_kgco2e": 66475709346.75385
+  },
+  {
+    "year": 2009,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 140234.6515326237,
+    "embodied_imports_kgco2e": 2191899.700008492,
+    "net_embodied_exports_kgco2e": -2051665.048475868
+  },
+  {
+    "year": 2009,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 18787.660970461,
+    "net_embodied_exports_kgco2e": -18787.660970461
+  },
+  {
+    "year": 2009,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 635785.9509709706,
+    "embodied_imports_kgco2e": 313693849.4571651,
+    "net_embodied_exports_kgco2e": -313058063.5061941
+  },
+  {
+    "year": 2009,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 68495364854.66283,
+    "embodied_imports_kgco2e": 92601896330.61682,
+    "net_embodied_exports_kgco2e": -24106531475.95399
+  },
+  {
+    "year": 2009,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 20555.95301993051,
+    "net_embodied_exports_kgco2e": -20555.95301993051
+  },
+  {
+    "year": 2009,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 4099302.951682923,
+    "embodied_imports_kgco2e": 15471195.74407989,
+    "net_embodied_exports_kgco2e": -11371892.79239696
+  },
+  {
+    "year": 2009,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 13911820.75896629,
+    "embodied_imports_kgco2e": 166831104.5157661,
+    "net_embodied_exports_kgco2e": -152919283.7567998
+  },
+  {
+    "year": 2009,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 136965.3211721946,
+    "embodied_imports_kgco2e": 6505186.422074382,
+    "net_embodied_exports_kgco2e": -6368221.100902188
+  },
+  {
+    "year": 2009,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 9398.140196865355,
+    "embodied_imports_kgco2e": 4114715.387968095,
+    "net_embodied_exports_kgco2e": -4105317.247771229
+  },
+  {
+    "year": 2009,
+    "location_code": "HMD",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 21100.50465242679,
+    "net_embodied_exports_kgco2e": -21100.50465242679
+  },
+  {
+    "year": 2009,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 8031085463.291037,
+    "embodied_imports_kgco2e": 8235499613.923995,
+    "net_embodied_exports_kgco2e": -204414150.6329584
+  },
+  {
+    "year": 2009,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 63.41230610858954,
+    "net_embodied_exports_kgco2e": -63.41230610858954
+  },
+  {
+    "year": 2009,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 17521318942.82601,
+    "embodied_imports_kgco2e": 21945768145.74416,
+    "net_embodied_exports_kgco2e": -4424449202.918148
+  },
+  {
+    "year": 2009,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 47636685682.81338,
+    "embodied_imports_kgco2e": 55817898947.81091,
+    "net_embodied_exports_kgco2e": -8181213264.997536
+  },
+  {
+    "year": 2009,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 282.2316379210903,
+    "embodied_imports_kgco2e": 24338.14780865159,
+    "net_embodied_exports_kgco2e": -24055.9161707305
+  },
+  {
+    "year": 2009,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 7565.431779233114,
+    "embodied_imports_kgco2e": 570765.1038982322,
+    "net_embodied_exports_kgco2e": -563199.6721189991
+  },
+  {
+    "year": 2009,
+    "location_code": "MYT",
+    "embodied_exports_kgco2e": 1246177.257742135,
+    "embodied_imports_kgco2e": 17254347.84632558,
+    "net_embodied_exports_kgco2e": -16008170.58858345
+  },
+  {
+    "year": 2009,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 29841649.31316847,
+    "embodied_imports_kgco2e": 78964879.77967024,
+    "net_embodied_exports_kgco2e": -49123230.46650177
+  },
+  {
+    "year": 2009,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 48336.96261374238,
+    "embodied_imports_kgco2e": 450118.3029930445,
+    "net_embodied_exports_kgco2e": -401781.3403793021
+  },
+  {
+    "year": 2009,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 11394525.05039161,
+    "embodied_imports_kgco2e": 765007.1047266081,
+    "net_embodied_exports_kgco2e": 10629517.945665
+  },
+  {
+    "year": 2009,
+    "location_code": "NTZ",
+    "embodied_exports_kgco2e": 106.349,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 106.349
+  },
+  {
+    "year": 2009,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 1173687.278844057,
+    "embodied_imports_kgco2e": 42800428.47591707,
+    "net_embodied_exports_kgco2e": -41626741.19707301
+  },
+  {
+    "year": 2009,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 29721454449.01604,
+    "embodied_imports_kgco2e": 61279526523.57021,
+    "net_embodied_exports_kgco2e": -31558072074.55417
+  },
+  {
+    "year": 2009,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 103791154548.7678,
+    "embodied_imports_kgco2e": 60647756746.90664,
+    "net_embodied_exports_kgco2e": 43143397801.86114
+  },
+  {
+    "year": 2009,
+    "location_code": "SGS",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2009,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 704667.4000783359,
+    "embodied_imports_kgco2e": 572277.7235139874,
+    "net_embodied_exports_kgco2e": 132389.6765643485
+  },
+  {
+    "year": 2009,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 65370.43764963053,
+    "embodied_imports_kgco2e": 1436157.028155158,
+    "net_embodied_exports_kgco2e": -1370786.590505527
+  },
+  {
+    "year": 2009,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 175269.6719582552,
+    "embodied_imports_kgco2e": 1478409.665807716,
+    "net_embodied_exports_kgco2e": -1303139.993849461
+  },
+  {
+    "year": 2009,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 32945.56402918287,
+    "embodied_imports_kgco2e": 1108940.018318442,
+    "net_embodied_exports_kgco2e": -1075994.45428926
+  },
+  {
+    "year": 2009,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 30908.59658351061,
+    "embodied_imports_kgco2e": 50362.4529588575,
+    "net_embodied_exports_kgco2e": -19453.85637534689
+  },
+  {
+    "year": 2009,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 19683752036.40349,
+    "embodied_imports_kgco2e": 58641138555.42838,
+    "net_embodied_exports_kgco2e": -38957386519.02489
+  },
+  {
+    "year": 2009,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 3553377.386034622,
+    "embodied_imports_kgco2e": 137544225.2454853,
+    "net_embodied_exports_kgco2e": -133990847.8594507
+  },
+  {
+    "year": 2009,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 212397.8295814846,
+    "net_embodied_exports_kgco2e": -212397.8295814846
+  },
+  {
+    "year": 2010,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 1020695.409995636,
+    "embodied_imports_kgco2e": 12523773.61066988,
+    "net_embodied_exports_kgco2e": -11503078.20067425
+  },
+  {
+    "year": 2010,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 110297.1176961965,
+    "embodied_imports_kgco2e": 698069.4041861193,
+    "net_embodied_exports_kgco2e": -587772.2864899228
+  },
+  {
+    "year": 2010,
+    "location_code": "ANT",
+    "embodied_exports_kgco2e": 2796151.974578209,
+    "embodied_imports_kgco2e": 27750817.82441421,
+    "net_embodied_exports_kgco2e": -24954665.849836
+  },
+  {
+    "year": 2010,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 2440885.98828951,
+    "embodied_imports_kgco2e": 303571.5511522476,
+    "net_embodied_exports_kgco2e": 2137314.437137263
+  },
+  {
+    "year": 2010,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 38949848.6175,
+    "embodied_imports_kgco2e": 46168.45957975324,
+    "net_embodied_exports_kgco2e": 38903680.15792025
+  },
+  {
+    "year": 2010,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 17250.44367920951,
+    "embodied_imports_kgco2e": 524006.6399850839,
+    "net_embodied_exports_kgco2e": -506756.1963058744
+  },
+  {
+    "year": 2010,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 14054686.76624751,
+    "embodied_imports_kgco2e": 2199234610.228343,
+    "net_embodied_exports_kgco2e": -2185179923.462095
+  },
+  {
+    "year": 2010,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 141898333934.3453,
+    "embodied_imports_kgco2e": 18464163233.83987,
+    "net_embodied_exports_kgco2e": 123434170700.5054
+  },
+  {
+    "year": 2010,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 104902.5634225145,
+    "embodied_imports_kgco2e": 7276907.199373331,
+    "net_embodied_exports_kgco2e": -7172004.635950817
+  },
+  {
+    "year": 2010,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 4386.946407984463,
+    "net_embodied_exports_kgco2e": -4386.946407984463
+  },
+  {
+    "year": 2010,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 128666.73490498,
+    "net_embodied_exports_kgco2e": -128666.73490498
+  },
+  {
+    "year": 2010,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 66691266.82728937,
+    "embodied_imports_kgco2e": 416547308.4473906,
+    "net_embodied_exports_kgco2e": -349856041.6201012
+  },
+  {
+    "year": 2010,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 82629609765.0473,
+    "embodied_imports_kgco2e": 120543818925.2275,
+    "net_embodied_exports_kgco2e": -37914209160.18021
+  },
+  {
+    "year": 2010,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 94893.80446164147,
+    "net_embodied_exports_kgco2e": -94893.80446164147
+  },
+  {
+    "year": 2010,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 2596964.603446554,
+    "embodied_imports_kgco2e": 15024762.41520991,
+    "net_embodied_exports_kgco2e": -12427797.81176336
+  },
+  {
+    "year": 2010,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 3923219.554311956,
+    "embodied_imports_kgco2e": 42018682.35626101,
+    "net_embodied_exports_kgco2e": -38095462.80194905
+  },
+  {
+    "year": 2010,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 613310.7266750865,
+    "embodied_imports_kgco2e": 6918598.911786782,
+    "net_embodied_exports_kgco2e": -6305288.185111695
+  },
+  {
+    "year": 2010,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 51881.57897116992,
+    "embodied_imports_kgco2e": 4779798.217635754,
+    "net_embodied_exports_kgco2e": -4727916.638664584
+  },
+  {
+    "year": 2010,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 9076917746.868927,
+    "embodied_imports_kgco2e": 27877340498.05119,
+    "net_embodied_exports_kgco2e": -18800422751.18226
+  },
+  {
+    "year": 2010,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 1002801.487734043,
+    "net_embodied_exports_kgco2e": -1002801.487734043
+  },
+  {
+    "year": 2010,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 21991813627.04834,
+    "embodied_imports_kgco2e": 36098353942.85833,
+    "net_embodied_exports_kgco2e": -14106540315.80999
+  },
+  {
+    "year": 2010,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 94271833450.91756,
+    "embodied_imports_kgco2e": 90184811633.00809,
+    "net_embodied_exports_kgco2e": 4087021817.90947
+  },
+  {
+    "year": 2010,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 89.29799999999999,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 89.29799999999999
+  },
+  {
+    "year": 2010,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 15372.0336,
+    "embodied_imports_kgco2e": 66942.62549724875,
+    "net_embodied_exports_kgco2e": -51570.59189724875
+  },
+  {
+    "year": 2010,
+    "location_code": "MYT",
+    "embodied_exports_kgco2e": 65506.3084762011,
+    "embodied_imports_kgco2e": 11173114.70368162,
+    "net_embodied_exports_kgco2e": -11107608.39520542
+  },
+  {
+    "year": 2010,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 517783.7971022305,
+    "embodied_imports_kgco2e": 89019912.70956483,
+    "net_embodied_exports_kgco2e": -88502128.9124626
+  },
+  {
+    "year": 2010,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 11579547.98163564,
+    "embodied_imports_kgco2e": 322186.6782207699,
+    "net_embodied_exports_kgco2e": 11257361.30341487
+  },
+  {
+    "year": 2010,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 18450.432,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 18450.432
+  },
+  {
+    "year": 2010,
+    "location_code": "PCN",
+    "embodied_exports_kgco2e": 360.36,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 360.36
+  },
+  {
+    "year": 2010,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 1181064.995082647,
+    "embodied_imports_kgco2e": 43712269.42389182,
+    "net_embodied_exports_kgco2e": -42531204.42880917
+  },
+  {
+    "year": 2010,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 35767829452.77604,
+    "embodied_imports_kgco2e": 86686587844.20741,
+    "net_embodied_exports_kgco2e": -50918758391.43137
+  },
+  {
+    "year": 2010,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 119252053476.7586,
+    "embodied_imports_kgco2e": 76596724977.51259,
+    "net_embodied_exports_kgco2e": 42655328499.24599
+  },
+  {
+    "year": 2010,
+    "location_code": "SGS",
+    "embodied_exports_kgco2e": 165618.7668,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 165618.7668
+  },
+  {
+    "year": 2010,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 383461.5148099789,
+    "net_embodied_exports_kgco2e": -383461.5148099789
+  },
+  {
+    "year": 2010,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 1756.823312133342,
+    "embodied_imports_kgco2e": 1224612.936212539,
+    "net_embodied_exports_kgco2e": -1222856.112900406
+  },
+  {
+    "year": 2010,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 736896.0012277926,
+    "embodied_imports_kgco2e": 1211071.778499474,
+    "net_embodied_exports_kgco2e": -474175.7772716812
+  },
+  {
+    "year": 2010,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 327752.6481160261,
+    "embodied_imports_kgco2e": 138966.3104607613,
+    "net_embodied_exports_kgco2e": 188786.3376552648
+  },
+  {
+    "year": 2010,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 305.7456,
+    "embodied_imports_kgco2e": 20176.33260195293,
+    "net_embodied_exports_kgco2e": -19870.58700195294
+  },
+  {
+    "year": 2010,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 24797243435.7183,
+    "embodied_imports_kgco2e": 70145631869.05693,
+    "net_embodied_exports_kgco2e": -45348388433.33864
+  },
+  {
+    "year": 2010,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 6814323.019369607,
+    "embodied_imports_kgco2e": 360768007.8350302,
+    "net_embodied_exports_kgco2e": -353953684.8156606
+  },
+  {
+    "year": 2010,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 79609.0128899221,
+    "net_embodied_exports_kgco2e": -79609.0128899221
+  },
+  {
+    "year": 2011,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 2243561.955690122,
+    "embodied_imports_kgco2e": 12121715.27809086,
+    "net_embodied_exports_kgco2e": -9878153.322400734
+  },
+  {
+    "year": 2011,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 33985.00514393832,
+    "embodied_imports_kgco2e": 4452731.088217491,
+    "net_embodied_exports_kgco2e": -4418746.083073553
+  },
+  {
+    "year": 2011,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 1078813.148922415,
+    "embodied_imports_kgco2e": 276680.2814914169,
+    "net_embodied_exports_kgco2e": 802132.867430998
+  },
+  {
+    "year": 2011,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 17667.61104311417,
+    "net_embodied_exports_kgco2e": -17667.61104311417
+  },
+  {
+    "year": 2011,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 126651.1567604076,
+    "embodied_imports_kgco2e": 332495.8730042307,
+    "net_embodied_exports_kgco2e": -205844.7162438231
+  },
+  {
+    "year": 2011,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 731.9995855023485,
+    "net_embodied_exports_kgco2e": -731.9995855023485
+  },
+  {
+    "year": 2011,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 20115645.68440061,
+    "embodied_imports_kgco2e": 508042510.3465272,
+    "net_embodied_exports_kgco2e": -487926864.6621265
+  },
+  {
+    "year": 2011,
+    "location_code": "BVT",
+    "embodied_exports_kgco2e": 1608186.2385,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 1608186.2385
+  },
+  {
+    "year": 2011,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 14.972,
+    "embodied_imports_kgco2e": 4639.102502677473,
+    "net_embodied_exports_kgco2e": -4624.130502677473
+  },
+  {
+    "year": 2011,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 155845927638.252,
+    "embodied_imports_kgco2e": 17253769600.44434,
+    "net_embodied_exports_kgco2e": 138592158037.8077
+  },
+  {
+    "year": 2011,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 5647907.436206622,
+    "embodied_imports_kgco2e": 6983624.177760252,
+    "net_embodied_exports_kgco2e": -1335716.74155363
+  },
+  {
+    "year": 2011,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 9338012.161301354,
+    "embodied_imports_kgco2e": 37036544.84490637,
+    "net_embodied_exports_kgco2e": -27698532.68360502
+  },
+  {
+    "year": 2011,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 5737.268430086157,
+    "net_embodied_exports_kgco2e": -5737.268430086157
+  },
+  {
+    "year": 2011,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 30159403.02770365,
+    "embodied_imports_kgco2e": 329316531.5234318,
+    "net_embodied_exports_kgco2e": -299157128.4957282
+  },
+  {
+    "year": 2011,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 78718668586.24391,
+    "embodied_imports_kgco2e": 121919537798.7349,
+    "net_embodied_exports_kgco2e": -43200869212.49101
+  },
+  {
+    "year": 2011,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 1504385.057266092,
+    "embodied_imports_kgco2e": 17683537.77200175,
+    "net_embodied_exports_kgco2e": -16179152.71473566
+  },
+  {
+    "year": 2011,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 12736020.91905694,
+    "embodied_imports_kgco2e": 39600743.15246683,
+    "net_embodied_exports_kgco2e": -26864722.23340989
+  },
+  {
+    "year": 2011,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 1452084.645500562,
+    "embodied_imports_kgco2e": 6802742.146531966,
+    "net_embodied_exports_kgco2e": -5350657.501031404
+  },
+  {
+    "year": 2011,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 31977.2640067189,
+    "embodied_imports_kgco2e": 3177687.358810244,
+    "net_embodied_exports_kgco2e": -3145710.094803525
+  },
+  {
+    "year": 2011,
+    "location_code": "HMD",
+    "embodied_exports_kgco2e": 133.6251,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 133.6251
+  },
+  {
+    "year": 2011,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 10275061336.20185,
+    "embodied_imports_kgco2e": 21238825810.78628,
+    "net_embodied_exports_kgco2e": -10963764474.58443
+  },
+  {
+    "year": 2011,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 38750.19528166365,
+    "net_embodied_exports_kgco2e": -38750.19528166365
+  },
+  {
+    "year": 2011,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 27086635537.2394,
+    "embodied_imports_kgco2e": 36320966836.56217,
+    "net_embodied_exports_kgco2e": -9234331299.322777
+  },
+  {
+    "year": 2011,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 85335298821.06291,
+    "embodied_imports_kgco2e": 72887603373.38837,
+    "net_embodied_exports_kgco2e": 12447695447.67455
+  },
+  {
+    "year": 2011,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 68.72019999999999,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 68.72019999999999
+  },
+  {
+    "year": 2011,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 14225.77153678118,
+    "embodied_imports_kgco2e": 225754.7702726542,
+    "net_embodied_exports_kgco2e": -211528.998735873
+  },
+  {
+    "year": 2011,
+    "location_code": "MYT",
+    "embodied_exports_kgco2e": 157911.2522949163,
+    "embodied_imports_kgco2e": 39697715.0071912,
+    "net_embodied_exports_kgco2e": -39539803.75489629
+  },
+  {
+    "year": 2011,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 3399335.190484464,
+    "embodied_imports_kgco2e": 91163604.66612493,
+    "net_embodied_exports_kgco2e": -87764269.47564046
+  },
+  {
+    "year": 2011,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 731108.9656,
+    "embodied_imports_kgco2e": 409072.3650736783,
+    "net_embodied_exports_kgco2e": 322036.6005263217
+  },
+  {
+    "year": 2011,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 3625.4304,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 3625.4304
+  },
+  {
+    "year": 2011,
+    "location_code": "PCN",
+    "embodied_exports_kgco2e": 60234.6528824548,
+    "embodied_imports_kgco2e": 1719295.228293393,
+    "net_embodied_exports_kgco2e": -1659060.575410938
+  },
+  {
+    "year": 2011,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 1058860.254185854,
+    "embodied_imports_kgco2e": 35664703.94258165,
+    "net_embodied_exports_kgco2e": -34605843.6883958
+  },
+  {
+    "year": 2011,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 32831838884.22459,
+    "embodied_imports_kgco2e": 83125916475.25523,
+    "net_embodied_exports_kgco2e": -50294077591.03064
+  },
+  {
+    "year": 2011,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 119489990680.8724,
+    "embodied_imports_kgco2e": 105162093828.1062,
+    "net_embodied_exports_kgco2e": 14327896852.7662
+  },
+  {
+    "year": 2011,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 2643292.323233644,
+    "embodied_imports_kgco2e": 640280.7072016599,
+    "net_embodied_exports_kgco2e": 2003011.616031984
+  },
+  {
+    "year": 2011,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 61374.65801328856,
+    "embodied_imports_kgco2e": 1248632.678201875,
+    "net_embodied_exports_kgco2e": -1187258.020188586
+  },
+  {
+    "year": 2011,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 25997.31216723163,
+    "embodied_imports_kgco2e": 1264256.556875456,
+    "net_embodied_exports_kgco2e": -1238259.244708224
+  },
+  {
+    "year": 2011,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 732261.8485205778,
+    "embodied_imports_kgco2e": 2549965.157928049,
+    "net_embodied_exports_kgco2e": -1817703.309407471
+  },
+  {
+    "year": 2011,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 25286.90214497562,
+    "embodied_imports_kgco2e": 1892556.211862419,
+    "net_embodied_exports_kgco2e": -1867269.309717443
+  },
+  {
+    "year": 2011,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 1109.9439,
+    "embodied_imports_kgco2e": 10664.22079264309,
+    "net_embodied_exports_kgco2e": -9554.276892643085
+  },
+  {
+    "year": 2011,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 28572728662.63382,
+    "embodied_imports_kgco2e": 78898674476.14377,
+    "net_embodied_exports_kgco2e": -50325945813.50995
+  },
+  {
+    "year": 2011,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 24306927.33755931,
+    "embodied_imports_kgco2e": 325488365.5223842,
+    "net_embodied_exports_kgco2e": -301181438.1848248
+  },
+  {
+    "year": 2011,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 190413.1154524075,
+    "net_embodied_exports_kgco2e": -190413.1154524075
+  },
+  {
+    "year": 2012,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 5259758.600301677,
+    "embodied_imports_kgco2e": 7945858.541600915,
+    "net_embodied_exports_kgco2e": -2686099.941299237
+  },
+  {
+    "year": 2012,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 7146.001787917258,
+    "embodied_imports_kgco2e": 9820117.374247199,
+    "net_embodied_exports_kgco2e": -9812971.372459281
+  },
+  {
+    "year": 2012,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 32644.52937481423,
+    "embodied_imports_kgco2e": 552751.381847803,
+    "net_embodied_exports_kgco2e": -520106.8524729888
+  },
+  {
+    "year": 2012,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 5559.517109219841,
+    "net_embodied_exports_kgco2e": -5559.517109219841
+  },
+  {
+    "year": 2012,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 17559.53698369262,
+    "embodied_imports_kgco2e": 301473.914719502,
+    "net_embodied_exports_kgco2e": -283914.3777358094
+  },
+  {
+    "year": 2012,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 18328.24673118165,
+    "net_embodied_exports_kgco2e": -18328.24673118165
+  },
+  {
+    "year": 2012,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 5811850.049992272,
+    "embodied_imports_kgco2e": 166363655.8045128,
+    "net_embodied_exports_kgco2e": -160551805.7545205
+  },
+  {
+    "year": 2012,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 151124369555.2565,
+    "embodied_imports_kgco2e": 19962887023.73695,
+    "net_embodied_exports_kgco2e": 131161482531.5195
+  },
+  {
+    "year": 2012,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 6721725.558808758,
+    "embodied_imports_kgco2e": 5819382.189116374,
+    "net_embodied_exports_kgco2e": 902343.3696923843
+  },
+  {
+    "year": 2012,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 67700753.32032715,
+    "embodied_imports_kgco2e": 20799617.43733516,
+    "net_embodied_exports_kgco2e": 46901135.88299198
+  },
+  {
+    "year": 2012,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 2349.4952,
+    "embodied_imports_kgco2e": 32391.46841398247,
+    "net_embodied_exports_kgco2e": -30041.97321398247
+  },
+  {
+    "year": 2012,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 26971420.50895029,
+    "embodied_imports_kgco2e": 345984809.7765017,
+    "net_embodied_exports_kgco2e": -319013389.2675514
+  },
+  {
+    "year": 2012,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 89390984535.74478,
+    "embodied_imports_kgco2e": 105648171013.0667,
+    "net_embodied_exports_kgco2e": -16257186477.3219
+  },
+  {
+    "year": 2012,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 8651.195347519546,
+    "net_embodied_exports_kgco2e": -8651.195347519546
+  },
+  {
+    "year": 2012,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 113410.3155825468,
+    "embodied_imports_kgco2e": 18102730.73889424,
+    "net_embodied_exports_kgco2e": -17989320.42331169
+  },
+  {
+    "year": 2012,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 18583642.25286638,
+    "embodied_imports_kgco2e": 124551569.2874232,
+    "net_embodied_exports_kgco2e": -105967927.0345568
+  },
+  {
+    "year": 2012,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 110923.185596866,
+    "embodied_imports_kgco2e": 5963624.814387266,
+    "net_embodied_exports_kgco2e": -5852701.6287904
+  },
+  {
+    "year": 2012,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 198146.5894122971,
+    "embodied_imports_kgco2e": 2700148.457787438,
+    "net_embodied_exports_kgco2e": -2502001.868375141
+  },
+  {
+    "year": 2012,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 9447482203.755388,
+    "embodied_imports_kgco2e": 12557139309.8129,
+    "net_embodied_exports_kgco2e": -3109657106.057516
+  },
+  {
+    "year": 2012,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 15604.3503,
+    "embodied_imports_kgco2e": 34622.90908872544,
+    "net_embodied_exports_kgco2e": -19018.55878872544
+  },
+  {
+    "year": 2012,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 17345807553.31834,
+    "embodied_imports_kgco2e": 31729586321.69375,
+    "net_embodied_exports_kgco2e": -14383778768.3754
+  },
+  {
+    "year": 2012,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 57527634794.74667,
+    "embodied_imports_kgco2e": 92296922622.14948,
+    "net_embodied_exports_kgco2e": -34769287827.40281
+  },
+  {
+    "year": 2012,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 27.0436,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 27.0436
+  },
+  {
+    "year": 2012,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 9355.933468431556,
+    "embodied_imports_kgco2e": 186393.2800952026,
+    "net_embodied_exports_kgco2e": -177037.3466267711
+  },
+  {
+    "year": 2012,
+    "location_code": "MYT",
+    "embodied_exports_kgco2e": 127660.3158921974,
+    "embodied_imports_kgco2e": 7024925.316806769,
+    "net_embodied_exports_kgco2e": -6897265.000914572
+  },
+  {
+    "year": 2012,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 4303698.136078752,
+    "embodied_imports_kgco2e": 62457943.73997561,
+    "net_embodied_exports_kgco2e": -58154245.60389686
+  },
+  {
+    "year": 2012,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 453190.1740376595,
+    "net_embodied_exports_kgco2e": -453190.1740376595
+  },
+  {
+    "year": 2012,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 770.3162264777969,
+    "net_embodied_exports_kgco2e": -770.3162264777969
+  },
+  {
+    "year": 2012,
+    "location_code": "PCN",
+    "embodied_exports_kgco2e": 1797.151,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 1797.151
+  },
+  {
+    "year": 2012,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 28004937.29810279,
+    "embodied_imports_kgco2e": 33515675.19944888,
+    "net_embodied_exports_kgco2e": -5510737.901346087
+  },
+  {
+    "year": 2012,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 30923858974.15099,
+    "embodied_imports_kgco2e": 71192553212.7877,
+    "net_embodied_exports_kgco2e": -40268694238.63672
+  },
+  {
+    "year": 2012,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 129016238460.9927,
+    "embodied_imports_kgco2e": 97341117233.88895,
+    "net_embodied_exports_kgco2e": 31675121227.10374
+  },
+  {
+    "year": 2012,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 53682.56445985431,
+    "embodied_imports_kgco2e": 952932.6911028752,
+    "net_embodied_exports_kgco2e": -899250.1266430209
+  },
+  {
+    "year": 2012,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 9896.997216112988,
+    "embodied_imports_kgco2e": 740792.3827549841,
+    "net_embodied_exports_kgco2e": -730895.385538871
+  },
+  {
+    "year": 2012,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 252.563860665245,
+    "embodied_imports_kgco2e": 2129824.027931455,
+    "net_embodied_exports_kgco2e": -2129571.46407079
+  },
+  {
+    "year": 2012,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 398815.9063760127,
+    "embodied_imports_kgco2e": 4912158.172225443,
+    "net_embodied_exports_kgco2e": -4513342.26584943
+  },
+  {
+    "year": 2012,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 772050.206174553,
+    "embodied_imports_kgco2e": 65347.62869644227,
+    "net_embodied_exports_kgco2e": 706702.5774781108
+  },
+  {
+    "year": 2012,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 13756.04467703814,
+    "embodied_imports_kgco2e": 21699.39258695503,
+    "net_embodied_exports_kgco2e": -7943.347909916896
+  },
+  {
+    "year": 2012,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 29758833478.09724,
+    "embodied_imports_kgco2e": 83023963161.84845,
+    "net_embodied_exports_kgco2e": -53265129683.75121
+  },
+  {
+    "year": 2012,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 7108427.448095054,
+    "embodied_imports_kgco2e": 133674380.5903946,
+    "net_embodied_exports_kgco2e": -126565953.1422995
+  },
+  {
+    "year": 2012,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 79623.01487615272,
+    "net_embodied_exports_kgco2e": -79623.01487615272
+  },
+  {
+    "year": 2013,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 4838898.928520296,
+    "embodied_imports_kgco2e": 8849173.238272429,
+    "net_embodied_exports_kgco2e": -4010274.309752133
+  },
+  {
+    "year": 2013,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 11641.80351474924,
+    "embodied_imports_kgco2e": 1154687.600148594,
+    "net_embodied_exports_kgco2e": -1143045.796633844
+  },
+  {
+    "year": 2013,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 20350.37343262647,
+    "embodied_imports_kgco2e": 844353.3886706571,
+    "net_embodied_exports_kgco2e": -824003.0152380306
+  },
+  {
+    "year": 2013,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 9593.50191930794,
+    "net_embodied_exports_kgco2e": -9593.50191930794
+  },
+  {
+    "year": 2013,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 14813.52913163096,
+    "embodied_imports_kgco2e": 173406.9862451418,
+    "net_embodied_exports_kgco2e": -158593.4571135108
+  },
+  {
+    "year": 2013,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 4193.778771496952,
+    "embodied_imports_kgco2e": 913102.6734831578,
+    "net_embodied_exports_kgco2e": -908908.8947116608
+  },
+  {
+    "year": 2013,
+    "location_code": "BLM",
+    "embodied_exports_kgco2e": 17037.61247908576,
+    "embodied_imports_kgco2e": 232453.5220013497,
+    "net_embodied_exports_kgco2e": -215415.9095222639
+  },
+  {
+    "year": 2013,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 15658096.74148459,
+    "embodied_imports_kgco2e": 132401911.2048951,
+    "net_embodied_exports_kgco2e": -116743814.4634105
+  },
+  {
+    "year": 2013,
+    "location_code": "BVT",
+    "embodied_exports_kgco2e": 190.4793,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 190.4793
+  },
+  {
+    "year": 2013,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 5.445,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 5.445
+  },
+  {
+    "year": 2013,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 159523188112.0292,
+    "embodied_imports_kgco2e": 18756911876.72479,
+    "net_embodied_exports_kgco2e": 140766276235.3044
+  },
+  {
+    "year": 2013,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 52792554.25485728,
+    "embodied_imports_kgco2e": 4636352.383588672,
+    "net_embodied_exports_kgco2e": 48156201.87126861
+  },
+  {
+    "year": 2013,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 715588.4177802468,
+    "embodied_imports_kgco2e": 13607263.38150338,
+    "net_embodied_exports_kgco2e": -12891674.96372313
+  },
+  {
+    "year": 2013,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 76.99404934508073,
+    "embodied_imports_kgco2e": 14319.75594714907,
+    "net_embodied_exports_kgco2e": -14242.76189780398
+  },
+  {
+    "year": 2013,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 17856739.64066735,
+    "embodied_imports_kgco2e": 216504342.6986164,
+    "net_embodied_exports_kgco2e": -198647603.0579491
+  },
+  {
+    "year": 2013,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 98298038008.52782,
+    "embodied_imports_kgco2e": 116822331759.7587,
+    "net_embodied_exports_kgco2e": -18524293751.23083
+  },
+  {
+    "year": 2013,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 1248056.095584221,
+    "net_embodied_exports_kgco2e": -1248056.095584221
+  },
+  {
+    "year": 2013,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 4911301.43061979,
+    "embodied_imports_kgco2e": 22416159.67387621,
+    "net_embodied_exports_kgco2e": -17504858.24325642
+  },
+  {
+    "year": 2013,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 9527171.949512426,
+    "embodied_imports_kgco2e": 150498689.2247774,
+    "net_embodied_exports_kgco2e": -140971517.275265
+  },
+  {
+    "year": 2013,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 603661.0634605356,
+    "embodied_imports_kgco2e": 8113673.994897146,
+    "net_embodied_exports_kgco2e": -7510012.93143661
+  },
+  {
+    "year": 2013,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 343477.2022768867,
+    "embodied_imports_kgco2e": 3601846.956681147,
+    "net_embodied_exports_kgco2e": -3258369.75440426
+  },
+  {
+    "year": 2013,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 11074123032.8979,
+    "embodied_imports_kgco2e": 18800881809.61884,
+    "net_embodied_exports_kgco2e": -7726758776.720947
+  },
+  {
+    "year": 2013,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 15575.66074852477,
+    "net_embodied_exports_kgco2e": -15575.66074852477
+  },
+  {
+    "year": 2013,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 17198519454.59461,
+    "embodied_imports_kgco2e": 29924110882.60344,
+    "net_embodied_exports_kgco2e": -12725591428.00883
+  },
+  {
+    "year": 2013,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 73202161189.7705,
+    "embodied_imports_kgco2e": 106055079439.4098,
+    "net_embodied_exports_kgco2e": -32852918249.63928
+  },
+  {
+    "year": 2013,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 2271.376881058731,
+    "embodied_imports_kgco2e": 143267.0029805933,
+    "net_embodied_exports_kgco2e": -140995.6260995345
+  },
+  {
+    "year": 2013,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 5852.649857503674,
+    "embodied_imports_kgco2e": 563513.085350602,
+    "net_embodied_exports_kgco2e": -557660.4354930983
+  },
+  {
+    "year": 2013,
+    "location_code": "MYT",
+    "embodied_exports_kgco2e": 60388.9859579785,
+    "embodied_imports_kgco2e": 10940282.46113815,
+    "net_embodied_exports_kgco2e": -10879893.47518017
+  },
+  {
+    "year": 2013,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 2978411.078300544,
+    "embodied_imports_kgco2e": 54910190.01802301,
+    "net_embodied_exports_kgco2e": -51931778.93972247
+  },
+  {
+    "year": 2013,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 9714.99705858,
+    "embodied_imports_kgco2e": 161828.398137336,
+    "net_embodied_exports_kgco2e": -152113.401078756
+  },
+  {
+    "year": 2013,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 17.3163,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 17.3163
+  },
+  {
+    "year": 2013,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 1633786.433640244,
+    "embodied_imports_kgco2e": 36413950.57064734,
+    "net_embodied_exports_kgco2e": -34780164.13700709
+  },
+  {
+    "year": 2013,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 36125661445.16137,
+    "embodied_imports_kgco2e": 75105276002.02939,
+    "net_embodied_exports_kgco2e": -38979614556.86802
+  },
+  {
+    "year": 2013,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 129508003119.6985,
+    "embodied_imports_kgco2e": 109382101401.8093,
+    "net_embodied_exports_kgco2e": 20125901717.88922
+  },
+  {
+    "year": 2013,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 4749123.776640709,
+    "embodied_imports_kgco2e": 685668.1998933663,
+    "net_embodied_exports_kgco2e": 4063455.576747342
+  },
+  {
+    "year": 2013,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 4252.033602303771,
+    "embodied_imports_kgco2e": 598119.4050310798,
+    "net_embodied_exports_kgco2e": -593867.371428776
+  },
+  {
+    "year": 2013,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 27574.41513282195,
+    "embodied_imports_kgco2e": 2015460.319318881,
+    "net_embodied_exports_kgco2e": -1987885.904186059
+  },
+  {
+    "year": 2013,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 342445.8878882901,
+    "embodied_imports_kgco2e": 1624861.77145923,
+    "net_embodied_exports_kgco2e": -1282415.88357094
+  },
+  {
+    "year": 2013,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 4405651.739725287,
+    "embodied_imports_kgco2e": 43152.50060215928,
+    "net_embodied_exports_kgco2e": 4362499.239123127
+  },
+  {
+    "year": 2013,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 36.024,
+    "embodied_imports_kgco2e": 35487.01303154306,
+    "net_embodied_exports_kgco2e": -35450.98903154306
+  },
+  {
+    "year": 2013,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 32884109858.58332,
+    "embodied_imports_kgco2e": 81889648732.0095,
+    "net_embodied_exports_kgco2e": -49005538873.42619
+  },
+  {
+    "year": 2013,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 14591698.61230381,
+    "embodied_imports_kgco2e": 540061848.1354929,
+    "net_embodied_exports_kgco2e": -525470149.5231891
+  },
+  {
+    "year": 2013,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 156751.4487034997,
+    "net_embodied_exports_kgco2e": -156751.4487034997
+  },
+  {
+    "year": 2014,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 2175937.471763922,
+    "embodied_imports_kgco2e": 17941085.32857106,
+    "net_embodied_exports_kgco2e": -15765147.85680713
+  },
+  {
+    "year": 2014,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 29034.09149616567,
+    "embodied_imports_kgco2e": 602473.567620685,
+    "net_embodied_exports_kgco2e": -573439.4761245192
+  },
+  {
+    "year": 2014,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 90847.9023544631,
+    "embodied_imports_kgco2e": 225073.3477078722,
+    "net_embodied_exports_kgco2e": -134225.4453534092
+  },
+  {
+    "year": 2014,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 124217.5211585,
+    "embodied_imports_kgco2e": 5495.80832233718,
+    "net_embodied_exports_kgco2e": 118721.7128361628
+  },
+  {
+    "year": 2014,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 59750.68799498156,
+    "embodied_imports_kgco2e": 179106.7561413781,
+    "net_embodied_exports_kgco2e": -119356.0681463965
+  },
+  {
+    "year": 2014,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 15091.42648257579,
+    "embodied_imports_kgco2e": 791224.403954834,
+    "net_embodied_exports_kgco2e": -776132.9774722581
+  },
+  {
+    "year": 2014,
+    "location_code": "BLM",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 985.6096868795225,
+    "net_embodied_exports_kgco2e": -985.6096868795225
+  },
+  {
+    "year": 2014,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 36709.91903230827,
+    "embodied_imports_kgco2e": 107308555.2299303,
+    "net_embodied_exports_kgco2e": -107271845.310898
+  },
+  {
+    "year": 2014,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 111.040415594966,
+    "net_embodied_exports_kgco2e": -111.040415594966
+  },
+  {
+    "year": 2014,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 130739292637.8775,
+    "embodied_imports_kgco2e": 16990128441.79378,
+    "net_embodied_exports_kgco2e": 113749164196.0837
+  },
+  {
+    "year": 2014,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 23284784.59856256,
+    "embodied_imports_kgco2e": 17864353.43747809,
+    "net_embodied_exports_kgco2e": 5420431.161084477
+  },
+  {
+    "year": 2014,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 924577.15049087,
+    "embodied_imports_kgco2e": 10384563.73190777,
+    "net_embodied_exports_kgco2e": -9459986.5814169
+  },
+  {
+    "year": 2014,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 15601.75122451672,
+    "net_embodied_exports_kgco2e": -15601.75122451672
+  },
+  {
+    "year": 2014,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 4413034.291406747,
+    "embodied_imports_kgco2e": 274176341.6779502,
+    "net_embodied_exports_kgco2e": -269763307.3865435
+  },
+  {
+    "year": 2014,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 91870577089.31631,
+    "embodied_imports_kgco2e": 103280976979.6063,
+    "net_embodied_exports_kgco2e": -11410399890.28999
+  },
+  {
+    "year": 2014,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 276998.5316126965,
+    "net_embodied_exports_kgco2e": -276998.5316126965
+  },
+  {
+    "year": 2014,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 6494724.4780785,
+    "embodied_imports_kgco2e": 9967593.493065674,
+    "net_embodied_exports_kgco2e": -3472869.014987173
+  },
+  {
+    "year": 2014,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 36378463.80248412,
+    "embodied_imports_kgco2e": 140467328.9615575,
+    "net_embodied_exports_kgco2e": -104088865.1590734
+  },
+  {
+    "year": 2014,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 62397.56353688611,
+    "embodied_imports_kgco2e": 10988665.58156374,
+    "net_embodied_exports_kgco2e": -10926268.01802686
+  },
+  {
+    "year": 2014,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 61927.86033930729,
+    "embodied_imports_kgco2e": 3794807.314203965,
+    "net_embodied_exports_kgco2e": -3732879.453864657
+  },
+  {
+    "year": 2014,
+    "location_code": "HMD",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2014,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 15373875997.9439,
+    "embodied_imports_kgco2e": 11213810052.58459,
+    "net_embodied_exports_kgco2e": 4160065945.35931
+  },
+  {
+    "year": 2014,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 835.6653581524773,
+    "net_embodied_exports_kgco2e": -835.6653581524773
+  },
+  {
+    "year": 2014,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 16820525217.28033,
+    "embodied_imports_kgco2e": 32300126359.85368,
+    "net_embodied_exports_kgco2e": -15479601142.57335
+  },
+  {
+    "year": 2014,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 67144429127.57148,
+    "embodied_imports_kgco2e": 94323001312.59164,
+    "net_embodied_exports_kgco2e": -27178572185.02016
+  },
+  {
+    "year": 2014,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 44.126,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 44.126
+  },
+  {
+    "year": 2014,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 4413.678688184837,
+    "embodied_imports_kgco2e": 151215.1764699111,
+    "net_embodied_exports_kgco2e": -146801.4977817263
+  },
+  {
+    "year": 2014,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 5421174.470600406,
+    "embodied_imports_kgco2e": 67439169.57029107,
+    "net_embodied_exports_kgco2e": -62017995.09969067
+  },
+  {
+    "year": 2014,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 11967.68538989377,
+    "embodied_imports_kgco2e": 230664.2143599522,
+    "net_embodied_exports_kgco2e": -218696.5289700585
+  },
+  {
+    "year": 2014,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 69.6592,
+    "embodied_imports_kgco2e": 1520.884792619076,
+    "net_embodied_exports_kgco2e": -1451.225592619076
+  },
+  {
+    "year": 2014,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 1370605.982125856,
+    "embodied_imports_kgco2e": 35133084.44395043,
+    "net_embodied_exports_kgco2e": -33762478.46182457
+  },
+  {
+    "year": 2014,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 32040414094.91591,
+    "embodied_imports_kgco2e": 78796660399.32509,
+    "net_embodied_exports_kgco2e": -46756246304.40918
+  },
+  {
+    "year": 2014,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 111442173409.9733,
+    "embodied_imports_kgco2e": 94379868693.51993,
+    "net_embodied_exports_kgco2e": 17062304716.45335
+  },
+  {
+    "year": 2014,
+    "location_code": "SGS",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2014,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 96633.73696215471,
+    "embodied_imports_kgco2e": 1119814.606031014,
+    "net_embodied_exports_kgco2e": -1023180.869068859
+  },
+  {
+    "year": 2014,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 540.5854818843804,
+    "embodied_imports_kgco2e": 856895.7243497479,
+    "net_embodied_exports_kgco2e": -856355.1388678635
+  },
+  {
+    "year": 2014,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 53425.71513271374,
+    "embodied_imports_kgco2e": 2733296.61513522,
+    "net_embodied_exports_kgco2e": -2679870.900002506
+  },
+  {
+    "year": 2014,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 717808.1686515779,
+    "embodied_imports_kgco2e": 2021405.666043518,
+    "net_embodied_exports_kgco2e": -1303597.49739194
+  },
+  {
+    "year": 2014,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 2908850.049494142,
+    "embodied_imports_kgco2e": 74618.76419875602,
+    "net_embodied_exports_kgco2e": 2834231.285295386
+  },
+  {
+    "year": 2014,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 28955.37017612927,
+    "embodied_imports_kgco2e": 557101.2914263321,
+    "net_embodied_exports_kgco2e": -528145.9212502028
+  },
+  {
+    "year": 2014,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 30033525305.91117,
+    "embodied_imports_kgco2e": 63489167462.01833,
+    "net_embodied_exports_kgco2e": -33455642156.10715
+  },
+  {
+    "year": 2014,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 6989447.147462905,
+    "embodied_imports_kgco2e": 77552040.25459686,
+    "net_embodied_exports_kgco2e": -70562593.10713395
+  },
+  {
+    "year": 2014,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 398509.7385,
+    "embodied_imports_kgco2e": 365095.925634829,
+    "net_embodied_exports_kgco2e": 33413.81286517094
+  },
+  {
+    "year": 2015,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 11544928.0608847,
+    "embodied_imports_kgco2e": 16640808.91275194,
+    "net_embodied_exports_kgco2e": -5095880.851867234
+  },
+  {
+    "year": 2015,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 18746.23580255566,
+    "embodied_imports_kgco2e": 2104869.805911509,
+    "net_embodied_exports_kgco2e": -2086123.570108954
+  },
+  {
+    "year": 2015,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 39627.21121003882,
+    "embodied_imports_kgco2e": 424834.2295234278,
+    "net_embodied_exports_kgco2e": -385207.018313389
+  },
+  {
+    "year": 2015,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 141.3616567497903,
+    "net_embodied_exports_kgco2e": -141.3616567497903
+  },
+  {
+    "year": 2015,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 25587.65628510751,
+    "embodied_imports_kgco2e": 123529.085567854,
+    "net_embodied_exports_kgco2e": -97941.42928274647
+  },
+  {
+    "year": 2015,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 3258.665252746404,
+    "embodied_imports_kgco2e": 775813.717976413,
+    "net_embodied_exports_kgco2e": -772555.0527236665
+  },
+  {
+    "year": 2015,
+    "location_code": "BLM",
+    "embodied_exports_kgco2e": 114619.1730504864,
+    "embodied_imports_kgco2e": 333023.6602064265,
+    "net_embodied_exports_kgco2e": -218404.4871559401
+  },
+  {
+    "year": 2015,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 10407727.37885736,
+    "embodied_imports_kgco2e": 360835914.6680223,
+    "net_embodied_exports_kgco2e": -350428187.2891649
+  },
+  {
+    "year": 2015,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 135977415584.8286,
+    "embodied_imports_kgco2e": 20376304378.30774,
+    "net_embodied_exports_kgco2e": 115601111206.5208
+  },
+  {
+    "year": 2015,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 11445730.16113945,
+    "embodied_imports_kgco2e": 116053133.6578185,
+    "net_embodied_exports_kgco2e": -104607403.496679
+  },
+  {
+    "year": 2015,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 4759411.662392747,
+    "embodied_imports_kgco2e": 33956265.96706545,
+    "net_embodied_exports_kgco2e": -29196854.30467271
+  },
+  {
+    "year": 2015,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 43203874.86678112,
+    "embodied_imports_kgco2e": 215669693.7508357,
+    "net_embodied_exports_kgco2e": -172465818.8840546
+  },
+  {
+    "year": 2015,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 93105941074.79109,
+    "embodied_imports_kgco2e": 112729993821.5656,
+    "net_embodied_exports_kgco2e": -19624052746.77448
+  },
+  {
+    "year": 2015,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 341362.5197252407,
+    "net_embodied_exports_kgco2e": -341362.5197252407
+  },
+  {
+    "year": 2015,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 2268066.628721823,
+    "embodied_imports_kgco2e": 11696597.37987852,
+    "net_embodied_exports_kgco2e": -9428530.751156691
+  },
+  {
+    "year": 2015,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 28292952.88802315,
+    "embodied_imports_kgco2e": 76900673.66754201,
+    "net_embodied_exports_kgco2e": -48607720.77951886
+  },
+  {
+    "year": 2015,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 111273.0185134208,
+    "embodied_imports_kgco2e": 8571376.94181276,
+    "net_embodied_exports_kgco2e": -8460103.923299339
+  },
+  {
+    "year": 2015,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 79396.90915588505,
+    "embodied_imports_kgco2e": 5238564.273677671,
+    "net_embodied_exports_kgco2e": -5159167.364521787
+  },
+  {
+    "year": 2015,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 16139938191.47979,
+    "embodied_imports_kgco2e": 12488210869.8408,
+    "net_embodied_exports_kgco2e": 3651727321.638987
+  },
+  {
+    "year": 2015,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 13017.99440816611,
+    "net_embodied_exports_kgco2e": -13017.99440816611
+  },
+  {
+    "year": 2015,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 35542070407.87497,
+    "embodied_imports_kgco2e": 32878963416.02205,
+    "net_embodied_exports_kgco2e": 2663106991.852917
+  },
+  {
+    "year": 2015,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 81150703711.36774,
+    "embodied_imports_kgco2e": 120242161834.2829,
+    "net_embodied_exports_kgco2e": -39091458122.91519
+  },
+  {
+    "year": 2015,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 231371.3900829802,
+    "net_embodied_exports_kgco2e": -231371.3900829802
+  },
+  {
+    "year": 2015,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 2457.397207809424,
+    "embodied_imports_kgco2e": 273721.1465925156,
+    "net_embodied_exports_kgco2e": -271263.7493847061
+  },
+  {
+    "year": 2015,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 3800785.970606611,
+    "embodied_imports_kgco2e": 67104284.85240173,
+    "net_embodied_exports_kgco2e": -63303498.88179512
+  },
+  {
+    "year": 2015,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 253215.5914545516,
+    "net_embodied_exports_kgco2e": -253215.5914545516
+  },
+  {
+    "year": 2015,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 703780.324669914,
+    "embodied_imports_kgco2e": 37567101.74781364,
+    "net_embodied_exports_kgco2e": -36863321.42314373
+  },
+  {
+    "year": 2015,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 37097146937.21819,
+    "embodied_imports_kgco2e": 81098258808.94742,
+    "net_embodied_exports_kgco2e": -44001111871.72923
+  },
+  {
+    "year": 2015,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 165220692557.22,
+    "embodied_imports_kgco2e": 99864608638.41261,
+    "net_embodied_exports_kgco2e": 65356083918.80736
+  },
+  {
+    "year": 2015,
+    "location_code": "SGS",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2015,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 254643.6790180815,
+    "embodied_imports_kgco2e": 851670.1570234396,
+    "net_embodied_exports_kgco2e": -597026.4780053583
+  },
+  {
+    "year": 2015,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 66966.78352322322,
+    "embodied_imports_kgco2e": 794959.3401766119,
+    "net_embodied_exports_kgco2e": -727992.5566533887
+  },
+  {
+    "year": 2015,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 42736.91267797825,
+    "embodied_imports_kgco2e": 4337214.773495013,
+    "net_embodied_exports_kgco2e": -4294477.860817035
+  },
+  {
+    "year": 2015,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 539371.7762819206,
+    "embodied_imports_kgco2e": 3988004.299089252,
+    "net_embodied_exports_kgco2e": -3448632.522807331
+  },
+  {
+    "year": 2015,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 1775322.1895,
+    "embodied_imports_kgco2e": 16356.57422836504,
+    "net_embodied_exports_kgco2e": 1758965.615271635
+  },
+  {
+    "year": 2015,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 195622.6548,
+    "embodied_imports_kgco2e": 89986.04349464651,
+    "net_embodied_exports_kgco2e": 105636.6113053535
+  },
+  {
+    "year": 2015,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 54377356810.16434,
+    "embodied_imports_kgco2e": 137766841885.5214,
+    "net_embodied_exports_kgco2e": -83389485075.35703
+  },
+  {
+    "year": 2015,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 6974950.267628829,
+    "embodied_imports_kgco2e": 327316753.7455497,
+    "net_embodied_exports_kgco2e": -320341803.4779208
+  },
+  {
+    "year": 2015,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 89199.26039648241,
+    "net_embodied_exports_kgco2e": -89199.26039648241
+  },
+  {
+    "year": 2016,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 3104890.182875579,
+    "embodied_imports_kgco2e": 58586525.71648006,
+    "net_embodied_exports_kgco2e": -55481635.53360448
+  },
+  {
+    "year": 2016,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 4809122.931402218,
+    "embodied_imports_kgco2e": 1313890.894451921,
+    "net_embodied_exports_kgco2e": 3495232.036950297
+  },
+  {
+    "year": 2016,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 25009.42691145167,
+    "embodied_imports_kgco2e": 448281.5117918554,
+    "net_embodied_exports_kgco2e": -423272.0848804038
+  },
+  {
+    "year": 2016,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 11797.02893168124,
+    "net_embodied_exports_kgco2e": -11797.02893168124
+  },
+  {
+    "year": 2016,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 136964.1663596322,
+    "net_embodied_exports_kgco2e": -136964.1663596322
+  },
+  {
+    "year": 2016,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 6455.321854848181,
+    "embodied_imports_kgco2e": 1035469.638018056,
+    "net_embodied_exports_kgco2e": -1029014.316163208
+  },
+  {
+    "year": 2016,
+    "location_code": "BLM",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 230590.3905549158,
+    "net_embodied_exports_kgco2e": -230590.3905549158
+  },
+  {
+    "year": 2016,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 1129744382.256092,
+    "embodied_imports_kgco2e": 344338260.1107441,
+    "net_embodied_exports_kgco2e": 785406122.1453477
+  },
+  {
+    "year": 2016,
+    "location_code": "BVT",
+    "embodied_exports_kgco2e": 2840.74,
+    "embodied_imports_kgco2e": 36871.87284751258,
+    "net_embodied_exports_kgco2e": -34031.13284751258
+  },
+  {
+    "year": 2016,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 8219.667574579033,
+    "net_embodied_exports_kgco2e": -8219.667574579033
+  },
+  {
+    "year": 2016,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 138263413457.1684,
+    "embodied_imports_kgco2e": 22009677396.3,
+    "net_embodied_exports_kgco2e": 116253736060.8684
+  },
+  {
+    "year": 2016,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 13407520.7450358,
+    "embodied_imports_kgco2e": 18044141.87776382,
+    "net_embodied_exports_kgco2e": -4636621.13272802
+  },
+  {
+    "year": 2016,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 895545.0867706569,
+    "embodied_imports_kgco2e": 19754767.74136864,
+    "net_embodied_exports_kgco2e": -18859222.65459798
+  },
+  {
+    "year": 2016,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 3470.044358661333,
+    "net_embodied_exports_kgco2e": -3470.044358661333
+  },
+  {
+    "year": 2016,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 7671870.79324935,
+    "embodied_imports_kgco2e": 275534214.3355251,
+    "net_embodied_exports_kgco2e": -267862343.5422758
+  },
+  {
+    "year": 2016,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 92950562732.11707,
+    "embodied_imports_kgco2e": 134527565500.7874,
+    "net_embodied_exports_kgco2e": -41577002768.67032
+  },
+  {
+    "year": 2016,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 447.8129141077545,
+    "embodied_imports_kgco2e": 21734.42748580888,
+    "net_embodied_exports_kgco2e": -21286.61457170112
+  },
+  {
+    "year": 2016,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 3236713.761467549,
+    "embodied_imports_kgco2e": 21235122.00232688,
+    "net_embodied_exports_kgco2e": -17998408.24085933
+  },
+  {
+    "year": 2016,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 17537678.64522947,
+    "embodied_imports_kgco2e": 52224820.62612644,
+    "net_embodied_exports_kgco2e": -34687141.98089696
+  },
+  {
+    "year": 2016,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 1328640.472379756,
+    "embodied_imports_kgco2e": 13278131.26912989,
+    "net_embodied_exports_kgco2e": -11949490.79675014
+  },
+  {
+    "year": 2016,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 80120.42145984156,
+    "embodied_imports_kgco2e": 4374125.543880071,
+    "net_embodied_exports_kgco2e": -4294005.12242023
+  },
+  {
+    "year": 2016,
+    "location_code": "HMD",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 191460.9274313147,
+    "net_embodied_exports_kgco2e": -191460.9274313147
+  },
+  {
+    "year": 2016,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 18443245583.04306,
+    "embodied_imports_kgco2e": 15109128763.6378,
+    "net_embodied_exports_kgco2e": 3334116819.405264
+  },
+  {
+    "year": 2016,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2016,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 27651345089.44596,
+    "embodied_imports_kgco2e": 40547689711.84386,
+    "net_embodied_exports_kgco2e": -12896344622.3979
+  },
+  {
+    "year": 2016,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 85056216384.15715,
+    "embodied_imports_kgco2e": 77656818447.14398,
+    "net_embodied_exports_kgco2e": 7399397937.013168
+  },
+  {
+    "year": 2016,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 145509.5089806577,
+    "net_embodied_exports_kgco2e": -145509.5089806577
+  },
+  {
+    "year": 2016,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 13565.22532522195,
+    "embodied_imports_kgco2e": 556347.3115979563,
+    "net_embodied_exports_kgco2e": -542782.0862727345
+  },
+  {
+    "year": 2016,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 2719323.15767336,
+    "embodied_imports_kgco2e": 38457689.01197901,
+    "net_embodied_exports_kgco2e": -35738365.85430565
+  },
+  {
+    "year": 2016,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 1011480.968097285,
+    "net_embodied_exports_kgco2e": -1011480.968097285
+  },
+  {
+    "year": 2016,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 16.2328,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 16.2328
+  },
+  {
+    "year": 2016,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 5267040.016932072,
+    "embodied_imports_kgco2e": 45190751.07986761,
+    "net_embodied_exports_kgco2e": -39923711.06293554
+  },
+  {
+    "year": 2016,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 40751995628.06506,
+    "embodied_imports_kgco2e": 95696187821.5641,
+    "net_embodied_exports_kgco2e": -54944192193.49905
+  },
+  {
+    "year": 2016,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 186300196422.6289,
+    "embodied_imports_kgco2e": 108880115793.5635,
+    "net_embodied_exports_kgco2e": 77420080629.06537
+  },
+  {
+    "year": 2016,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 234549.4730754239,
+    "embodied_imports_kgco2e": 1035351.294497293,
+    "net_embodied_exports_kgco2e": -800801.8214218689
+  },
+  {
+    "year": 2016,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 35840.52324500847,
+    "embodied_imports_kgco2e": 564105.0356620277,
+    "net_embodied_exports_kgco2e": -528264.5124170192
+  },
+  {
+    "year": 2016,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 19138.09747248864,
+    "embodied_imports_kgco2e": 6072178.0222614,
+    "net_embodied_exports_kgco2e": -6053039.924788911
+  },
+  {
+    "year": 2016,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 587100.8847013079,
+    "embodied_imports_kgco2e": 4270295.148249089,
+    "net_embodied_exports_kgco2e": -3683194.263547781
+  },
+  {
+    "year": 2016,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 33639.38381931421,
+    "net_embodied_exports_kgco2e": -33639.38381931421
+  },
+  {
+    "year": 2016,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 118942.5174623684,
+    "embodied_imports_kgco2e": 259818.7267317758,
+    "net_embodied_exports_kgco2e": -140876.2092694074
+  },
+  {
+    "year": 2016,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 54137345491.83276,
+    "embodied_imports_kgco2e": 148183723435.2768,
+    "net_embodied_exports_kgco2e": -94046377943.44403
+  },
+  {
+    "year": 2016,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 60125316.5921414,
+    "embodied_imports_kgco2e": 1285849892.515428,
+    "net_embodied_exports_kgco2e": -1225724575.923286
+  },
+  {
+    "year": 2016,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 130071.8590507455,
+    "net_embodied_exports_kgco2e": -130071.8590507455
+  },
+  {
+    "year": 2017,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 7875543.752679268,
+    "embodied_imports_kgco2e": 12823513.09234922,
+    "net_embodied_exports_kgco2e": -4947969.339669956
+  },
+  {
+    "year": 2017,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 433343.2124925794,
+    "embodied_imports_kgco2e": 2415312.950909091,
+    "net_embodied_exports_kgco2e": -1981969.738416511
+  },
+  {
+    "year": 2017,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 67694.56772475422,
+    "embodied_imports_kgco2e": 416312.1916134272,
+    "net_embodied_exports_kgco2e": -348617.623888673
+  },
+  {
+    "year": 2017,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 125784.1687650439,
+    "net_embodied_exports_kgco2e": -125784.1687650439
+  },
+  {
+    "year": 2017,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 179169.9505522393,
+    "embodied_imports_kgco2e": 1910653.776734742,
+    "net_embodied_exports_kgco2e": -1731483.826182503
+  },
+  {
+    "year": 2017,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 1714031.874289051,
+    "embodied_imports_kgco2e": 137734362.6537907,
+    "net_embodied_exports_kgco2e": -136020330.7795016
+  },
+  {
+    "year": 2017,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 1.089,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 1.089
+  },
+  {
+    "year": 2017,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 142834425468.3881,
+    "embodied_imports_kgco2e": 20122062976.5253,
+    "net_embodied_exports_kgco2e": 122712362491.8628
+  },
+  {
+    "year": 2017,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 12828094.70600372,
+    "embodied_imports_kgco2e": 10628181.87353891,
+    "net_embodied_exports_kgco2e": 2199912.832464809
+  },
+  {
+    "year": 2017,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 21331251.16816552,
+    "embodied_imports_kgco2e": 45075611.23742474,
+    "net_embodied_exports_kgco2e": -23744360.06925922
+  },
+  {
+    "year": 2017,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 5995.647718247344,
+    "net_embodied_exports_kgco2e": -5995.647718247344
+  },
+  {
+    "year": 2017,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 10932982.31457209,
+    "embodied_imports_kgco2e": 470322858.6634395,
+    "net_embodied_exports_kgco2e": -459389876.3488674
+  },
+  {
+    "year": 2017,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 94726801813.39218,
+    "embodied_imports_kgco2e": 138452721342.7507,
+    "net_embodied_exports_kgco2e": -43725919529.35852
+  },
+  {
+    "year": 2017,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 697327.5832633759,
+    "net_embodied_exports_kgco2e": -697327.5832633759
+  },
+  {
+    "year": 2017,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 3257676.431056535,
+    "embodied_imports_kgco2e": 23499248.08104761,
+    "net_embodied_exports_kgco2e": -20241571.64999108
+  },
+  {
+    "year": 2017,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 97361436.76878795,
+    "net_embodied_exports_kgco2e": -97361436.76878795
+  },
+  {
+    "year": 2017,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 1038918.942742071,
+    "embodied_imports_kgco2e": 13099023.24076711,
+    "net_embodied_exports_kgco2e": -12060104.29802504
+  },
+  {
+    "year": 2017,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 11274.00734186408,
+    "embodied_imports_kgco2e": 5278261.583547546,
+    "net_embodied_exports_kgco2e": -5266987.576205681
+  },
+  {
+    "year": 2017,
+    "location_code": "HMD",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 170767.1614947991,
+    "net_embodied_exports_kgco2e": -170767.1614947991
+  },
+  {
+    "year": 2017,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 20144777353.57572,
+    "embodied_imports_kgco2e": 13420917295.54644,
+    "net_embodied_exports_kgco2e": 6723860058.029276
+  },
+  {
+    "year": 2017,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 834198.3144,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 834198.3144
+  },
+  {
+    "year": 2017,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 29332466832.01072,
+    "embodied_imports_kgco2e": 43881401172.48293,
+    "net_embodied_exports_kgco2e": -14548934340.47221
+  },
+  {
+    "year": 2017,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 85987111992.703,
+    "embodied_imports_kgco2e": 79357860560.83318,
+    "net_embodied_exports_kgco2e": 6629251431.869827
+  },
+  {
+    "year": 2017,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2017,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 4326.964940054913,
+    "embodied_imports_kgco2e": 485351.6311387996,
+    "net_embodied_exports_kgco2e": -481024.6661987447
+  },
+  {
+    "year": 2017,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 1695857.95831794,
+    "embodied_imports_kgco2e": 80107509.1907036,
+    "net_embodied_exports_kgco2e": -78411651.23238567
+  },
+  {
+    "year": 2017,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 570374.7599156938,
+    "net_embodied_exports_kgco2e": -570374.7599156938
+  },
+  {
+    "year": 2017,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 153241.2192619979,
+    "embodied_imports_kgco2e": 34543582.55997813,
+    "net_embodied_exports_kgco2e": -34390341.34071613
+  },
+  {
+    "year": 2017,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 40644914748.05867,
+    "embodied_imports_kgco2e": 86609073968.29257,
+    "net_embodied_exports_kgco2e": -45964159220.2339
+  },
+  {
+    "year": 2017,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 167713874384.9666,
+    "embodied_imports_kgco2e": 109225717318.4952,
+    "net_embodied_exports_kgco2e": 58488157066.47139
+  },
+  {
+    "year": 2017,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 1011387.982192906,
+    "net_embodied_exports_kgco2e": -1011387.982192906
+  },
+  {
+    "year": 2017,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 2002831.56871525,
+    "net_embodied_exports_kgco2e": -2002831.56871525
+  },
+  {
+    "year": 2017,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 96693.4000045369,
+    "embodied_imports_kgco2e": 11361881.04338488,
+    "net_embodied_exports_kgco2e": -11265187.64338034
+  },
+  {
+    "year": 2017,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 118390.7408130401,
+    "embodied_imports_kgco2e": 5317902.670458681,
+    "net_embodied_exports_kgco2e": -5199511.929645641
+  },
+  {
+    "year": 2017,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 217794.8728628622,
+    "embodied_imports_kgco2e": 125592033.9198722,
+    "net_embodied_exports_kgco2e": -125374239.0470094
+  },
+  {
+    "year": 2017,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 15329.771045,
+    "embodied_imports_kgco2e": 49726.29832012022,
+    "net_embodied_exports_kgco2e": -34396.52727512021
+  },
+  {
+    "year": 2017,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 53459575561.537,
+    "embodied_imports_kgco2e": 142032211090.9528,
+    "net_embodied_exports_kgco2e": -88572635529.41579
+  },
+  {
+    "year": 2017,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 15045246.78433894,
+    "embodied_imports_kgco2e": 737226357.7785172,
+    "net_embodied_exports_kgco2e": -722181110.9941783
+  },
+  {
+    "year": 2017,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 99.282885,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 99.282885
+  },
+  {
+    "year": 2018,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 1914627.211841709,
+    "embodied_imports_kgco2e": 13227119.37556154,
+    "net_embodied_exports_kgco2e": -11312492.16371983
+  },
+  {
+    "year": 2018,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 460282.6277772569,
+    "embodied_imports_kgco2e": 2202191.414158679,
+    "net_embodied_exports_kgco2e": -1741908.786381422
+  },
+  {
+    "year": 2018,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 49825.35795322159,
+    "embodied_imports_kgco2e": 695312.011491056,
+    "net_embodied_exports_kgco2e": -645486.6535378344
+  },
+  {
+    "year": 2018,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 10.33831755921211,
+    "net_embodied_exports_kgco2e": -10.33831755921211
+  },
+  {
+    "year": 2018,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 25267.62079516613,
+    "embodied_imports_kgco2e": 124619.0478741401,
+    "net_embodied_exports_kgco2e": -99351.42707897392
+  },
+  {
+    "year": 2018,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 24978.04868745457,
+    "embodied_imports_kgco2e": 1821061.527649968,
+    "net_embodied_exports_kgco2e": -1796083.478962513
+  },
+  {
+    "year": 2018,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 3060068.026007698,
+    "embodied_imports_kgco2e": 42667713.99621084,
+    "net_embodied_exports_kgco2e": -39607645.97020314
+  },
+  {
+    "year": 2018,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 1611.72,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 1611.72
+  },
+  {
+    "year": 2018,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 203537708355.0697,
+    "embodied_imports_kgco2e": 14951658424.49948,
+    "net_embodied_exports_kgco2e": 188586049930.5702
+  },
+  {
+    "year": 2018,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 1534607.946263826,
+    "embodied_imports_kgco2e": 3196267.342577086,
+    "net_embodied_exports_kgco2e": -1661659.39631326
+  },
+  {
+    "year": 2018,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 1327695.521162951,
+    "embodied_imports_kgco2e": 103051719.1952154,
+    "net_embodied_exports_kgco2e": -101724023.6740524
+  },
+  {
+    "year": 2018,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2018,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 59008730.66424231,
+    "embodied_imports_kgco2e": 329089783.8117803,
+    "net_embodied_exports_kgco2e": -270081053.1475379
+  },
+  {
+    "year": 2018,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 84416997074.04742,
+    "embodied_imports_kgco2e": 162947777236.9685,
+    "net_embodied_exports_kgco2e": -78530780162.92108
+  },
+  {
+    "year": 2018,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 2357.679805127855,
+    "net_embodied_exports_kgco2e": -2357.679805127855
+  },
+  {
+    "year": 2018,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 10094698.39796936,
+    "embodied_imports_kgco2e": 14157106.68781891,
+    "net_embodied_exports_kgco2e": -4062408.289849546
+  },
+  {
+    "year": 2018,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 8995012.842735395,
+    "embodied_imports_kgco2e": 49323308.60259955,
+    "net_embodied_exports_kgco2e": -40328295.75986416
+  },
+  {
+    "year": 2018,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 363123.3296772632,
+    "embodied_imports_kgco2e": 27956746.83115603,
+    "net_embodied_exports_kgco2e": -27593623.50147877
+  },
+  {
+    "year": 2018,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 38801.94634374107,
+    "embodied_imports_kgco2e": 4788661.074729955,
+    "net_embodied_exports_kgco2e": -4749859.128386213
+  },
+  {
+    "year": 2018,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 24677396146.66716,
+    "embodied_imports_kgco2e": 14347403618.02127,
+    "net_embodied_exports_kgco2e": 10329992528.64589
+  },
+  {
+    "year": 2018,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 42479.54182584596,
+    "net_embodied_exports_kgco2e": -42479.54182584596
+  },
+  {
+    "year": 2018,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 22469693080.44665,
+    "embodied_imports_kgco2e": 38938075187.84135,
+    "net_embodied_exports_kgco2e": -16468382107.39471
+  },
+  {
+    "year": 2018,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 100034272740.8557,
+    "embodied_imports_kgco2e": 67566389139.8823,
+    "net_embodied_exports_kgco2e": 32467883600.97335
+  },
+  {
+    "year": 2018,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2018,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 1977.470451430849,
+    "embodied_imports_kgco2e": 500463.3746204217,
+    "net_embodied_exports_kgco2e": -498485.9041689909
+  },
+  {
+    "year": 2018,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 3805008.054621674,
+    "embodied_imports_kgco2e": 45344090.29416091,
+    "net_embodied_exports_kgco2e": -41539082.23953924
+  },
+  {
+    "year": 2018,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 15662.39109120177,
+    "embodied_imports_kgco2e": 349488.6276652025,
+    "net_embodied_exports_kgco2e": -333826.2365740008
+  },
+  {
+    "year": 2018,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 85878.63219293299,
+    "net_embodied_exports_kgco2e": -85878.63219293299
+  },
+  {
+    "year": 2018,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 6491273.039836275,
+    "embodied_imports_kgco2e": 39545563.45268822,
+    "net_embodied_exports_kgco2e": -33054290.41285194
+  },
+  {
+    "year": 2018,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 34261902214.78582,
+    "embodied_imports_kgco2e": 96383100227.20392,
+    "net_embodied_exports_kgco2e": -62121198012.41809
+  },
+  {
+    "year": 2018,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 150928709857.0997,
+    "embodied_imports_kgco2e": 129260274078.8146,
+    "net_embodied_exports_kgco2e": 21668435778.28506
+  },
+  {
+    "year": 2018,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 240208.0920273,
+    "embodied_imports_kgco2e": 425509.7381050956,
+    "net_embodied_exports_kgco2e": -185301.6460777956
+  },
+  {
+    "year": 2018,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 2828.159123086171,
+    "embodied_imports_kgco2e": 524565.6288061183,
+    "net_embodied_exports_kgco2e": -521737.4696830321
+  },
+  {
+    "year": 2018,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 78633.69486870068,
+    "embodied_imports_kgco2e": 8436285.48512169,
+    "net_embodied_exports_kgco2e": -8357651.790252989
+  },
+  {
+    "year": 2018,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 70576.0487156767,
+    "embodied_imports_kgco2e": 4848364.699242354,
+    "net_embodied_exports_kgco2e": -4777788.650526677
+  },
+  {
+    "year": 2018,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 15747283.05118724,
+    "embodied_imports_kgco2e": 75630.33597796007,
+    "net_embodied_exports_kgco2e": 15671652.71520928
+  },
+  {
+    "year": 2018,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 88661.8833151043,
+    "net_embodied_exports_kgco2e": -88661.8833151043
+  },
+  {
+    "year": 2018,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 50003493112.98768,
+    "embodied_imports_kgco2e": 144241490384.6319,
+    "net_embodied_exports_kgco2e": -94237997271.64426
+  },
+  {
+    "year": 2018,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 10327049.19912729,
+    "embodied_imports_kgco2e": 1125095546.069981,
+    "net_embodied_exports_kgco2e": -1114768496.870854
+  },
+  {
+    "year": 2018,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 17607.85820132463,
+    "net_embodied_exports_kgco2e": -17607.85820132463
+  },
+  {
+    "year": 2019,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 388377.6554661928,
+    "embodied_imports_kgco2e": 12765358.27097626,
+    "net_embodied_exports_kgco2e": -12376980.61551007
+  },
+  {
+    "year": 2019,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 784259.6791596331,
+    "embodied_imports_kgco2e": 2204224.149370321,
+    "net_embodied_exports_kgco2e": -1419964.470210688
+  },
+  {
+    "year": 2019,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 192996.9514364902,
+    "embodied_imports_kgco2e": 507681.6293040006,
+    "net_embodied_exports_kgco2e": -314684.6778675104
+  },
+  {
+    "year": 2019,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 52919.22848005367,
+    "embodied_imports_kgco2e": 386857.895148197,
+    "net_embodied_exports_kgco2e": -333938.6666681434
+  },
+  {
+    "year": 2019,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 34163.9320318365,
+    "embodied_imports_kgco2e": 1768523.59675753,
+    "net_embodied_exports_kgco2e": -1734359.664725693
+  },
+  {
+    "year": 2019,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 21183532.90404328,
+    "embodied_imports_kgco2e": 112359699.8361169,
+    "net_embodied_exports_kgco2e": -91176166.93207365
+  },
+  {
+    "year": 2019,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 0.361,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.361
+  },
+  {
+    "year": 2019,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 206975566380.5163,
+    "embodied_imports_kgco2e": 16012828341.85061,
+    "net_embodied_exports_kgco2e": 190962738038.6656
+  },
+  {
+    "year": 2019,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 424315.4729611324,
+    "embodied_imports_kgco2e": 11910223.67686288,
+    "net_embodied_exports_kgco2e": -11485908.20390175
+  },
+  {
+    "year": 2019,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 1990003.546869954,
+    "embodied_imports_kgco2e": 41101487.13879685,
+    "net_embodied_exports_kgco2e": -39111483.5919269
+  },
+  {
+    "year": 2019,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 53629.26324426156,
+    "net_embodied_exports_kgco2e": -53629.26324426156
+  },
+  {
+    "year": 2019,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 44106746.61482438,
+    "embodied_imports_kgco2e": 215751805.9956155,
+    "net_embodied_exports_kgco2e": -171645059.3807912
+  },
+  {
+    "year": 2019,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 80798448842.4111,
+    "embodied_imports_kgco2e": 158356556827.1694,
+    "net_embodied_exports_kgco2e": -77558107984.75833
+  },
+  {
+    "year": 2019,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 4707565.687325606,
+    "embodied_imports_kgco2e": 27848567.57808042,
+    "net_embodied_exports_kgco2e": -23141001.89075482
+  },
+  {
+    "year": 2019,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 17889503.33633482,
+    "embodied_imports_kgco2e": 52870233.24278608,
+    "net_embodied_exports_kgco2e": -34980729.90645126
+  },
+  {
+    "year": 2019,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 1471806.761001586,
+    "embodied_imports_kgco2e": 62145551.39853135,
+    "net_embodied_exports_kgco2e": -60673744.63752977
+  },
+  {
+    "year": 2019,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 49653.80379410719,
+    "embodied_imports_kgco2e": 6899243.584914474,
+    "net_embodied_exports_kgco2e": -6849589.781120366
+  },
+  {
+    "year": 2019,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 25498177081.61041,
+    "embodied_imports_kgco2e": 11090508052.31421,
+    "net_embodied_exports_kgco2e": 14407669029.2962
+  },
+  {
+    "year": 2019,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 1355.133989039762,
+    "net_embodied_exports_kgco2e": -1355.133989039762
+  },
+  {
+    "year": 2019,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 22901164755.23877,
+    "embodied_imports_kgco2e": 26024644162.37202,
+    "net_embodied_exports_kgco2e": -3123479407.133255
+  },
+  {
+    "year": 2019,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 87205269180.88852,
+    "embodied_imports_kgco2e": 72582393312.38774,
+    "net_embodied_exports_kgco2e": 14622875868.50078
+  },
+  {
+    "year": 2019,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 81310.79765239448,
+    "net_embodied_exports_kgco2e": -81310.79765239448
+  },
+  {
+    "year": 2019,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 1937.364209297951,
+    "embodied_imports_kgco2e": 237757.0244241152,
+    "net_embodied_exports_kgco2e": -235819.6602148173
+  },
+  {
+    "year": 2019,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 1810809.084282005,
+    "embodied_imports_kgco2e": 64457532.89885381,
+    "net_embodied_exports_kgco2e": -62646723.81457181
+  },
+  {
+    "year": 2019,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 4644.592733474968,
+    "embodied_imports_kgco2e": 301309.0309918039,
+    "net_embodied_exports_kgco2e": -296664.4382583289
+  },
+  {
+    "year": 2019,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 9635.800217330201,
+    "net_embodied_exports_kgco2e": -9635.800217330201
+  },
+  {
+    "year": 2019,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 13924628.33615063,
+    "embodied_imports_kgco2e": 67932140.9310981,
+    "net_embodied_exports_kgco2e": -54007512.59494747
+  },
+  {
+    "year": 2019,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 38841969669.76638,
+    "embodied_imports_kgco2e": 102132118130.7498,
+    "net_embodied_exports_kgco2e": -63290148460.98347
+  },
+  {
+    "year": 2019,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 144342259598.9541,
+    "embodied_imports_kgco2e": 124086160325.6742,
+    "net_embodied_exports_kgco2e": 20256099273.27986
+  },
+  {
+    "year": 2019,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 69878.2392,
+    "embodied_imports_kgco2e": 546899.6949075677,
+    "net_embodied_exports_kgco2e": -477021.4557075677
+  },
+  {
+    "year": 2019,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 667.3984613559776,
+    "embodied_imports_kgco2e": 781315.0404043824,
+    "net_embodied_exports_kgco2e": -780647.6419430265
+  },
+  {
+    "year": 2019,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 295510.3005764445,
+    "embodied_imports_kgco2e": 6419966.460750988,
+    "net_embodied_exports_kgco2e": -6124456.160174543
+  },
+  {
+    "year": 2019,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 569245.2714888774,
+    "embodied_imports_kgco2e": 4544046.358635241,
+    "net_embodied_exports_kgco2e": -3974801.087146364
+  },
+  {
+    "year": 2019,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 166520.1994017861,
+    "embodied_imports_kgco2e": 20175.86665587161,
+    "net_embodied_exports_kgco2e": 146344.3327459145
+  },
+  {
+    "year": 2019,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 98451.87492195633,
+    "net_embodied_exports_kgco2e": -98451.87492195633
+  },
+  {
+    "year": 2019,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 44347401985.23962,
+    "embodied_imports_kgco2e": 139949306384.078,
+    "net_embodied_exports_kgco2e": -95601904398.83835
+  },
+  {
+    "year": 2019,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 7071193.067005609,
+    "embodied_imports_kgco2e": 98881652.22482689,
+    "net_embodied_exports_kgco2e": -91810459.15782128
+  },
+  {
+    "year": 2019,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 46201.42252352912,
+    "net_embodied_exports_kgco2e": -46201.42252352912
+  },
+  {
+    "year": 2020,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 1138861.438997022,
+    "embodied_imports_kgco2e": 8437887.907854147,
+    "net_embodied_exports_kgco2e": -7299026.468857124
+  },
+  {
+    "year": 2020,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 11527.21060544562,
+    "embodied_imports_kgco2e": 910452.55213383,
+    "net_embodied_exports_kgco2e": -898925.3415283844
+  },
+  {
+    "year": 2020,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 361315.0302181956,
+    "embodied_imports_kgco2e": 407029.2744096396,
+    "net_embodied_exports_kgco2e": -45714.24419144407
+  },
+  {
+    "year": 2020,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 40.92503136394878,
+    "net_embodied_exports_kgco2e": -40.92503136394878
+  },
+  {
+    "year": 2020,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 91293.28439678747,
+    "embodied_imports_kgco2e": 214054.2105772645,
+    "net_embodied_exports_kgco2e": -122760.9261804771
+  },
+  {
+    "year": 2020,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 30474.96232828225,
+    "embodied_imports_kgco2e": 2078837.156491083,
+    "net_embodied_exports_kgco2e": -2048362.194162801
+  },
+  {
+    "year": 2020,
+    "location_code": "BLM",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 47.89526256120094,
+    "net_embodied_exports_kgco2e": -47.89526256120094
+  },
+  {
+    "year": 2020,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 3893926.122192738,
+    "embodied_imports_kgco2e": 273957759.5244148,
+    "net_embodied_exports_kgco2e": -270063833.402222
+  },
+  {
+    "year": 2020,
+    "location_code": "CCK",
+    "embodied_exports_kgco2e": 973.75,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 973.75
+  },
+  {
+    "year": 2020,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 206859239171.1928,
+    "embodied_imports_kgco2e": 32271355634.7425,
+    "net_embodied_exports_kgco2e": 174587883536.4503
+  },
+  {
+    "year": 2020,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 277477.7773702436,
+    "embodied_imports_kgco2e": 1561837.803585632,
+    "net_embodied_exports_kgco2e": -1284360.026215388
+  },
+  {
+    "year": 2020,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 515267.9517086781,
+    "embodied_imports_kgco2e": 13216801.58167077,
+    "net_embodied_exports_kgco2e": -12701533.62996209
+  },
+  {
+    "year": 2020,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 2363.850763107819,
+    "net_embodied_exports_kgco2e": -2363.850763107819
+  },
+  {
+    "year": 2020,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 53834717.88702723,
+    "embodied_imports_kgco2e": 107745223.3430774,
+    "net_embodied_exports_kgco2e": -53910505.45605016
+  },
+  {
+    "year": 2020,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 71808095623.8096,
+    "embodied_imports_kgco2e": 134770703875.4128,
+    "net_embodied_exports_kgco2e": -62962608251.60321
+  },
+  {
+    "year": 2020,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 11161314.70344276,
+    "embodied_imports_kgco2e": 29130851.96123964,
+    "net_embodied_exports_kgco2e": -17969537.25779688
+  },
+  {
+    "year": 2020,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 12221835.37731318,
+    "embodied_imports_kgco2e": 58628824.38383989,
+    "net_embodied_exports_kgco2e": -46406989.00652671
+  },
+  {
+    "year": 2020,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 382059.3515877184,
+    "embodied_imports_kgco2e": 36537549.37608232,
+    "net_embodied_exports_kgco2e": -36155490.0244946
+  },
+  {
+    "year": 2020,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 9047.602838371435,
+    "embodied_imports_kgco2e": 2865051.708432973,
+    "net_embodied_exports_kgco2e": -2856004.105594602
+  },
+  {
+    "year": 2020,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 24726377749.17695,
+    "embodied_imports_kgco2e": 9555336232.190935,
+    "net_embodied_exports_kgco2e": 15171041516.98601
+  },
+  {
+    "year": 2020,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 9794.040284827515,
+    "net_embodied_exports_kgco2e": -9794.040284827515
+  },
+  {
+    "year": 2020,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 18154479335.51962,
+    "embodied_imports_kgco2e": 23129518732.16921,
+    "net_embodied_exports_kgco2e": -4975039396.64959
+  },
+  {
+    "year": 2020,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 83397462336.94212,
+    "embodied_imports_kgco2e": 77908691384.41672,
+    "net_embodied_exports_kgco2e": 5488770952.525406
+  },
+  {
+    "year": 2020,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 34684.51261078464,
+    "net_embodied_exports_kgco2e": -34684.51261078464
+  },
+  {
+    "year": 2020,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 25956.95479436628,
+    "embodied_imports_kgco2e": 138666.7664086783,
+    "net_embodied_exports_kgco2e": -112709.811614312
+  },
+  {
+    "year": 2020,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 4327950.547377001,
+    "embodied_imports_kgco2e": 48752332.58888782,
+    "net_embodied_exports_kgco2e": -44424382.04151082
+  },
+  {
+    "year": 2020,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 947.7576297049615,
+    "embodied_imports_kgco2e": 323289.2450124781,
+    "net_embodied_exports_kgco2e": -322341.4873827732
+  },
+  {
+    "year": 2020,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 23578.37023273939,
+    "net_embodied_exports_kgco2e": -23578.37023273939
+  },
+  {
+    "year": 2020,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 616677.9611606647,
+    "embodied_imports_kgco2e": 53360446.65241534,
+    "net_embodied_exports_kgco2e": -52743768.69125467
+  },
+  {
+    "year": 2020,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 45147594479.93836,
+    "embodied_imports_kgco2e": 93881472307.91882,
+    "net_embodied_exports_kgco2e": -48733877827.98046
+  },
+  {
+    "year": 2020,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 132736948950.4642,
+    "embodied_imports_kgco2e": 110567077335.7334,
+    "net_embodied_exports_kgco2e": 22169871614.73079
+  },
+  {
+    "year": 2020,
+    "location_code": "SGS",
+    "embodied_exports_kgco2e": 302.4344,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 302.4344
+  },
+  {
+    "year": 2020,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 410.6082816000001,
+    "embodied_imports_kgco2e": 1227812.354962873,
+    "net_embodied_exports_kgco2e": -1227401.746681273
+  },
+  {
+    "year": 2020,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 2754.299718626528,
+    "embodied_imports_kgco2e": 1087493.413511715,
+    "net_embodied_exports_kgco2e": -1084739.113793089
+  },
+  {
+    "year": 2020,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 152109.1604685281,
+    "embodied_imports_kgco2e": 3027336.662132317,
+    "net_embodied_exports_kgco2e": -2875227.501663789
+  },
+  {
+    "year": 2020,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 448751.4515945211,
+    "embodied_imports_kgco2e": 1960407.890699602,
+    "net_embodied_exports_kgco2e": -1511656.439105081
+  },
+  {
+    "year": 2020,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 54032.135208,
+    "embodied_imports_kgco2e": 25344.1531623735,
+    "net_embodied_exports_kgco2e": 28687.9820456265
+  },
+  {
+    "year": 2020,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 64419.27159095075,
+    "embodied_imports_kgco2e": 54176.9012780683,
+    "net_embodied_exports_kgco2e": 10242.37031288246
+  },
+  {
+    "year": 2020,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 34562907535.44232,
+    "embodied_imports_kgco2e": 134722879219.8957,
+    "net_embodied_exports_kgco2e": -100159971684.4534
+  },
+  {
+    "year": 2020,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 60328084.04139096,
+    "embodied_imports_kgco2e": 90284151.91764766,
+    "net_embodied_exports_kgco2e": -29956067.8762567
+  },
+  {
+    "year": 2020,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 18820.15541503777,
+    "net_embodied_exports_kgco2e": -18820.15541503777
+  },
+  {
+    "year": 2021,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 266497.8742578372,
+    "embodied_imports_kgco2e": 10101892.10486437,
+    "net_embodied_exports_kgco2e": -9835394.230606535
+  },
+  {
+    "year": 2021,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 14382.75488022568,
+    "embodied_imports_kgco2e": 944656.809863812,
+    "net_embodied_exports_kgco2e": -930274.0549835864
+  },
+  {
+    "year": 2021,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 91221.08462492682,
+    "embodied_imports_kgco2e": 517142.2791017339,
+    "net_embodied_exports_kgco2e": -425921.1944768071
+  },
+  {
+    "year": 2021,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 419.9481,
+    "embodied_imports_kgco2e": 483.9045770548996,
+    "net_embodied_exports_kgco2e": -63.95647705489961
+  },
+  {
+    "year": 2021,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 224225.1046381819,
+    "net_embodied_exports_kgco2e": -224225.1046381819
+  },
+  {
+    "year": 2021,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 47778.42395269177,
+    "embodied_imports_kgco2e": 1368877.315323618,
+    "net_embodied_exports_kgco2e": -1321098.891370926
+  },
+  {
+    "year": 2021,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 1264469.405963365,
+    "embodied_imports_kgco2e": 240919001.3547341,
+    "net_embodied_exports_kgco2e": -239654531.9487707
+  },
+  {
+    "year": 2021,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 259556604389.3787,
+    "embodied_imports_kgco2e": 49234633018.78513,
+    "net_embodied_exports_kgco2e": 210321971370.5936
+  },
+  {
+    "year": 2021,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 441760.3303026704,
+    "embodied_imports_kgco2e": 3753880.001593658,
+    "net_embodied_exports_kgco2e": -3312119.671290987
+  },
+  {
+    "year": 2021,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 1186462.993331488,
+    "embodied_imports_kgco2e": 13795419.69065561,
+    "net_embodied_exports_kgco2e": -12608956.69732412
+  },
+  {
+    "year": 2021,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 2151.5355,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 2151.5355
+  },
+  {
+    "year": 2021,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 70241751.1351327,
+    "embodied_imports_kgco2e": 134171672.2571224,
+    "net_embodied_exports_kgco2e": -63929921.12198973
+  },
+  {
+    "year": 2021,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 81620275267.72853,
+    "embodied_imports_kgco2e": 166644647188.5429,
+    "net_embodied_exports_kgco2e": -85024371920.81435
+  },
+  {
+    "year": 2021,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 9485217.185464013,
+    "embodied_imports_kgco2e": 31576003.3891863,
+    "net_embodied_exports_kgco2e": -22090786.20372228
+  },
+  {
+    "year": 2021,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 14989865.11766235,
+    "embodied_imports_kgco2e": 50613056.15673528,
+    "net_embodied_exports_kgco2e": -35623191.03907293
+  },
+  {
+    "year": 2021,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 65105.79033788561,
+    "embodied_imports_kgco2e": 31944829.68094108,
+    "net_embodied_exports_kgco2e": -31879723.89060319
+  },
+  {
+    "year": 2021,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 28279.08577985987,
+    "embodied_imports_kgco2e": 3697714.989075153,
+    "net_embodied_exports_kgco2e": -3669435.903295293
+  },
+  {
+    "year": 2021,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 30049417757.97802,
+    "embodied_imports_kgco2e": 12632976949.53687,
+    "net_embodied_exports_kgco2e": 17416440808.44115
+  },
+  {
+    "year": 2021,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2021,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 18281865004.56039,
+    "embodied_imports_kgco2e": 26192341204.54247,
+    "net_embodied_exports_kgco2e": -7910476199.982071
+  },
+  {
+    "year": 2021,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 90640391011.69496,
+    "embodied_imports_kgco2e": 93197059227.27182,
+    "net_embodied_exports_kgco2e": -2556668215.576859
+  },
+  {
+    "year": 2021,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2021,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 10672.92867274018,
+    "embodied_imports_kgco2e": 393349.4890729663,
+    "net_embodied_exports_kgco2e": -382676.5604002262
+  },
+  {
+    "year": 2021,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 8024409.456153663,
+    "embodied_imports_kgco2e": 59673302.74113978,
+    "net_embodied_exports_kgco2e": -51648893.28498612
+  },
+  {
+    "year": 2021,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 6585.191415492242,
+    "embodied_imports_kgco2e": 177434.6529730764,
+    "net_embodied_exports_kgco2e": -170849.4615575842
+  },
+  {
+    "year": 2021,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 26124.17230548159,
+    "embodied_imports_kgco2e": 67744.94299487397,
+    "net_embodied_exports_kgco2e": -41620.77068939238
+  },
+  {
+    "year": 2021,
+    "location_code": "PCN",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 233388.770357252,
+    "net_embodied_exports_kgco2e": -233388.770357252
+  },
+  {
+    "year": 2021,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 1248818.142031805,
+    "embodied_imports_kgco2e": 64392406.08259088,
+    "net_embodied_exports_kgco2e": -63143587.94055907
+  },
+  {
+    "year": 2021,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 69068923977.32042,
+    "embodied_imports_kgco2e": 87327040293.17369,
+    "net_embodied_exports_kgco2e": -18258116315.85327
+  },
+  {
+    "year": 2021,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 155199124854.6886,
+    "embodied_imports_kgco2e": 145859023503.9677,
+    "net_embodied_exports_kgco2e": 9340101350.720856
+  },
+  {
+    "year": 2021,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 760479.8045144025,
+    "net_embodied_exports_kgco2e": -760479.8045144025
+  },
+  {
+    "year": 2021,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 5110.695891013542,
+    "embodied_imports_kgco2e": 843905.7604591319,
+    "net_embodied_exports_kgco2e": -838795.0645681184
+  },
+  {
+    "year": 2021,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 411073.96230782,
+    "embodied_imports_kgco2e": 3641527.172804913,
+    "net_embodied_exports_kgco2e": -3230453.210497093
+  },
+  {
+    "year": 2021,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 3269467.880768179,
+    "embodied_imports_kgco2e": 2118770.874351164,
+    "net_embodied_exports_kgco2e": 1150697.006417015
+  },
+  {
+    "year": 2021,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 127385.4486264848,
+    "embodied_imports_kgco2e": 101141.4970743486,
+    "net_embodied_exports_kgco2e": 26243.95155213615
+  },
+  {
+    "year": 2021,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 407528.0655871351,
+    "net_embodied_exports_kgco2e": -407528.0655871351
+  },
+  {
+    "year": 2021,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 38332366227.47704,
+    "embodied_imports_kgco2e": 160911314644.4613,
+    "net_embodied_exports_kgco2e": -122578948416.9843
+  },
+  {
+    "year": 2021,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 48678510.37299225,
+    "embodied_imports_kgco2e": 253382675.560464,
+    "net_embodied_exports_kgco2e": -204704165.1874717
+  },
+  {
+    "year": 2021,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 43471.00842522959,
+    "net_embodied_exports_kgco2e": -43471.00842522959
+  },
+  {
+    "year": 2022,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 210139.2434519939,
+    "embodied_imports_kgco2e": 12703451.81363463,
+    "net_embodied_exports_kgco2e": -12493312.57018264
+  },
+  {
+    "year": 2022,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 150371.0549357309,
+    "embodied_imports_kgco2e": 1072411.672451075,
+    "net_embodied_exports_kgco2e": -922040.6175153442
+  },
+  {
+    "year": 2022,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 49517.07659213923,
+    "embodied_imports_kgco2e": 310768.6066187757,
+    "net_embodied_exports_kgco2e": -261251.5300266365
+  },
+  {
+    "year": 2022,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 11077.92414794418,
+    "embodied_imports_kgco2e": 13.67975549216295,
+    "net_embodied_exports_kgco2e": 11064.24439245202
+  },
+  {
+    "year": 2022,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 29933.03681621997,
+    "embodied_imports_kgco2e": 90399.2528898498,
+    "net_embodied_exports_kgco2e": -60466.21607362982
+  },
+  {
+    "year": 2022,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 13981.65232511891,
+    "embodied_imports_kgco2e": 1126884.989094815,
+    "net_embodied_exports_kgco2e": -1112903.336769696
+  },
+  {
+    "year": 2022,
+    "location_code": "BLM",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 1535.934473375342,
+    "net_embodied_exports_kgco2e": -1535.934473375342
+  },
+  {
+    "year": 2022,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 2846202.701605404,
+    "embodied_imports_kgco2e": 127723693.9058238,
+    "net_embodied_exports_kgco2e": -124877491.2042184
+  },
+  {
+    "year": 2022,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 245803498866.7722,
+    "embodied_imports_kgco2e": 35872256577.04267,
+    "net_embodied_exports_kgco2e": 209931242289.7296
+  },
+  {
+    "year": 2022,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 646934.9654895231,
+    "embodied_imports_kgco2e": 1988404.181825211,
+    "net_embodied_exports_kgco2e": -1341469.216335688
+  },
+  {
+    "year": 2022,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 2594100.51127872,
+    "embodied_imports_kgco2e": 16756589.78734648,
+    "net_embodied_exports_kgco2e": -14162489.27606776
+  },
+  {
+    "year": 2022,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2022,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 37982703.22067847,
+    "embodied_imports_kgco2e": 97929164.10448241,
+    "net_embodied_exports_kgco2e": -59946460.88380394
+  },
+  {
+    "year": 2022,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 71938363729.75018,
+    "embodied_imports_kgco2e": 145146863172.6165,
+    "net_embodied_exports_kgco2e": -73208499442.8663
+  },
+  {
+    "year": 2022,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 4528798.272664708,
+    "embodied_imports_kgco2e": 14740245.65985574,
+    "net_embodied_exports_kgco2e": -10211447.38719103
+  },
+  {
+    "year": 2022,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 16281591.28665265,
+    "embodied_imports_kgco2e": 47530375.96475453,
+    "net_embodied_exports_kgco2e": -31248784.67810188
+  },
+  {
+    "year": 2022,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 117596.0274696073,
+    "embodied_imports_kgco2e": 9545137.687807634,
+    "net_embodied_exports_kgco2e": -9427541.660338027
+  },
+  {
+    "year": 2022,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 10631.03884430327,
+    "embodied_imports_kgco2e": 3774651.40178996,
+    "net_embodied_exports_kgco2e": -3764020.362945657
+  },
+  {
+    "year": 2022,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 28640111627.09626,
+    "embodied_imports_kgco2e": 12020586663.96633,
+    "net_embodied_exports_kgco2e": 16619524963.12993
+  },
+  {
+    "year": 2022,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 165.5095110182022,
+    "net_embodied_exports_kgco2e": -165.5095110182022
+  },
+  {
+    "year": 2022,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 15083396488.64022,
+    "embodied_imports_kgco2e": 29058365666.24289,
+    "net_embodied_exports_kgco2e": -13974969177.60267
+  },
+  {
+    "year": 2022,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 87108681978.3045,
+    "embodied_imports_kgco2e": 82258879290.83139,
+    "net_embodied_exports_kgco2e": 4849802687.473114
+  },
+  {
+    "year": 2022,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2022,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 1592.201095915965,
+    "embodied_imports_kgco2e": 402433.9998094278,
+    "net_embodied_exports_kgco2e": -400841.7987135118
+  },
+  {
+    "year": 2022,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 5310343.232622409,
+    "embodied_imports_kgco2e": 43853531.7787565,
+    "net_embodied_exports_kgco2e": -38543188.54613409
+  },
+  {
+    "year": 2022,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 8196.977277733135,
+    "embodied_imports_kgco2e": 179154.9594103489,
+    "net_embodied_exports_kgco2e": -170957.9821326158
+  },
+  {
+    "year": 2022,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 15119.18884563543,
+    "net_embodied_exports_kgco2e": -15119.18884563543
+  },
+  {
+    "year": 2022,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 928588.0147632302,
+    "embodied_imports_kgco2e": 58209794.61916697,
+    "net_embodied_exports_kgco2e": -57281206.60440374
+  },
+  {
+    "year": 2022,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 48533694723.25195,
+    "embodied_imports_kgco2e": 80849747330.73164,
+    "net_embodied_exports_kgco2e": -32316052607.4797
+  },
+  {
+    "year": 2022,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 150919330796.6603,
+    "embodied_imports_kgco2e": 124874802375.7551,
+    "net_embodied_exports_kgco2e": 26044528420.90517
+  },
+  {
+    "year": 2022,
+    "location_code": "SGS",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2022,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 761240.0787317222,
+    "net_embodied_exports_kgco2e": -761240.0787317222
+  },
+  {
+    "year": 2022,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 5394.113011491131,
+    "embodied_imports_kgco2e": 911918.9512544501,
+    "net_embodied_exports_kgco2e": -906524.838242959
+  },
+  {
+    "year": 2022,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 400118.9248429117,
+    "embodied_imports_kgco2e": 4121758.267023681,
+    "net_embodied_exports_kgco2e": -3721639.342180769
+  },
+  {
+    "year": 2022,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 267325.0840195615,
+    "embodied_imports_kgco2e": 3616132.51625352,
+    "net_embodied_exports_kgco2e": -3348807.432233959
+  },
+  {
+    "year": 2022,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 21969108.07995875,
+    "embodied_imports_kgco2e": 90987.12518727743,
+    "net_embodied_exports_kgco2e": 21878120.95477147
+  },
+  {
+    "year": 2022,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 2555946.075356325,
+    "net_embodied_exports_kgco2e": -2555946.075356325
+  },
+  {
+    "year": 2022,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 39474909498.49465,
+    "embodied_imports_kgco2e": 176933678623.7127,
+    "net_embodied_exports_kgco2e": -137458769125.2181
+  },
+  {
+    "year": 2022,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 12496144.31935917,
+    "embodied_imports_kgco2e": 143527204.0918564,
+    "net_embodied_exports_kgco2e": -131031059.7724972
+  },
+  {
+    "year": 2022,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 129281.2271750592,
+    "net_embodied_exports_kgco2e": -129281.2271750592
+  },
+  {
+    "year": 2023,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 65367.08031876211,
+    "embodied_imports_kgco2e": 15160691.8375817,
+    "net_embodied_exports_kgco2e": -15095324.75726294
+  },
+  {
+    "year": 2023,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 184369.9841927277,
+    "embodied_imports_kgco2e": 916698.6583195433,
+    "net_embodied_exports_kgco2e": -732328.6741268156
+  },
+  {
+    "year": 2023,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 31247.58526969306,
+    "embodied_imports_kgco2e": 329220.3765275689,
+    "net_embodied_exports_kgco2e": -297972.7912578759
+  },
+  {
+    "year": 2023,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 65.6854907790714,
+    "net_embodied_exports_kgco2e": -65.6854907790714
+  },
+  {
+    "year": 2023,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 19141.68580584599,
+    "embodied_imports_kgco2e": 95704.37120687259,
+    "net_embodied_exports_kgco2e": -76562.6854010266
+  },
+  {
+    "year": 2023,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 48383.60949426386,
+    "embodied_imports_kgco2e": 1905102.705408091,
+    "net_embodied_exports_kgco2e": -1856719.095913828
+  },
+  {
+    "year": 2023,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 174606138.6819592,
+    "embodied_imports_kgco2e": 120130375.1268736,
+    "net_embodied_exports_kgco2e": 54475763.55508558
+  },
+  {
+    "year": 2023,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 230260565252.7134,
+    "embodied_imports_kgco2e": 49093691474.33463,
+    "net_embodied_exports_kgco2e": 181166873778.3788
+  },
+  {
+    "year": 2023,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 67107.21144839663,
+    "embodied_imports_kgco2e": 2337578.11345208,
+    "net_embodied_exports_kgco2e": -2270470.902003684
+  },
+  {
+    "year": 2023,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 2439768.782687898,
+    "embodied_imports_kgco2e": 15101684.48271348,
+    "net_embodied_exports_kgco2e": -12661915.70002558
+  },
+  {
+    "year": 2023,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 31052993.39605248,
+    "embodied_imports_kgco2e": 113284816.3061606,
+    "net_embodied_exports_kgco2e": -82231822.91010813
+  },
+  {
+    "year": 2023,
+    "location_code": "ESH",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 24.11620785502198,
+    "net_embodied_exports_kgco2e": -24.11620785502198
+  },
+  {
+    "year": 2023,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 72763731550.94934,
+    "embodied_imports_kgco2e": 140164638946.8081,
+    "net_embodied_exports_kgco2e": -67400907395.8588
+  },
+  {
+    "year": 2023,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 5212976.252244518,
+    "embodied_imports_kgco2e": 14270020.98138437,
+    "net_embodied_exports_kgco2e": -9057044.72913985
+  },
+  {
+    "year": 2023,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 27392106.36753012,
+    "embodied_imports_kgco2e": 54113133.5142803,
+    "net_embodied_exports_kgco2e": -26721027.14675017
+  },
+  {
+    "year": 2023,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 1313295.84586878,
+    "embodied_imports_kgco2e": 17122639.02210492,
+    "net_embodied_exports_kgco2e": -15809343.17623614
+  },
+  {
+    "year": 2023,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 6735.228537674752,
+    "embodied_imports_kgco2e": 4971842.265141007,
+    "net_embodied_exports_kgco2e": -4965107.036603332
+  },
+  {
+    "year": 2023,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 28372662927.80492,
+    "embodied_imports_kgco2e": 9347318290.094812,
+    "net_embodied_exports_kgco2e": 19025344637.71011
+  },
+  {
+    "year": 2023,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 4712848.381782932,
+    "net_embodied_exports_kgco2e": -4712848.381782932
+  },
+  {
+    "year": 2023,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 16921854945.04634,
+    "embodied_imports_kgco2e": 27285228227.23235,
+    "net_embodied_exports_kgco2e": -10363373282.18601
+  },
+  {
+    "year": 2023,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 84403894037.53798,
+    "embodied_imports_kgco2e": 80981712573.33505,
+    "net_embodied_exports_kgco2e": 3422181464.202927
+  },
+  {
+    "year": 2023,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 33585.21815871644,
+    "net_embodied_exports_kgco2e": -33585.21815871644
+  },
+  {
+    "year": 2023,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 5292.44765059146,
+    "embodied_imports_kgco2e": 342989.2708473863,
+    "net_embodied_exports_kgco2e": -337696.8231967949
+  },
+  {
+    "year": 2023,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 5014123.845022111,
+    "embodied_imports_kgco2e": 40410692.48730753,
+    "net_embodied_exports_kgco2e": -35396568.64228542
+  },
+  {
+    "year": 2023,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 36104.26701836133,
+    "embodied_imports_kgco2e": 397890.2414639842,
+    "net_embodied_exports_kgco2e": -361785.9744456229
+  },
+  {
+    "year": 2023,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 866.802094516664,
+    "embodied_imports_kgco2e": 17118.70434480315,
+    "net_embodied_exports_kgco2e": -16251.90225028649
+  },
+  {
+    "year": 2023,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 397230.1602104155,
+    "embodied_imports_kgco2e": 37789516.39414209,
+    "net_embodied_exports_kgco2e": -37392286.23393168
+  },
+  {
+    "year": 2023,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 52037691364.12839,
+    "embodied_imports_kgco2e": 87143082532.07129,
+    "net_embodied_exports_kgco2e": -35105391167.9429
+  },
+  {
+    "year": 2023,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 144042748334.1959,
+    "embodied_imports_kgco2e": 119998996739.1807,
+    "net_embodied_exports_kgco2e": 24043751595.01523
+  },
+  {
+    "year": 2023,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 529131.0322572555,
+    "embodied_imports_kgco2e": 586075.0891791839,
+    "net_embodied_exports_kgco2e": -56944.05692192842
+  },
+  {
+    "year": 2023,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 1442.840995761818,
+    "embodied_imports_kgco2e": 802626.6379545437,
+    "net_embodied_exports_kgco2e": -801183.7969587819
+  },
+  {
+    "year": 2023,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 203844.9869113856,
+    "embodied_imports_kgco2e": 3723770.386446692,
+    "net_embodied_exports_kgco2e": -3519925.399535306
+  },
+  {
+    "year": 2023,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 364002.1111852864,
+    "embodied_imports_kgco2e": 5065112.699050251,
+    "net_embodied_exports_kgco2e": -4701110.587864965
+  },
+  {
+    "year": 2023,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 27380729.51504804,
+    "embodied_imports_kgco2e": 107814.7767998538,
+    "net_embodied_exports_kgco2e": 27272914.73824818
+  },
+  {
+    "year": 2023,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 5704119.595156341,
+    "net_embodied_exports_kgco2e": -5704119.595156341
+  },
+  {
+    "year": 2023,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 39197630569.22139,
+    "embodied_imports_kgco2e": 153710574159.9624,
+    "net_embodied_exports_kgco2e": -114512943590.741
+  },
+  {
+    "year": 2023,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 29844559.59839664,
+    "embodied_imports_kgco2e": 122266846.6882209,
+    "net_embodied_exports_kgco2e": -92422287.08982423
+  },
+  {
+    "year": 2023,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 52393.76282300909,
+    "net_embodied_exports_kgco2e": -52393.76282300909
+  },
+  {
+    "year": 2024,
+    "location_code": "ABW",
+    "embodied_exports_kgco2e": 61263.02100795451,
+    "embodied_imports_kgco2e": 13912638.89277781,
+    "net_embodied_exports_kgco2e": -13851375.87176985
+  },
+  {
+    "year": 2024,
+    "location_code": "AIA",
+    "embodied_exports_kgco2e": 8806.794181213962,
+    "embodied_imports_kgco2e": 760179.714958905,
+    "net_embodied_exports_kgco2e": -751372.9207776911
+  },
+  {
+    "year": 2024,
+    "location_code": "ASM",
+    "embodied_exports_kgco2e": 12077.72172468093,
+    "embodied_imports_kgco2e": 258243.5051241021,
+    "net_embodied_exports_kgco2e": -246165.7833994211
+  },
+  {
+    "year": 2024,
+    "location_code": "ATA",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 1042.866076492835,
+    "net_embodied_exports_kgco2e": -1042.866076492835
+  },
+  {
+    "year": 2024,
+    "location_code": "ATF",
+    "embodied_exports_kgco2e": 5018.852434058788,
+    "embodied_imports_kgco2e": 140166.6368610846,
+    "net_embodied_exports_kgco2e": -135147.7844270258
+  },
+  {
+    "year": 2024,
+    "location_code": "BES",
+    "embodied_exports_kgco2e": 49569.11200566968,
+    "embodied_imports_kgco2e": 2118816.864953068,
+    "net_embodied_exports_kgco2e": -2069247.752947398
+  },
+  {
+    "year": 2024,
+    "location_code": "BLM",
+    "embodied_exports_kgco2e": 392.2664,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 392.2664
+  },
+  {
+    "year": 2024,
+    "location_code": "BMU",
+    "embodied_exports_kgco2e": 99695.49611324767,
+    "embodied_imports_kgco2e": 208034593.5747705,
+    "net_embodied_exports_kgco2e": -207934898.0786572
+  },
+  {
+    "year": 2024,
+    "location_code": "CHN",
+    "embodied_exports_kgco2e": 244545871688.4381,
+    "embodied_imports_kgco2e": 58231860723.17142,
+    "net_embodied_exports_kgco2e": 186314010965.2667
+  },
+  {
+    "year": 2024,
+    "location_code": "COK",
+    "embodied_exports_kgco2e": 658789.4221179235,
+    "embodied_imports_kgco2e": 2945782.465842025,
+    "net_embodied_exports_kgco2e": -2286993.043724102
+  },
+  {
+    "year": 2024,
+    "location_code": "CUW",
+    "embodied_exports_kgco2e": 1294545.169002008,
+    "embodied_imports_kgco2e": 15893863.27297556,
+    "net_embodied_exports_kgco2e": -14599318.10397355
+  },
+  {
+    "year": 2024,
+    "location_code": "CXR",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 0.0,
+    "net_embodied_exports_kgco2e": 0.0
+  },
+  {
+    "year": 2024,
+    "location_code": "CYM",
+    "embodied_exports_kgco2e": 40893988.0610598,
+    "embodied_imports_kgco2e": 77910974.18086694,
+    "net_embodied_exports_kgco2e": -37016986.11980715
+  },
+  {
+    "year": 2024,
+    "location_code": "EUA",
+    "embodied_exports_kgco2e": 63620670990.02223,
+    "embodied_imports_kgco2e": 145812754893.0847,
+    "net_embodied_exports_kgco2e": -82192083903.06252
+  },
+  {
+    "year": 2024,
+    "location_code": "FLK",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 77.1888620157523,
+    "net_embodied_exports_kgco2e": -77.1888620157523
+  },
+  {
+    "year": 2024,
+    "location_code": "FRO",
+    "embodied_exports_kgco2e": 7597045.94520941,
+    "embodied_imports_kgco2e": 13696983.35479279,
+    "net_embodied_exports_kgco2e": -6099937.409583382
+  },
+  {
+    "year": 2024,
+    "location_code": "GIB",
+    "embodied_exports_kgco2e": 6207961.571012933,
+    "embodied_imports_kgco2e": 24966261.09844723,
+    "net_embodied_exports_kgco2e": -18758299.5274343
+  },
+  {
+    "year": 2024,
+    "location_code": "GRL",
+    "embodied_exports_kgco2e": 835552.8091746309,
+    "embodied_imports_kgco2e": 3907627.093663303,
+    "net_embodied_exports_kgco2e": -3072074.284488672
+  },
+  {
+    "year": 2024,
+    "location_code": "GUM",
+    "embodied_exports_kgco2e": 12601.02147374109,
+    "embodied_imports_kgco2e": 4254379.703220439,
+    "net_embodied_exports_kgco2e": -4241778.681746698
+  },
+  {
+    "year": 2024,
+    "location_code": "IND",
+    "embodied_exports_kgco2e": 22947238852.67233,
+    "embodied_imports_kgco2e": 8698459949.478365,
+    "net_embodied_exports_kgco2e": 14248778903.19397
+  },
+  {
+    "year": 2024,
+    "location_code": "IOT",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 11569.7758848439,
+    "net_embodied_exports_kgco2e": -11569.7758848439
+  },
+  {
+    "year": 2024,
+    "location_code": "JPN",
+    "embodied_exports_kgco2e": 14049306528.97833,
+    "embodied_imports_kgco2e": 33950221025.55655,
+    "net_embodied_exports_kgco2e": -19900914496.57822
+  },
+  {
+    "year": 2024,
+    "location_code": "MEA",
+    "embodied_exports_kgco2e": 89083320899.32048,
+    "embodied_imports_kgco2e": 64962910639.27522,
+    "net_embodied_exports_kgco2e": 24120410260.04526
+  },
+  {
+    "year": 2024,
+    "location_code": "MNP",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 33371.3626174906,
+    "net_embodied_exports_kgco2e": -33371.3626174906
+  },
+  {
+    "year": 2024,
+    "location_code": "MSR",
+    "embodied_exports_kgco2e": 6604.988192322329,
+    "embodied_imports_kgco2e": 391551.184634866,
+    "net_embodied_exports_kgco2e": -384946.1964425437
+  },
+  {
+    "year": 2024,
+    "location_code": "NCL",
+    "embodied_exports_kgco2e": 4092048.976441476,
+    "embodied_imports_kgco2e": 27009554.09652558,
+    "net_embodied_exports_kgco2e": -22917505.12008411
+  },
+  {
+    "year": 2024,
+    "location_code": "NFK",
+    "embodied_exports_kgco2e": 275.0391642629864,
+    "embodied_imports_kgco2e": 309042.3774113671,
+    "net_embodied_exports_kgco2e": -308767.3382471041
+  },
+  {
+    "year": 2024,
+    "location_code": "NIU",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 3628.555864427918,
+    "net_embodied_exports_kgco2e": -3628.555864427918
+  },
+  {
+    "year": 2024,
+    "location_code": "PYF",
+    "embodied_exports_kgco2e": 428071.533233138,
+    "embodied_imports_kgco2e": 43940358.09447014,
+    "net_embodied_exports_kgco2e": -43512286.56123701
+  },
+  {
+    "year": 2024,
+    "location_code": "ROA",
+    "embodied_exports_kgco2e": 53050156599.90575,
+    "embodied_imports_kgco2e": 83537849771.15877,
+    "net_embodied_exports_kgco2e": -30487693171.25301
+  },
+  {
+    "year": 2024,
+    "location_code": "ROW",
+    "embodied_exports_kgco2e": 149225344938.8155,
+    "embodied_imports_kgco2e": 116297628045.5928,
+    "net_embodied_exports_kgco2e": 32927716893.22263
+  },
+  {
+    "year": 2024,
+    "location_code": "SHN",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 479352.5521694986,
+    "net_embodied_exports_kgco2e": -479352.5521694986
+  },
+  {
+    "year": 2024,
+    "location_code": "SPM",
+    "embodied_exports_kgco2e": 22227.10507995226,
+    "embodied_imports_kgco2e": 2080838.479917859,
+    "net_embodied_exports_kgco2e": -2058611.374837907
+  },
+  {
+    "year": 2024,
+    "location_code": "SXM",
+    "embodied_exports_kgco2e": 356854.6767500957,
+    "embodied_imports_kgco2e": 4068169.534329645,
+    "net_embodied_exports_kgco2e": -3711314.857579549
+  },
+  {
+    "year": 2024,
+    "location_code": "TCA",
+    "embodied_exports_kgco2e": 15508.15921009958,
+    "embodied_imports_kgco2e": 8972928.703843221,
+    "net_embodied_exports_kgco2e": -8957420.544633122
+  },
+  {
+    "year": 2024,
+    "location_code": "TKL",
+    "embodied_exports_kgco2e": 1701520.497342742,
+    "embodied_imports_kgco2e": 34003.23788591498,
+    "net_embodied_exports_kgco2e": 1667517.259456827
+  },
+  {
+    "year": 2024,
+    "location_code": "UMI",
+    "embodied_exports_kgco2e": 16709.25188996779,
+    "embodied_imports_kgco2e": 685167.7709226967,
+    "net_embodied_exports_kgco2e": -668458.5190327289
+  },
+  {
+    "year": 2024,
+    "location_code": "USA",
+    "embodied_exports_kgco2e": 37934436825.51328,
+    "embodied_imports_kgco2e": 162558916646.2356,
+    "net_embodied_exports_kgco2e": -124624479820.7223
+  },
+  {
+    "year": 2024,
+    "location_code": "VGB",
+    "embodied_exports_kgco2e": 2452717.880072549,
+    "embodied_imports_kgco2e": 15657973.64604295,
+    "net_embodied_exports_kgco2e": -13205255.76597041
+  },
+  {
+    "year": 2024,
+    "location_code": "WLF",
+    "embodied_exports_kgco2e": 0.0,
+    "embodied_imports_kgco2e": 96335.69613021435,
+    "net_embodied_exports_kgco2e": -96335.69613021435
+  }
+]

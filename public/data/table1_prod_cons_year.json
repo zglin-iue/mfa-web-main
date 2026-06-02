@@ -1,0 +1,4426 @@
+[
+  {
+    "year": 2005,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6442770.832577008,
+    "cons_minus_prod_kgco2e": 6442770.832577008
+  },
+  {
+    "year": 2005,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1043807.220163084,
+    "cons_minus_prod_kgco2e": 1043807.220163084
+  },
+  {
+    "year": 2005,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 298303.8866716039,
+    "cons_minus_prod_kgco2e": 298303.8866716039
+  },
+  {
+    "year": 2005,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 48187.9479531601,
+    "cons_minus_prod_kgco2e": 48187.9479531601
+  },
+  {
+    "year": 2005,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 92983476.66152649,
+    "cons_minus_prod_kgco2e": 92983476.66152649
+  },
+  {
+    "year": 2005,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 192103059026.6856,
+    "consumption_based_emissions_kgco2e": 99653623399.67505,
+    "cons_minus_prod_kgco2e": -92449435627.01059
+  },
+  {
+    "year": 2005,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2637277.170395172,
+    "cons_minus_prod_kgco2e": 2637277.170395172
+  },
+  {
+    "year": 2005,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 124388822.9217301,
+    "cons_minus_prod_kgco2e": 124388822.9217301
+  },
+  {
+    "year": 2005,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 91480655208.99416,
+    "consumption_based_emissions_kgco2e": 115339759579.7552,
+    "cons_minus_prod_kgco2e": 23859104370.76108
+  },
+  {
+    "year": 2005,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 91241497.59247817,
+    "cons_minus_prod_kgco2e": 91241497.59247817
+  },
+  {
+    "year": 2005,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 96178774.94869418,
+    "cons_minus_prod_kgco2e": 96178774.94869418
+  },
+  {
+    "year": 2005,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8325943.659401569,
+    "cons_minus_prod_kgco2e": 8325943.659401569
+  },
+  {
+    "year": 2005,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4401836.418689019,
+    "cons_minus_prod_kgco2e": 4401836.418689019
+  },
+  {
+    "year": 2005,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 18370097583.77001,
+    "consumption_based_emissions_kgco2e": 10998446703.97029,
+    "cons_minus_prod_kgco2e": -7371650879.799725
+  },
+  {
+    "year": 2005,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8072335079.630955,
+    "cons_minus_prod_kgco2e": 8072335079.630955
+  },
+  {
+    "year": 2005,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 62040350603.68539,
+    "consumption_based_emissions_kgco2e": 47971220478.01073,
+    "cons_minus_prod_kgco2e": -14069130125.67467
+  },
+  {
+    "year": 2005,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 358803.3973276864,
+    "cons_minus_prod_kgco2e": 358803.3973276864
+  },
+  {
+    "year": 2005,
+    "location_code": "MYT",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 9782042.848028501,
+    "cons_minus_prod_kgco2e": 9782042.848028501
+  },
+  {
+    "year": 2005,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 56145292.50364667,
+    "cons_minus_prod_kgco2e": 56145292.50364667
+  },
+  {
+    "year": 2005,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 190297.098604101,
+    "cons_minus_prod_kgco2e": 190297.098604101
+  },
+  {
+    "year": 2005,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 53301134.87090713,
+    "cons_minus_prod_kgco2e": 53301134.87090713
+  },
+  {
+    "year": 2005,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 19732662996.41904,
+    "consumption_based_emissions_kgco2e": 48963535064.45692,
+    "cons_minus_prod_kgco2e": 29230872068.03788
+  },
+  {
+    "year": 2005,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 227555658038.899,
+    "consumption_based_emissions_kgco2e": 87624192898.16539,
+    "cons_minus_prod_kgco2e": -139931465140.7336
+  },
+  {
+    "year": 2005,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 365924.9749140116,
+    "cons_minus_prod_kgco2e": 365924.9749140116
+  },
+  {
+    "year": 2005,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 422515.0496450183,
+    "cons_minus_prod_kgco2e": 422515.0496450183
+  },
+  {
+    "year": 2005,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2248442.030406307,
+    "cons_minus_prod_kgco2e": 2248442.030406307
+  },
+  {
+    "year": 2005,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 313776.9636878101,
+    "cons_minus_prod_kgco2e": 313776.9636878101
+  },
+  {
+    "year": 2005,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 482393.9523492813,
+    "cons_minus_prod_kgco2e": 482393.9523492813
+  },
+  {
+    "year": 2005,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 35656636524.84309,
+    "consumption_based_emissions_kgco2e": 100459592851.9485,
+    "cons_minus_prod_kgco2e": 64802956327.10542
+  },
+  {
+    "year": 2005,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 49749615.89680188,
+    "cons_minus_prod_kgco2e": 49749615.89680188
+  },
+  {
+    "year": 2006,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7999403.267036007,
+    "cons_minus_prod_kgco2e": 7999403.267036007
+  },
+  {
+    "year": 2006,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1252375.873958193,
+    "cons_minus_prod_kgco2e": 1252375.873958193
+  },
+  {
+    "year": 2006,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1548522.058772771,
+    "cons_minus_prod_kgco2e": 1548522.058772771
+  },
+  {
+    "year": 2006,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 73842.83718637409,
+    "cons_minus_prod_kgco2e": 73842.83718637409
+  },
+  {
+    "year": 2006,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 945438883.8192258,
+    "cons_minus_prod_kgco2e": 945438883.8192258
+  },
+  {
+    "year": 2006,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 212562604781.3479,
+    "consumption_based_emissions_kgco2e": 104224849618.6596,
+    "cons_minus_prod_kgco2e": -108337755162.6883
+  },
+  {
+    "year": 2006,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1590983.139169059,
+    "cons_minus_prod_kgco2e": 1590983.139169059
+  },
+  {
+    "year": 2006,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 216903864.750093,
+    "cons_minus_prod_kgco2e": 216903864.750093
+  },
+  {
+    "year": 2006,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 90525219540.7085,
+    "consumption_based_emissions_kgco2e": 130085793961.2086,
+    "cons_minus_prod_kgco2e": 39560574420.50009
+  },
+  {
+    "year": 2006,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 24123809.20134312,
+    "cons_minus_prod_kgco2e": 24123809.20134312
+  },
+  {
+    "year": 2006,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 92422684.45909363,
+    "cons_minus_prod_kgco2e": 92422684.45909363
+  },
+  {
+    "year": 2006,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8810001.254484693,
+    "cons_minus_prod_kgco2e": 8810001.254484693
+  },
+  {
+    "year": 2006,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4816249.623644914,
+    "cons_minus_prod_kgco2e": 4816249.623644914
+  },
+  {
+    "year": 2006,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 21553104254.43609,
+    "consumption_based_emissions_kgco2e": 14497284920.42171,
+    "cons_minus_prod_kgco2e": -7055819334.014385
+  },
+  {
+    "year": 2006,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8315536814.076626,
+    "cons_minus_prod_kgco2e": 8315536814.076626
+  },
+  {
+    "year": 2006,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 70208907833.96718,
+    "consumption_based_emissions_kgco2e": 65145720173.56406,
+    "cons_minus_prod_kgco2e": -5063187660.403122
+  },
+  {
+    "year": 2006,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 366215.2663551528,
+    "cons_minus_prod_kgco2e": 366215.2663551528
+  },
+  {
+    "year": 2006,
+    "location_code": "MYT",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 18773190.91289184,
+    "cons_minus_prod_kgco2e": 18773190.91289184
+  },
+  {
+    "year": 2006,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 65779312.69480581,
+    "cons_minus_prod_kgco2e": 65779312.69480581
+  },
+  {
+    "year": 2006,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 159290.1876981348,
+    "cons_minus_prod_kgco2e": 159290.1876981348
+  },
+  {
+    "year": 2006,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 48038024.00250332,
+    "cons_minus_prod_kgco2e": 48038024.00250332
+  },
+  {
+    "year": 2006,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 21224640628.07908,
+    "consumption_based_emissions_kgco2e": 180084974480.4029,
+    "cons_minus_prod_kgco2e": 158860333852.3239
+  },
+  {
+    "year": 2006,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 234917237223.4367,
+    "consumption_based_emissions_kgco2e": 100756048363.5201,
+    "cons_minus_prod_kgco2e": -134161188859.9166
+  },
+  {
+    "year": 2006,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 399143.5533081394,
+    "cons_minus_prod_kgco2e": 399143.5533081394
+  },
+  {
+    "year": 2006,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 575862.7850581284,
+    "cons_minus_prod_kgco2e": 575862.7850581284
+  },
+  {
+    "year": 2006,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3452915.052691289,
+    "cons_minus_prod_kgco2e": 3452915.052691289
+  },
+  {
+    "year": 2006,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 382231.2647148545,
+    "cons_minus_prod_kgco2e": 382231.2647148545
+  },
+  {
+    "year": 2006,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 20906.51685623751,
+    "cons_minus_prod_kgco2e": 20906.51685623751
+  },
+  {
+    "year": 2006,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 32367800245.17394,
+    "consumption_based_emissions_kgco2e": 106455458707.4106,
+    "cons_minus_prod_kgco2e": 74087658462.23663
+  },
+  {
+    "year": 2006,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 50504794.68902681,
+    "cons_minus_prod_kgco2e": 50504794.68902681
+  },
+  {
+    "year": 2007,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7472341.901289865,
+    "cons_minus_prod_kgco2e": 7472341.901289865
+  },
+  {
+    "year": 2007,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1265013.071620378,
+    "cons_minus_prod_kgco2e": 1265013.071620378
+  },
+  {
+    "year": 2007,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 390248.3512143041,
+    "cons_minus_prod_kgco2e": 390248.3512143041
+  },
+  {
+    "year": 2007,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 42984.4437514825,
+    "cons_minus_prod_kgco2e": 42984.4437514825
+  },
+  {
+    "year": 2007,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 184478795.7773838,
+    "cons_minus_prod_kgco2e": 184478795.7773838
+  },
+  {
+    "year": 2007,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 272570303133.8392,
+    "consumption_based_emissions_kgco2e": 135073967130.0366,
+    "cons_minus_prod_kgco2e": -137496336003.8026
+  },
+  {
+    "year": 2007,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2858445.72651534,
+    "cons_minus_prod_kgco2e": 2858445.72651534
+  },
+  {
+    "year": 2007,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 317496090.2461563,
+    "cons_minus_prod_kgco2e": 317496090.2461563
+  },
+  {
+    "year": 2007,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 92317631174.36346,
+    "consumption_based_emissions_kgco2e": 135532392494.4354,
+    "cons_minus_prod_kgco2e": 43214761320.07193
+  },
+  {
+    "year": 2007,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 39556383.37564535,
+    "cons_minus_prod_kgco2e": 39556383.37564535
+  },
+  {
+    "year": 2007,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 98169849.88430363,
+    "cons_minus_prod_kgco2e": 98169849.88430363
+  },
+  {
+    "year": 2007,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6044389.595396902,
+    "cons_minus_prod_kgco2e": 6044389.595396902
+  },
+  {
+    "year": 2007,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4821618.143729345,
+    "cons_minus_prod_kgco2e": 4821618.143729345
+  },
+  {
+    "year": 2007,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 23756143964.77152,
+    "consumption_based_emissions_kgco2e": 15888077618.14284,
+    "cons_minus_prod_kgco2e": -7868066346.628687
+  },
+  {
+    "year": 2007,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7915641761.263935,
+    "cons_minus_prod_kgco2e": 7915641761.263935
+  },
+  {
+    "year": 2007,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 73794273690.88841,
+    "consumption_based_emissions_kgco2e": 74940442412.54999,
+    "cons_minus_prod_kgco2e": 1146168721.661575
+  },
+  {
+    "year": 2007,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 198533.3050518917,
+    "cons_minus_prod_kgco2e": 198533.3050518917
+  },
+  {
+    "year": 2007,
+    "location_code": "MYT",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 16525891.06620962,
+    "cons_minus_prod_kgco2e": 16525891.06620962
+  },
+  {
+    "year": 2007,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 36958882.9537832,
+    "cons_minus_prod_kgco2e": 36958882.9537832
+  },
+  {
+    "year": 2007,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 200695.5014992983,
+    "cons_minus_prod_kgco2e": 200695.5014992983
+  },
+  {
+    "year": 2007,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 26225982.59889664,
+    "cons_minus_prod_kgco2e": 26225982.59889664
+  },
+  {
+    "year": 2007,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 21778898853.07623,
+    "consumption_based_emissions_kgco2e": 46739340587.5976,
+    "cons_minus_prod_kgco2e": 24960441734.52137
+  },
+  {
+    "year": 2007,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 259626942515.3278,
+    "consumption_based_emissions_kgco2e": 114556623266.8667,
+    "cons_minus_prod_kgco2e": -145070319248.4611
+  },
+  {
+    "year": 2007,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 416482.2815052724,
+    "cons_minus_prod_kgco2e": 416482.2815052724
+  },
+  {
+    "year": 2007,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1020523.041702335,
+    "cons_minus_prod_kgco2e": 1020523.041702335
+  },
+  {
+    "year": 2007,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2990883.232763574,
+    "cons_minus_prod_kgco2e": 2990883.232763574
+  },
+  {
+    "year": 2007,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2324636.363708676,
+    "cons_minus_prod_kgco2e": 2324636.363708676
+  },
+  {
+    "year": 2007,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 15727.99572246841,
+    "cons_minus_prod_kgco2e": 15727.99572246841
+  },
+  {
+    "year": 2007,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 34559180154.08728,
+    "consumption_based_emissions_kgco2e": 101018403217.676,
+    "cons_minus_prod_kgco2e": 66459223063.58876
+  },
+  {
+    "year": 2007,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 27682439.14080269,
+    "cons_minus_prod_kgco2e": 27682439.14080269
+  },
+  {
+    "year": 2008,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4783277.739738398,
+    "cons_minus_prod_kgco2e": 4783277.739738398
+  },
+  {
+    "year": 2008,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 971254.5044988481,
+    "cons_minus_prod_kgco2e": 971254.5044988481
+  },
+  {
+    "year": 2008,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 342398.9454563161,
+    "cons_minus_prod_kgco2e": 342398.9454563161
+  },
+  {
+    "year": 2008,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 715293.3361771739,
+    "cons_minus_prod_kgco2e": 715293.3361771739
+  },
+  {
+    "year": 2008,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 752562024.0466511,
+    "cons_minus_prod_kgco2e": 752562024.0466511
+  },
+  {
+    "year": 2008,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 270598308103.9928,
+    "consumption_based_emissions_kgco2e": 137175131880.5403,
+    "cons_minus_prod_kgco2e": -133423176223.4525
+  },
+  {
+    "year": 2008,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3046890.664623978,
+    "cons_minus_prod_kgco2e": 3046890.664623978
+  },
+  {
+    "year": 2008,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 362345036.0243088,
+    "cons_minus_prod_kgco2e": 362345036.0243088
+  },
+  {
+    "year": 2008,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 88499589842.34486,
+    "consumption_based_emissions_kgco2e": 140560407712.2994,
+    "cons_minus_prod_kgco2e": 52060817869.95451
+  },
+  {
+    "year": 2008,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 11699545.63741244,
+    "cons_minus_prod_kgco2e": 11699545.63741244
+  },
+  {
+    "year": 2008,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 121773125.688749,
+    "cons_minus_prod_kgco2e": 121773125.688749
+  },
+  {
+    "year": 2008,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6292195.763945964,
+    "cons_minus_prod_kgco2e": 6292195.763945964
+  },
+  {
+    "year": 2008,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4295523.271297079,
+    "cons_minus_prod_kgco2e": 4295523.271297079
+  },
+  {
+    "year": 2008,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 26335050403.2852,
+    "consumption_based_emissions_kgco2e": 16262347801.32879,
+    "cons_minus_prod_kgco2e": -10072702601.95641
+  },
+  {
+    "year": 2008,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8216183757.882738,
+    "cons_minus_prod_kgco2e": 8216183757.882738
+  },
+  {
+    "year": 2008,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 73276386621.03941,
+    "consumption_based_emissions_kgco2e": 83639205042.81204,
+    "cons_minus_prod_kgco2e": 10362818421.77263
+  },
+  {
+    "year": 2008,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 260702.5311335976,
+    "cons_minus_prod_kgco2e": 260702.5311335976
+  },
+  {
+    "year": 2008,
+    "location_code": "MYT",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 17410095.63830861,
+    "cons_minus_prod_kgco2e": 17410095.63830861
+  },
+  {
+    "year": 2008,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 83337862.22148609,
+    "cons_minus_prod_kgco2e": 83337862.22148609
+  },
+  {
+    "year": 2008,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 277590.6339339091,
+    "cons_minus_prod_kgco2e": 277590.6339339091
+  },
+  {
+    "year": 2008,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 25857924.41772232,
+    "cons_minus_prod_kgco2e": 25857924.41772232
+  },
+  {
+    "year": 2008,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 23715780268.67337,
+    "consumption_based_emissions_kgco2e": 54138548386.9226,
+    "cons_minus_prod_kgco2e": 30422768118.24923
+  },
+  {
+    "year": 2008,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 269327905270.0939,
+    "consumption_based_emissions_kgco2e": 120259044868.6364,
+    "cons_minus_prod_kgco2e": -149068860401.4575
+  },
+  {
+    "year": 2008,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 499796.3026982814,
+    "cons_minus_prod_kgco2e": 499796.3026982814
+  },
+  {
+    "year": 2008,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1002897.783047976,
+    "cons_minus_prod_kgco2e": 1002897.783047976
+  },
+  {
+    "year": 2008,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2525051.940460706,
+    "cons_minus_prod_kgco2e": 2525051.940460706
+  },
+  {
+    "year": 2008,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 138607.9042137848,
+    "cons_minus_prod_kgco2e": 138607.9042137848
+  },
+  {
+    "year": 2008,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 90136.44486777743,
+    "cons_minus_prod_kgco2e": 90136.44486777743
+  },
+  {
+    "year": 2008,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 35151858350.85678,
+    "consumption_based_emissions_kgco2e": 91014994755.67442,
+    "cons_minus_prod_kgco2e": 55863136404.81764
+  },
+  {
+    "year": 2008,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 50018781.72293912,
+    "cons_minus_prod_kgco2e": 50018781.72293912
+  },
+  {
+    "year": 2009,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6938729.890509962,
+    "cons_minus_prod_kgco2e": 6938729.890509962
+  },
+  {
+    "year": 2009,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1022774.20467467,
+    "cons_minus_prod_kgco2e": 1022774.20467467
+  },
+  {
+    "year": 2009,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 239188.5490330507,
+    "cons_minus_prod_kgco2e": 239188.5490330507
+  },
+  {
+    "year": 2009,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 265861.0966770243,
+    "cons_minus_prod_kgco2e": 265861.0966770243
+  },
+  {
+    "year": 2009,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1425868563.501514,
+    "cons_minus_prod_kgco2e": 1425868563.501514
+  },
+  {
+    "year": 2009,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 249777369810.4745,
+    "consumption_based_emissions_kgco2e": 172445058203.6009,
+    "cons_minus_prod_kgco2e": -77332311606.87366
+  },
+  {
+    "year": 2009,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1358318.324848595,
+    "cons_minus_prod_kgco2e": 1358318.324848595
+  },
+  {
+    "year": 2009,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 312270304.2672368,
+    "cons_minus_prod_kgco2e": 312270304.2672368
+  },
+  {
+    "year": 2009,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 64009118613.40611,
+    "consumption_based_emissions_kgco2e": 93696773480.90688,
+    "cons_minus_prod_kgco2e": 29687654867.50077
+  },
+  {
+    "year": 2009,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 10886058.12379578,
+    "cons_minus_prod_kgco2e": 10886058.12379578
+  },
+  {
+    "year": 2009,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 127245960.7426457,
+    "cons_minus_prod_kgco2e": 127245960.7426457
+  },
+  {
+    "year": 2009,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6101107.846324016,
+    "cons_minus_prod_kgco2e": 6101107.846324016
+  },
+  {
+    "year": 2009,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4008395.890444998,
+    "cons_minus_prod_kgco2e": 4008395.890444998
+  },
+  {
+    "year": 2009,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 28422126759.98182,
+    "consumption_based_emissions_kgco2e": 16992813806.6288,
+    "cons_minus_prod_kgco2e": -11429312953.35302
+  },
+  {
+    "year": 2009,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6286968715.309205,
+    "cons_minus_prod_kgco2e": 6286968715.309205
+  },
+  {
+    "year": 2009,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 77834986900.67201,
+    "consumption_based_emissions_kgco2e": 74485964181.0593,
+    "cons_minus_prod_kgco2e": -3349022719.612717
+  },
+  {
+    "year": 2009,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 257648.9701415392,
+    "cons_minus_prod_kgco2e": 257648.9701415392
+  },
+  {
+    "year": 2009,
+    "location_code": "MYT",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 15098923.41688315,
+    "cons_minus_prod_kgco2e": 15098923.41688315
+  },
+  {
+    "year": 2009,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 60034023.59963785,
+    "cons_minus_prod_kgco2e": 60034023.59963785
+  },
+  {
+    "year": 2009,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 302365.4570462115,
+    "cons_minus_prod_kgco2e": 302365.4570462115
+  },
+  {
+    "year": 2009,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 30748579.75551525,
+    "cons_minus_prod_kgco2e": 30748579.75551525
+  },
+  {
+    "year": 2009,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 22635646691.37181,
+    "consumption_based_emissions_kgco2e": 47627988223.35537,
+    "cons_minus_prod_kgco2e": 24992341531.98356
+  },
+  {
+    "year": 2009,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 248593085749.7788,
+    "consumption_based_emissions_kgco2e": 85545010639.47469,
+    "cons_minus_prod_kgco2e": -163048075110.3041
+  },
+  {
+    "year": 2009,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 502044.0020494003,
+    "cons_minus_prod_kgco2e": 502044.0020494003
+  },
+  {
+    "year": 2009,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1169853.087222991,
+    "cons_minus_prod_kgco2e": 1169853.087222991
+  },
+  {
+    "year": 2009,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1019465.633892129,
+    "cons_minus_prod_kgco2e": 1019465.633892129
+  },
+  {
+    "year": 2009,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 141399.5887083927,
+    "cons_minus_prod_kgco2e": 141399.5887083927
+  },
+  {
+    "year": 2009,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7155.641850875354,
+    "cons_minus_prod_kgco2e": 7155.641850875354
+  },
+  {
+    "year": 2009,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 23715144016.39731,
+    "consumption_based_emissions_kgco2e": 74939717301.32855,
+    "cons_minus_prod_kgco2e": 51224573284.93124
+  },
+  {
+    "year": 2009,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 110317533.792492,
+    "cons_minus_prod_kgco2e": 110317533.792492
+  },
+  {
+    "year": 2010,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8988311.884043695,
+    "cons_minus_prod_kgco2e": 8988311.884043695
+  },
+  {
+    "year": 2010,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 457321.7895434177,
+    "cons_minus_prod_kgco2e": 457321.7895434177
+  },
+  {
+    "year": 2010,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 247229.208707579,
+    "cons_minus_prod_kgco2e": 247229.208707579
+  },
+  {
+    "year": 2010,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 498333.814264565,
+    "cons_minus_prod_kgco2e": 498333.814264565
+  },
+  {
+    "year": 2010,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2198587723.683539,
+    "cons_minus_prod_kgco2e": 2198587723.683539
+  },
+  {
+    "year": 2010,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 291113332364.905,
+    "consumption_based_emissions_kgco2e": 179747352116.5051,
+    "cons_minus_prod_kgco2e": -111365980248.4
+  },
+  {
+    "year": 2010,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7250643.784798933,
+    "cons_minus_prod_kgco2e": 7250643.784798933
+  },
+  {
+    "year": 2010,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4386.94640798446,
+    "cons_minus_prod_kgco2e": 4386.94640798446
+  },
+  {
+    "year": 2010,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 415763170.2331165,
+    "cons_minus_prod_kgco2e": 415763170.2331165
+  },
+  {
+    "year": 2010,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 68785602470.45012,
+    "consumption_based_emissions_kgco2e": 114737036268.3304,
+    "cons_minus_prod_kgco2e": 45951433797.88029
+  },
+  {
+    "year": 2010,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 12528525.09767729,
+    "cons_minus_prod_kgco2e": 12528525.09767729
+  },
+  {
+    "year": 2010,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 38118523.42453262,
+    "cons_minus_prod_kgco2e": 38118523.42453262
+  },
+  {
+    "year": 2010,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6316543.161667983,
+    "cons_minus_prod_kgco2e": 6316543.161667983
+  },
+  {
+    "year": 2010,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4684375.977533881,
+    "cons_minus_prod_kgco2e": 4684375.977533881
+  },
+  {
+    "year": 2010,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 31133300062.0053,
+    "consumption_based_emissions_kgco2e": 32333073918.09923,
+    "cons_minus_prod_kgco2e": 1199773856.093933
+  },
+  {
+    "year": 2010,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7533795057.645018,
+    "cons_minus_prod_kgco2e": 7533795057.645018
+  },
+  {
+    "year": 2010,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 86175274337.303,
+    "consumption_based_emissions_kgco2e": 83683393685.64606,
+    "cons_minus_prod_kgco2e": -2491880651.656937
+  },
+  {
+    "year": 2010,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 66942.62549724875,
+    "cons_minus_prod_kgco2e": 66942.62549724875
+  },
+  {
+    "year": 2010,
+    "location_code": "MYT",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8703538.271347672,
+    "cons_minus_prod_kgco2e": 8703538.271347672
+  },
+  {
+    "year": 2010,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 63291545.06029686,
+    "cons_minus_prod_kgco2e": 63291545.06029686
+  },
+  {
+    "year": 2010,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 319102.8410231222,
+    "cons_minus_prod_kgco2e": 319102.8410231222
+  },
+  {
+    "year": 2010,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 33538236.20308144,
+    "cons_minus_prod_kgco2e": 33538236.20308144
+  },
+  {
+    "year": 2010,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 25342968003.76058,
+    "consumption_based_emissions_kgco2e": 63941940577.69173,
+    "cons_minus_prod_kgco2e": 38598972573.93114
+  },
+  {
+    "year": 2010,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 245980175043.653,
+    "consumption_based_emissions_kgco2e": 97671774991.81859,
+    "cons_minus_prod_kgco2e": -148308400051.8344
+  },
+  {
+    "year": 2010,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 383461.514809979,
+    "cons_minus_prod_kgco2e": 383461.514809979
+  },
+  {
+    "year": 2010,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1041072.912788893,
+    "cons_minus_prod_kgco2e": 1041072.912788893
+  },
+  {
+    "year": 2010,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 883738.2631640803,
+    "cons_minus_prod_kgco2e": 883738.2631640803
+  },
+  {
+    "year": 2010,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 117860.7289385884,
+    "cons_minus_prod_kgco2e": 117860.7289385884
+  },
+  {
+    "year": 2010,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 20176.33260195293,
+    "cons_minus_prod_kgco2e": 20176.33260195293
+  },
+  {
+    "year": 2010,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 24057608709.83661,
+    "consumption_based_emissions_kgco2e": 84384431790.43372,
+    "cons_minus_prod_kgco2e": 60326823080.59711
+  },
+  {
+    "year": 2010,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 262503318.0423843,
+    "cons_minus_prod_kgco2e": 262503318.0423843
+  },
+  {
+    "year": 2011,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 11239606.46903169,
+    "cons_minus_prod_kgco2e": 11239606.46903169
+  },
+  {
+    "year": 2011,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 344211.9736198829,
+    "cons_minus_prod_kgco2e": 344211.9736198829
+  },
+  {
+    "year": 2011,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 260900.1658020285,
+    "cons_minus_prod_kgco2e": 260900.1658020285
+  },
+  {
+    "year": 2011,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 142381.4242474506,
+    "cons_minus_prod_kgco2e": 142381.4242474506
+  },
+  {
+    "year": 2011,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 731.9995855023483,
+    "cons_minus_prod_kgco2e": 731.9995855023483
+  },
+  {
+    "year": 2011,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 506641168.5149992,
+    "cons_minus_prod_kgco2e": 506641168.5149992
+  },
+  {
+    "year": 2011,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 351322562902.2983,
+    "consumption_based_emissions_kgco2e": 205415484703.4229,
+    "cons_minus_prod_kgco2e": -145907078198.8755
+  },
+  {
+    "year": 2011,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6982529.096182334,
+    "cons_minus_prod_kgco2e": 6982529.096182334
+  },
+  {
+    "year": 2011,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 27865606.86351709,
+    "cons_minus_prod_kgco2e": 27865606.86351709
+  },
+  {
+    "year": 2011,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 328172577.1067213,
+    "cons_minus_prod_kgco2e": 328172577.1067213
+  },
+  {
+    "year": 2011,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 71897938888.20915,
+    "consumption_based_emissions_kgco2e": 116104640747.3002,
+    "cons_minus_prod_kgco2e": 44206701859.09102
+  },
+  {
+    "year": 2011,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 14435154.56681233,
+    "cons_minus_prod_kgco2e": 14435154.56681233
+  },
+  {
+    "year": 2011,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 39500164.77614499,
+    "cons_minus_prod_kgco2e": 39500164.77614499
+  },
+  {
+    "year": 2011,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6141731.792655878,
+    "cons_minus_prod_kgco2e": 6141731.792655878
+  },
+  {
+    "year": 2011,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3135578.596561425,
+    "cons_minus_prod_kgco2e": 3135578.596561425
+  },
+  {
+    "year": 2011,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 31788741420.87108,
+    "consumption_based_emissions_kgco2e": 26356835268.52322,
+    "cons_minus_prod_kgco2e": -5431906152.347858
+  },
+  {
+    "year": 2011,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8600258564.276861,
+    "cons_minus_prod_kgco2e": 8600258564.276861
+  },
+  {
+    "year": 2011,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 100865996641.4913,
+    "consumption_based_emissions_kgco2e": 65154634582.30312,
+    "cons_minus_prod_kgco2e": -35711362059.18818
+  },
+  {
+    "year": 2011,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 155374.6379968092,
+    "cons_minus_prod_kgco2e": 155374.6379968092
+  },
+  {
+    "year": 2011,
+    "location_code": "MYT",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 38567596.94339136,
+    "cons_minus_prod_kgco2e": 38567596.94339136
+  },
+  {
+    "year": 2011,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 69542114.10330334,
+    "cons_minus_prod_kgco2e": 69542114.10330334
+  },
+  {
+    "year": 2011,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 409072.3650736781,
+    "cons_minus_prod_kgco2e": 409072.3650736781
+  },
+  {
+    "year": 2011,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 25417708.887647,
+    "cons_minus_prod_kgco2e": 25417708.887647
+  },
+  {
+    "year": 2011,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 26540011145.45804,
+    "consumption_based_emissions_kgco2e": 65445466730.28754,
+    "cons_minus_prod_kgco2e": 38905455584.8295
+  },
+  {
+    "year": 2011,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 241906682120.2802,
+    "consumption_based_emissions_kgco2e": 118646517729.0842,
+    "cons_minus_prod_kgco2e": -123260164391.196
+  },
+  {
+    "year": 2011,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 621089.2945796916,
+    "cons_minus_prod_kgco2e": 621089.2945796916
+  },
+  {
+    "year": 2011,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1100938.326509057,
+    "cons_minus_prod_kgco2e": 1100938.326509057
+  },
+  {
+    "year": 2011,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1088702.740084886,
+    "cons_minus_prod_kgco2e": 1088702.740084886
+  },
+  {
+    "year": 2011,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2099128.188595693,
+    "cons_minus_prod_kgco2e": 2099128.188595693
+  },
+  {
+    "year": 2011,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1886258.419490941,
+    "cons_minus_prod_kgco2e": 1886258.419490941
+  },
+  {
+    "year": 2011,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 10664.22079264308,
+    "cons_minus_prod_kgco2e": 10664.22079264308
+  },
+  {
+    "year": 2011,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 26545604741.02905,
+    "consumption_based_emissions_kgco2e": 90875000971.34117,
+    "cons_minus_prod_kgco2e": 64329396230.31212
+  },
+  {
+    "year": 2011,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 245748456.4548956,
+    "cons_minus_prod_kgco2e": 245748456.4548956
+  },
+  {
+    "year": 2012,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5007704.440508888,
+    "cons_minus_prod_kgco2e": 5007704.440508888
+  },
+  {
+    "year": 2012,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 317877.5037104413,
+    "cons_minus_prod_kgco2e": 317877.5037104413
+  },
+  {
+    "year": 2012,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 550868.9180864913,
+    "cons_minus_prod_kgco2e": 550868.9180864913
+  },
+  {
+    "year": 2012,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 288452.9037763059,
+    "cons_minus_prod_kgco2e": 288452.9037763059
+  },
+  {
+    "year": 2012,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 18328.24673118165,
+    "cons_minus_prod_kgco2e": 18328.24673118165
+  },
+  {
+    "year": 2012,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 163628671.1586169,
+    "cons_minus_prod_kgco2e": 163628671.1586169
+  },
+  {
+    "year": 2012,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 405158232417.9041,
+    "consumption_based_emissions_kgco2e": 269801034821.2029,
+    "cons_minus_prod_kgco2e": -135357197596.7012
+  },
+  {
+    "year": 2012,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5787506.297908769,
+    "cons_minus_prod_kgco2e": 5787506.297908769
+  },
+  {
+    "year": 2012,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 13348251.4056533,
+    "cons_minus_prod_kgco2e": 13348251.4056533
+  },
+  {
+    "year": 2012,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 345452722.682949,
+    "cons_minus_prod_kgco2e": 345452722.682949
+  },
+  {
+    "year": 2012,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 66393824806.26379,
+    "consumption_based_emissions_kgco2e": 99208627065.48933,
+    "cons_minus_prod_kgco2e": 32814802259.22554
+  },
+  {
+    "year": 2012,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 15769655.86988971,
+    "cons_minus_prod_kgco2e": 15769655.86988971
+  },
+  {
+    "year": 2012,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 124333099.1743754,
+    "cons_minus_prod_kgco2e": 124333099.1743754
+  },
+  {
+    "year": 2012,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5157509.77580776,
+    "cons_minus_prod_kgco2e": 5157509.77580776
+  },
+  {
+    "year": 2012,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2624574.568180849,
+    "cons_minus_prod_kgco2e": 2624574.568180849
+  },
+  {
+    "year": 2012,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 31738044838.9324,
+    "consumption_based_emissions_kgco2e": 22657937068.78907,
+    "cons_minus_prod_kgco2e": -9080107770.14333
+  },
+  {
+    "year": 2012,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8315891476.68462,
+    "cons_minus_prod_kgco2e": 8315891476.68462
+  },
+  {
+    "year": 2012,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 105029620298.58,
+    "consumption_based_emissions_kgco2e": 82023338271.66776,
+    "cons_minus_prod_kgco2e": -23006282026.91223
+  },
+  {
+    "year": 2012,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 71721.172111424,
+    "cons_minus_prod_kgco2e": 71721.172111424
+  },
+  {
+    "year": 2012,
+    "location_code": "MYT",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5296373.778885812,
+    "cons_minus_prod_kgco2e": 5296373.778885812
+  },
+  {
+    "year": 2012,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 41981016.14996274,
+    "cons_minus_prod_kgco2e": 41981016.14996274
+  },
+  {
+    "year": 2012,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 266570.7280747233,
+    "cons_minus_prod_kgco2e": 266570.7280747233
+  },
+  {
+    "year": 2012,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 20850337.32881247,
+    "cons_minus_prod_kgco2e": 20850337.32881247
+  },
+  {
+    "year": 2012,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 26285561370.37104,
+    "consumption_based_emissions_kgco2e": 54454043780.39205,
+    "cons_minus_prod_kgco2e": 28168482410.02101
+  },
+  {
+    "year": 2012,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 240883281237.7137,
+    "consumption_based_emissions_kgco2e": 109068161002.0153,
+    "cons_minus_prod_kgco2e": -131815120235.6985
+  },
+  {
+    "year": 2012,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 921156.0840397372,
+    "cons_minus_prod_kgco2e": 921156.0840397372
+  },
+  {
+    "year": 2012,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 557692.250265878,
+    "cons_minus_prod_kgco2e": 557692.250265878
+  },
+  {
+    "year": 2012,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1807981.281425975,
+    "cons_minus_prod_kgco2e": 1807981.281425975
+  },
+  {
+    "year": 2012,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 959504.530227173,
+    "cons_minus_prod_kgco2e": 959504.530227173
+  },
+  {
+    "year": 2012,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 64313.64282727292,
+    "cons_minus_prod_kgco2e": 64313.64282727292
+  },
+  {
+    "year": 2012,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 18470.98192220862,
+    "cons_minus_prod_kgco2e": 18470.98192220862
+  },
+  {
+    "year": 2012,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 28024990193.081,
+    "consumption_based_emissions_kgco2e": 97926433454.60823,
+    "cons_minus_prod_kgco2e": 69901443261.52724
+  },
+  {
+    "year": 2012,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 92077157.76215835,
+    "cons_minus_prod_kgco2e": 92077157.76215835
+  },
+  {
+    "year": 2013,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6973262.064623227,
+    "cons_minus_prod_kgco2e": 6973262.064623227
+  },
+  {
+    "year": 2013,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1103961.162604917,
+    "cons_minus_prod_kgco2e": 1103961.162604917
+  },
+  {
+    "year": 2013,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 817700.2041117906,
+    "cons_minus_prod_kgco2e": 817700.2041117906
+  },
+  {
+    "year": 2013,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 170452.8429248983,
+    "cons_minus_prod_kgco2e": 170452.8429248983
+  },
+  {
+    "year": 2013,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 448571.4768469095,
+    "cons_minus_prod_kgco2e": 448571.4768469095
+  },
+  {
+    "year": 2013,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 131981813.4844261,
+    "cons_minus_prod_kgco2e": 131981813.4844261
+  },
+  {
+    "year": 2013,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 435801832354.3732,
+    "consumption_based_emissions_kgco2e": 297322132805.5631,
+    "cons_minus_prod_kgco2e": -138479699548.8101
+  },
+  {
+    "year": 2013,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4614289.581424228,
+    "cons_minus_prod_kgco2e": 4614289.581424228
+  },
+  {
+    "year": 2013,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 11258457.14726966,
+    "cons_minus_prod_kgco2e": 11258457.14726966
+  },
+  {
+    "year": 2013,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 215876973.7233468,
+    "cons_minus_prod_kgco2e": 215876973.7233468
+  },
+  {
+    "year": 2013,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 65120772490.85349,
+    "consumption_based_emissions_kgco2e": 105748332994.2394,
+    "cons_minus_prod_kgco2e": 40627560503.38589
+  },
+  {
+    "year": 2013,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 19945340.92414305,
+    "cons_minus_prod_kgco2e": 19945340.92414305
+  },
+  {
+    "year": 2013,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 150415942.6267865,
+    "cons_minus_prod_kgco2e": 150415942.6267865
+  },
+  {
+    "year": 2013,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7621970.786385054,
+    "cons_minus_prod_kgco2e": 7621970.786385054
+  },
+  {
+    "year": 2013,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3472634.553158572,
+    "cons_minus_prod_kgco2e": 3472634.553158572
+  },
+  {
+    "year": 2013,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 31297373660.28104,
+    "consumption_based_emissions_kgco2e": 25273329199.49146,
+    "cons_minus_prod_kgco2e": -6024044460.789585
+  },
+  {
+    "year": 2013,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8785737532.93853,
+    "cons_minus_prod_kgco2e": 8785737532.93853
+  },
+  {
+    "year": 2013,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 109214855526.4995,
+    "consumption_based_emissions_kgco2e": 125812300177.6489,
+    "cons_minus_prod_kgco2e": 16597444651.14944
+  },
+  {
+    "year": 2013,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 150595.2076547154,
+    "cons_minus_prod_kgco2e": 150595.2076547154
+  },
+  {
+    "year": 2013,
+    "location_code": "MYT",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7305490.54537107,
+    "cons_minus_prod_kgco2e": 7305490.54537107
+  },
+  {
+    "year": 2013,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 37836788.47513739,
+    "cons_minus_prod_kgco2e": 37836788.47513739
+  },
+  {
+    "year": 2013,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 161828.398137336,
+    "cons_minus_prod_kgco2e": 161828.398137336
+  },
+  {
+    "year": 2013,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 27120558.45233466,
+    "cons_minus_prod_kgco2e": 27120558.45233466
+  },
+  {
+    "year": 2013,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 27835640960.00768,
+    "consumption_based_emissions_kgco2e": 59342794032.77016,
+    "cons_minus_prod_kgco2e": 31507153072.76247
+  },
+  {
+    "year": 2013,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 232400182030.9483,
+    "consumption_based_emissions_kgco2e": 148597841378.209,
+    "cons_minus_prod_kgco2e": -83802340652.73932
+  },
+  {
+    "year": 2013,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 653022.4342402004,
+    "cons_minus_prod_kgco2e": 653022.4342402004
+  },
+  {
+    "year": 2013,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 511127.3280811394,
+    "cons_minus_prod_kgco2e": 511127.3280811394
+  },
+  {
+    "year": 2013,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1619949.241213734,
+    "cons_minus_prod_kgco2e": 1619949.241213734
+  },
+  {
+    "year": 2013,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1398906.230230356,
+    "cons_minus_prod_kgco2e": 1398906.230230356
+  },
+  {
+    "year": 2013,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 27759.6152187391,
+    "cons_minus_prod_kgco2e": 27759.6152187391
+  },
+  {
+    "year": 2013,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 35487.01303154306,
+    "cons_minus_prod_kgco2e": 35487.01303154306
+  },
+  {
+    "year": 2013,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 26540594003.13823,
+    "consumption_based_emissions_kgco2e": 95505018379.82619,
+    "cons_minus_prod_kgco2e": 68964424376.68796
+  },
+  {
+    "year": 2013,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 510712397.1312642,
+    "cons_minus_prod_kgco2e": 510712397.1312642
+  },
+  {
+    "year": 2014,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 13623458.72751136,
+    "cons_minus_prod_kgco2e": 13623458.72751136
+  },
+  {
+    "year": 2014,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 550054.7863116052,
+    "cons_minus_prod_kgco2e": 550054.7863116052
+  },
+  {
+    "year": 2014,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 221715.3320868067,
+    "cons_minus_prod_kgco2e": 221715.3320868067
+  },
+  {
+    "year": 2014,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 175129.1170479,
+    "cons_minus_prod_kgco2e": 175129.1170479
+  },
+  {
+    "year": 2014,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 470842.699675855,
+    "cons_minus_prod_kgco2e": 470842.699675855
+  },
+  {
+    "year": 2014,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 107023661.855692,
+    "cons_minus_prod_kgco2e": 107023661.855692
+  },
+  {
+    "year": 2014,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 474678524620.4384,
+    "consumption_based_emissions_kgco2e": 329212815718.6474,
+    "cons_minus_prod_kgco2e": -145465708901.791
+  },
+  {
+    "year": 2014,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 16946080.29845857,
+    "cons_minus_prod_kgco2e": 16946080.29845857
+  },
+  {
+    "year": 2014,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8501527.296365866,
+    "cons_minus_prod_kgco2e": 8501527.296365866
+  },
+  {
+    "year": 2014,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 272847984.874505,
+    "cons_minus_prod_kgco2e": 272847984.874505
+  },
+  {
+    "year": 2014,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 66344380396.79723,
+    "consumption_based_emissions_kgco2e": 112747096894.5231,
+    "cons_minus_prod_kgco2e": 46402716497.72584
+  },
+  {
+    "year": 2014,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8037162.148574011,
+    "cons_minus_prod_kgco2e": 8037162.148574011
+  },
+  {
+    "year": 2014,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 140459613.682996,
+    "cons_minus_prod_kgco2e": 140459613.682996
+  },
+  {
+    "year": 2014,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 10550810.98356056,
+    "cons_minus_prod_kgco2e": 10550810.98356056
+  },
+  {
+    "year": 2014,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3697257.973800768,
+    "cons_minus_prod_kgco2e": 3697257.973800768
+  },
+  {
+    "year": 2014,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 38684899918.69177,
+    "consumption_based_emissions_kgco2e": 21442319310.43325,
+    "cons_minus_prod_kgco2e": -17242580608.25852
+  },
+  {
+    "year": 2014,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8627817743.995333,
+    "cons_minus_prod_kgco2e": 8627817743.995333
+  },
+  {
+    "year": 2014,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 126331998377.0644,
+    "consumption_based_emissions_kgco2e": 92871919116.47375,
+    "cons_minus_prod_kgco2e": -33460079260.59061
+  },
+  {
+    "year": 2014,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 127923.2488630425,
+    "cons_minus_prod_kgco2e": 127923.2488630425
+  },
+  {
+    "year": 2014,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 50174410.433461,
+    "cons_minus_prod_kgco2e": 50174410.433461
+  },
+  {
+    "year": 2014,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 174316.7122384712,
+    "cons_minus_prod_kgco2e": 174316.7122384712
+  },
+  {
+    "year": 2014,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 27192134.05940841,
+    "cons_minus_prod_kgco2e": 27192134.05940841
+  },
+  {
+    "year": 2014,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 27758721538.48824,
+    "consumption_based_emissions_kgco2e": 65692056987.17216,
+    "cons_minus_prod_kgco2e": 37933335448.68391
+  },
+  {
+    "year": 2014,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 217034131521.5643,
+    "consumption_based_emissions_kgco2e": 96192690777.40819,
+    "cons_minus_prod_kgco2e": -120841440744.1561
+  },
+  {
+    "year": 2014,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1081839.467207321,
+    "cons_minus_prod_kgco2e": 1081839.467207321
+  },
+  {
+    "year": 2014,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 639087.1538437917,
+    "cons_minus_prod_kgco2e": 639087.1538437917
+  },
+  {
+    "year": 2014,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2188169.071469913,
+    "cons_minus_prod_kgco2e": 2188169.071469913
+  },
+  {
+    "year": 2014,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1718807.035015513,
+    "cons_minus_prod_kgco2e": 1718807.035015513
+  },
+  {
+    "year": 2014,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 74404.55021035466,
+    "cons_minus_prod_kgco2e": 74404.55021035466
+  },
+  {
+    "year": 2014,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 41832.50322661345,
+    "cons_minus_prod_kgco2e": 41832.50322661345
+  },
+  {
+    "year": 2014,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 24119010989.18797,
+    "consumption_based_emissions_kgco2e": 74086010290.36794,
+    "cons_minus_prod_kgco2e": 49966999301.17996
+  },
+  {
+    "year": 2014,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 37605789.2166349,
+    "cons_minus_prod_kgco2e": 37605789.2166349
+  },
+  {
+    "year": 2015,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 12703624.02107734,
+    "cons_minus_prod_kgco2e": 12703624.02107734
+  },
+  {
+    "year": 2015,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2061883.944387404,
+    "cons_minus_prod_kgco2e": 2061883.944387404
+  },
+  {
+    "year": 2015,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 385081.3511477014,
+    "cons_minus_prod_kgco2e": 385081.3511477014
+  },
+  {
+    "year": 2015,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 108023.5638477911,
+    "cons_minus_prod_kgco2e": 108023.5638477911
+  },
+  {
+    "year": 2015,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 605416.803619535,
+    "cons_minus_prod_kgco2e": 605416.803619535
+  },
+  {
+    "year": 2015,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 359576915.1752427,
+    "cons_minus_prod_kgco2e": 359576915.1752427
+  },
+  {
+    "year": 2015,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 511550172328.9804,
+    "consumption_based_emissions_kgco2e": 396116728645.7487,
+    "cons_minus_prod_kgco2e": -115433443683.2318
+  },
+  {
+    "year": 2015,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 115952648.485698,
+    "cons_minus_prod_kgco2e": 115952648.485698
+  },
+  {
+    "year": 2015,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 30116871.39591708,
+    "cons_minus_prod_kgco2e": 30116871.39591708
+  },
+  {
+    "year": 2015,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 213887626.8978996,
+    "cons_minus_prod_kgco2e": 213887626.8978996
+  },
+  {
+    "year": 2015,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 66955903086.86363,
+    "consumption_based_emissions_kgco2e": 118120449655.4731,
+    "cons_minus_prod_kgco2e": 51164546568.60948
+  },
+  {
+    "year": 2015,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 10852336.50808502,
+    "cons_minus_prod_kgco2e": 10852336.50808502
+  },
+  {
+    "year": 2015,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 76897350.25461361,
+    "cons_minus_prod_kgco2e": 76897350.25461361
+  },
+  {
+    "year": 2015,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8018447.521154219,
+    "cons_minus_prod_kgco2e": 8018447.521154219
+  },
+  {
+    "year": 2015,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5205654.376559796,
+    "cons_minus_prod_kgco2e": 5205654.376559796
+  },
+  {
+    "year": 2015,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 44075190858.80096,
+    "consumption_based_emissions_kgco2e": 26526607677.05162,
+    "cons_minus_prod_kgco2e": -17548583181.74934
+  },
+  {
+    "year": 2015,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6346892709.260444,
+    "cons_minus_prod_kgco2e": 6346892709.260444
+  },
+  {
+    "year": 2015,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 122666218379.6234,
+    "consumption_based_emissions_kgco2e": 186976618491.395,
+    "cons_minus_prod_kgco2e": 64310400111.77151
+  },
+  {
+    "year": 2015,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 225711.607327693,
+    "cons_minus_prod_kgco2e": 225711.607327693
+  },
+  {
+    "year": 2015,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 50177968.00569646,
+    "cons_minus_prod_kgco2e": 50177968.00569646
+  },
+  {
+    "year": 2015,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 253215.5914545514,
+    "cons_minus_prod_kgco2e": 253215.5914545514
+  },
+  {
+    "year": 2015,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 28144264.18482609,
+    "cons_minus_prod_kgco2e": 28144264.18482609
+  },
+  {
+    "year": 2015,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 26528750768.30107,
+    "consumption_based_emissions_kgco2e": 71523033425.15819,
+    "cons_minus_prod_kgco2e": 44994282656.85712
+  },
+  {
+    "year": 2015,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 201574289801.3475,
+    "consumption_based_emissions_kgco2e": 97719201797.97849,
+    "cons_minus_prod_kgco2e": -103855088003.369
+  },
+  {
+    "year": 2015,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 808709.5569069186,
+    "cons_minus_prod_kgco2e": 808709.5569069186
+  },
+  {
+    "year": 2015,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 725091.6494660762,
+    "cons_minus_prod_kgco2e": 725091.6494660762
+  },
+  {
+    "year": 2015,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3549021.664119878,
+    "cons_minus_prod_kgco2e": 3549021.664119878
+  },
+  {
+    "year": 2015,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3708139.316410524,
+    "cons_minus_prod_kgco2e": 3708139.316410524
+  },
+  {
+    "year": 2015,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 16356.57422836504,
+    "cons_minus_prod_kgco2e": 16356.57422836504
+  },
+  {
+    "year": 2015,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 89986.04349464648,
+    "cons_minus_prod_kgco2e": 89986.04349464648
+  },
+  {
+    "year": 2015,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 22190262005.46712,
+    "consumption_based_emissions_kgco2e": 119949333265.7251,
+    "cons_minus_prod_kgco2e": 97759071260.25793
+  },
+  {
+    "year": 2015,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 285301356.4659926,
+    "cons_minus_prod_kgco2e": 285301356.4659926
+  },
+  {
+    "year": 2016,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 49695032.57373028,
+    "cons_minus_prod_kgco2e": 49695032.57373028
+  },
+  {
+    "year": 2016,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1250541.16319025,
+    "cons_minus_prod_kgco2e": 1250541.16319025
+  },
+  {
+    "year": 2016,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 441557.6476055292,
+    "cons_minus_prod_kgco2e": 441557.6476055292
+  },
+  {
+    "year": 2016,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 136964.1663596321,
+    "cons_minus_prod_kgco2e": 136964.1663596321
+  },
+  {
+    "year": 2016,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 728748.7619076343,
+    "cons_minus_prod_kgco2e": 728748.7619076343
+  },
+  {
+    "year": 2016,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 343913274.398989,
+    "cons_minus_prod_kgco2e": 343913274.398989
+  },
+  {
+    "year": 2016,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 517366448380.1386,
+    "consumption_based_emissions_kgco2e": 386306238990.0067,
+    "cons_minus_prod_kgco2e": -131060209390.132
+  },
+  {
+    "year": 2016,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 18010763.00593285,
+    "cons_minus_prod_kgco2e": 18010763.00593285
+  },
+  {
+    "year": 2016,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 17439745.65929686,
+    "cons_minus_prod_kgco2e": 17439745.65929686
+  },
+  {
+    "year": 2016,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 274417893.6335679,
+    "cons_minus_prod_kgco2e": 274417893.6335679
+  },
+  {
+    "year": 2016,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 68444480494.02695,
+    "consumption_based_emissions_kgco2e": 131968621413.5977,
+    "cons_minus_prod_kgco2e": 63524140919.57076
+  },
+  {
+    "year": 2016,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 18989332.75505243,
+    "cons_minus_prod_kgco2e": 18989332.75505243
+  },
+  {
+    "year": 2016,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 52171313.50635589,
+    "cons_minus_prod_kgco2e": 52171313.50635589
+  },
+  {
+    "year": 2016,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 12734148.59825389,
+    "cons_minus_prod_kgco2e": 12734148.59825389
+  },
+  {
+    "year": 2016,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4292819.711853493,
+    "cons_minus_prod_kgco2e": 4292819.711853493
+  },
+  {
+    "year": 2016,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 52991409931.6279,
+    "consumption_based_emissions_kgco2e": 32929616626.96793,
+    "cons_minus_prod_kgco2e": -20061793304.65997
+  },
+  {
+    "year": 2016,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6288084558.191833,
+    "cons_minus_prod_kgco2e": 6288084558.191833
+  },
+  {
+    "year": 2016,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 125970570475.9416,
+    "consumption_based_emissions_kgco2e": 86502590014.19554,
+    "cons_minus_prod_kgco2e": -39467980461.74608
+  },
+  {
+    "year": 2016,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 325282.197736811,
+    "cons_minus_prod_kgco2e": 325282.197736811
+  },
+  {
+    "year": 2016,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 32333800.39528142,
+    "cons_minus_prod_kgco2e": 32333800.39528142
+  },
+  {
+    "year": 2016,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1011480.968097285,
+    "cons_minus_prod_kgco2e": 1011480.968097285
+  },
+  {
+    "year": 2016,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 41591266.21412291,
+    "cons_minus_prod_kgco2e": 41591266.21412291
+  },
+  {
+    "year": 2016,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 29381084342.36932,
+    "consumption_based_emissions_kgco2e": 82101007241.13579,
+    "cons_minus_prod_kgco2e": 52719922898.76646
+  },
+  {
+    "year": 2016,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 206452390672.9048,
+    "consumption_based_emissions_kgco2e": 107987876879.7646,
+    "cons_minus_prod_kgco2e": -98464513793.14017
+  },
+  {
+    "year": 2016,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 963586.848951909,
+    "cons_minus_prod_kgco2e": 963586.848951909
+  },
+  {
+    "year": 2016,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 491145.2199874701,
+    "cons_minus_prod_kgco2e": 491145.2199874701
+  },
+  {
+    "year": 2016,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5146522.196579958,
+    "cons_minus_prod_kgco2e": 5146522.196579958
+  },
+  {
+    "year": 2016,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3463497.254713728,
+    "cons_minus_prod_kgco2e": 3463497.254713728
+  },
+  {
+    "year": 2016,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 33639.38381931421,
+    "cons_minus_prod_kgco2e": 33639.38381931421
+  },
+  {
+    "year": 2016,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 30452.66224510217,
+    "cons_minus_prod_kgco2e": 30452.66224510217
+  },
+  {
+    "year": 2016,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 13035904674.07067,
+    "consumption_based_emissions_kgco2e": 117505103981.7456,
+    "cons_minus_prod_kgco2e": 104469199307.6749
+  },
+  {
+    "year": 2016,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1234667973.942886,
+    "cons_minus_prod_kgco2e": 1234667973.942886
+  },
+  {
+    "year": 2017,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8118802.007112671,
+    "cons_minus_prod_kgco2e": 8118802.007112671
+  },
+  {
+    "year": 2017,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1380063.097192228,
+    "cons_minus_prod_kgco2e": 1380063.097192228
+  },
+  {
+    "year": 2017,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 309349.0105479145,
+    "cons_minus_prod_kgco2e": 309349.0105479145
+  },
+  {
+    "year": 2017,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 125784.1687650439,
+    "cons_minus_prod_kgco2e": 125784.1687650439
+  },
+  {
+    "year": 2017,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 994120.5165638473,
+    "cons_minus_prod_kgco2e": 994120.5165638473
+  },
+  {
+    "year": 2017,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 136687441.9449658,
+    "cons_minus_prod_kgco2e": 136687441.9449658
+  },
+  {
+    "year": 2017,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 529459635413.99,
+    "consumption_based_emissions_kgco2e": 400170306806.1396,
+    "cons_minus_prod_kgco2e": -129289328607.8503
+  },
+  {
+    "year": 2017,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 10596153.31310409,
+    "cons_minus_prod_kgco2e": 10596153.31310409
+  },
+  {
+    "year": 2017,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 28441262.00831525,
+    "cons_minus_prod_kgco2e": 28441262.00831525
+  },
+  {
+    "year": 2017,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 468886833.8239661,
+    "cons_minus_prod_kgco2e": 468886833.8239661
+  },
+  {
+    "year": 2017,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 68870505715.80852,
+    "consumption_based_emissions_kgco2e": 139442128841.2339,
+    "cons_minus_prod_kgco2e": 70571623125.42543
+  },
+  {
+    "year": 2017,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 20661708.04657406,
+    "cons_minus_prod_kgco2e": 20661708.04657406
+  },
+  {
+    "year": 2017,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 65316169.09909334,
+    "cons_minus_prod_kgco2e": 65316169.09909334
+  },
+  {
+    "year": 2017,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 12551731.17980568,
+    "cons_minus_prod_kgco2e": 12551731.17980568
+  },
+  {
+    "year": 2017,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5049863.501175174,
+    "cons_minus_prod_kgco2e": 5049863.501175174
+  },
+  {
+    "year": 2017,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 59700065064.60885,
+    "consumption_based_emissions_kgco2e": 30424929590.79163,
+    "cons_minus_prod_kgco2e": -29275135473.81722
+  },
+  {
+    "year": 2017,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 6496078273.205935,
+    "cons_minus_prod_kgco2e": 6496078273.205935
+  },
+  {
+    "year": 2017,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 126636223124.4787,
+    "consumption_based_emissions_kgco2e": 90120388128.20691,
+    "cons_minus_prod_kgco2e": -36515834996.27179
+  },
+  {
+    "year": 2017,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 340928.8266360676,
+    "cons_minus_prod_kgco2e": 340928.8266360676
+  },
+  {
+    "year": 2017,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 76900396.31601037,
+    "cons_minus_prod_kgco2e": 76900396.31601037
+  },
+  {
+    "year": 2017,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 570374.7599156937,
+    "cons_minus_prod_kgco2e": 570374.7599156937
+  },
+  {
+    "year": 2017,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 34370420.65969425,
+    "cons_minus_prod_kgco2e": 34370420.65969425
+  },
+  {
+    "year": 2017,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 31931008756.84294,
+    "consumption_based_emissions_kgco2e": 82500539391.5139,
+    "cons_minus_prod_kgco2e": 50569530634.67096
+  },
+  {
+    "year": 2017,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 206479227541.0567,
+    "consumption_based_emissions_kgco2e": 111158210550.8505,
+    "cons_minus_prod_kgco2e": -95321016990.20624
+  },
+  {
+    "year": 2017,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1011387.982192906,
+    "cons_minus_prod_kgco2e": 1011387.982192906
+  },
+  {
+    "year": 2017,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2002831.56871525,
+    "cons_minus_prod_kgco2e": 2002831.56871525
+  },
+  {
+    "year": 2017,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5542793.745617189,
+    "cons_minus_prod_kgco2e": 5542793.745617189
+  },
+  {
+    "year": 2017,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4310710.148952862,
+    "cons_minus_prod_kgco2e": 4310710.148952862
+  },
+  {
+    "year": 2017,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 125589697.7338552,
+    "cons_minus_prod_kgco2e": 125589697.7338552
+  },
+  {
+    "year": 2017,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 49726.29832012021,
+    "cons_minus_prod_kgco2e": 49726.29832012021
+  },
+  {
+    "year": 2017,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 12810790427.8673,
+    "consumption_based_emissions_kgco2e": 115207133816.2614,
+    "cons_minus_prod_kgco2e": 102396343388.3941
+  },
+  {
+    "year": 2017,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 701341043.0410141,
+    "cons_minus_prod_kgco2e": 701341043.0410141
+  },
+  {
+    "year": 2018,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8523718.520709429,
+    "cons_minus_prod_kgco2e": 8523718.520709429
+  },
+  {
+    "year": 2018,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1273526.880938966,
+    "cons_minus_prod_kgco2e": 1273526.880938966
+  },
+  {
+    "year": 2018,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 419692.1671708394,
+    "cons_minus_prod_kgco2e": 419692.1671708394
+  },
+  {
+    "year": 2018,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 124246.2484108367,
+    "cons_minus_prod_kgco2e": 124246.2484108367
+  },
+  {
+    "year": 2018,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 834770.9007119342,
+    "cons_minus_prod_kgco2e": 834770.9007119342
+  },
+  {
+    "year": 2018,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 41919969.24324117,
+    "cons_minus_prod_kgco2e": 41919969.24324117
+  },
+  {
+    "year": 2018,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 575910102042.849,
+    "consumption_based_emissions_kgco2e": 370603415248.9056,
+    "cons_minus_prod_kgco2e": -205306686793.9434
+  },
+  {
+    "year": 2018,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2316478.296845001,
+    "cons_minus_prod_kgco2e": 2316478.296845001
+  },
+  {
+    "year": 2018,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 97407002.2329933,
+    "cons_minus_prod_kgco2e": 97407002.2329933
+  },
+  {
+    "year": 2018,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 326709314.8444689,
+    "cons_minus_prod_kgco2e": 326709314.8444689
+  },
+  {
+    "year": 2018,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 68401782374.42711,
+    "consumption_based_emissions_kgco2e": 164959451283.5427,
+    "cons_minus_prod_kgco2e": 96557668909.11562
+  },
+  {
+    "year": 2018,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 11052309.46597176,
+    "cons_minus_prod_kgco2e": 11052309.46597176
+  },
+  {
+    "year": 2018,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 49317258.0659401,
+    "cons_minus_prod_kgco2e": 49317258.0659401
+  },
+  {
+    "year": 2018,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 27441269.70522273,
+    "cons_minus_prod_kgco2e": 27441269.70522273
+  },
+  {
+    "year": 2018,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3158218.715401655,
+    "cons_minus_prod_kgco2e": 3158218.715401655
+  },
+  {
+    "year": 2018,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 64052446445.74839,
+    "consumption_based_emissions_kgco2e": 30752374666.19799,
+    "cons_minus_prod_kgco2e": -33300071779.5504
+  },
+  {
+    "year": 2018,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8985415501.303408,
+    "cons_minus_prod_kgco2e": 8985415501.303408
+  },
+  {
+    "year": 2018,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 130005797998.416,
+    "consumption_based_emissions_kgco2e": 78928846948.19223,
+    "cons_minus_prod_kgco2e": -51076951050.22379
+  },
+  {
+    "year": 2018,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 441293.3450942772,
+    "cons_minus_prod_kgco2e": 441293.3450942772
+  },
+  {
+    "year": 2018,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 36810479.1302293,
+    "cons_minus_prod_kgco2e": 36810479.1302293
+  },
+  {
+    "year": 2018,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 261426.4122284256,
+    "cons_minus_prod_kgco2e": 261426.4122284256
+  },
+  {
+    "year": 2018,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 31913997.82443434,
+    "cons_minus_prod_kgco2e": 31913997.82443434
+  },
+  {
+    "year": 2018,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 32900584612.00399,
+    "consumption_based_emissions_kgco2e": 89543745412.71024,
+    "cons_minus_prod_kgco2e": 56643160800.70625
+  },
+  {
+    "year": 2018,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 199419375009.1049,
+    "consumption_based_emissions_kgco2e": 130594802577.3444,
+    "cons_minus_prod_kgco2e": -68824572431.76044
+  },
+  {
+    "year": 2018,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 425509.7381050955,
+    "cons_minus_prod_kgco2e": 425509.7381050955
+  },
+  {
+    "year": 2018,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 524429.8585193981,
+    "cons_minus_prod_kgco2e": 524429.8585193981
+  },
+  {
+    "year": 2018,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5436050.035226086,
+    "cons_minus_prod_kgco2e": 5436050.035226086
+  },
+  {
+    "year": 2018,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3786413.350311958,
+    "cons_minus_prod_kgco2e": 3786413.350311958
+  },
+  {
+    "year": 2018,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 54675.50607739274,
+    "cons_minus_prod_kgco2e": 54675.50607739274
+  },
+  {
+    "year": 2018,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 88661.88331510428,
+    "cons_minus_prod_kgco2e": 88661.88331510428
+  },
+  {
+    "year": 2018,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 14286302923.43269,
+    "consumption_based_emissions_kgco2e": 120184188460.1822,
+    "cons_minus_prod_kgco2e": 105897885536.7495
+  },
+  {
+    "year": 2018,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1083554257.707949,
+    "cons_minus_prod_kgco2e": 1083554257.707949
+  },
+  {
+    "year": 2019,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7876652.026617052,
+    "cons_minus_prod_kgco2e": 7876652.026617052
+  },
+  {
+    "year": 2019,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1964647.177698236,
+    "cons_minus_prod_kgco2e": 1964647.177698236
+  },
+  {
+    "year": 2019,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 397615.7482105304,
+    "cons_minus_prod_kgco2e": 397615.7482105304
+  },
+  {
+    "year": 2019,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 386607.254782207,
+    "cons_minus_prod_kgco2e": 386607.254782207
+  },
+  {
+    "year": 2019,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1255984.02658499,
+    "cons_minus_prod_kgco2e": 1255984.02658499
+  },
+  {
+    "year": 2019,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 111631515.0824735,
+    "cons_minus_prod_kgco2e": 111631515.0824735
+  },
+  {
+    "year": 2019,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 542759430393.9048,
+    "consumption_based_emissions_kgco2e": 343164711253.8889,
+    "cons_minus_prod_kgco2e": -199594719140.0159
+  },
+  {
+    "year": 2019,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 11398851.91975878,
+    "cons_minus_prod_kgco2e": 11398851.91975878
+  },
+  {
+    "year": 2019,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 35566561.64527314,
+    "cons_minus_prod_kgco2e": 35566561.64527314
+  },
+  {
+    "year": 2019,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 213698540.6444892,
+    "cons_minus_prod_kgco2e": 213698540.6444892
+  },
+  {
+    "year": 2019,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 69376305224.40805,
+    "consumption_based_emissions_kgco2e": 153649665782.9162,
+    "cons_minus_prod_kgco2e": 84273360558.50818
+  },
+  {
+    "year": 2019,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 26033118.4136378,
+    "cons_minus_prod_kgco2e": 26033118.4136378
+  },
+  {
+    "year": 2019,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 52867813.99211423,
+    "cons_minus_prod_kgco2e": 52867813.99211423
+  },
+  {
+    "year": 2019,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 61916305.6482913,
+    "cons_minus_prod_kgco2e": 61916305.6482913
+  },
+  {
+    "year": 2019,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3435151.461399816,
+    "cons_minus_prod_kgco2e": 3435151.461399816
+  },
+  {
+    "year": 2019,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 61898676494.72459,
+    "consumption_based_emissions_kgco2e": 26860993786.15527,
+    "cons_minus_prod_kgco2e": -35037682708.56932
+  },
+  {
+    "year": 2019,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8886193560.236784,
+    "cons_minus_prod_kgco2e": 8886193560.236784
+  },
+  {
+    "year": 2019,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 138474358033.0287,
+    "consumption_based_emissions_kgco2e": 82103423412.58281,
+    "cons_minus_prod_kgco2e": -56370934620.44591
+  },
+  {
+    "year": 2019,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 224854.8724736397,
+    "cons_minus_prod_kgco2e": 224854.8724736397
+  },
+  {
+    "year": 2019,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 53910016.24645314,
+    "cons_minus_prod_kgco2e": 53910016.24645314
+  },
+  {
+    "year": 2019,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 228364.1484691051,
+    "cons_minus_prod_kgco2e": 228364.1484691051
+  },
+  {
+    "year": 2019,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 63869371.72691962,
+    "cons_minus_prod_kgco2e": 63869371.72691962
+  },
+  {
+    "year": 2019,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 34663592527.92177,
+    "consumption_based_emissions_kgco2e": 94076769836.45877,
+    "cons_minus_prod_kgco2e": 59413177308.537
+  },
+  {
+    "year": 2019,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 208526982217.7735,
+    "consumption_based_emissions_kgco2e": 125418585166.6607,
+    "cons_minus_prod_kgco2e": -83108397051.11281
+  },
+  {
+    "year": 2019,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 546899.6949075678,
+    "cons_minus_prod_kgco2e": 546899.6949075678
+  },
+  {
+    "year": 2019,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 780899.1009174904,
+    "cons_minus_prod_kgco2e": 780899.1009174904
+  },
+  {
+    "year": 2019,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5190946.810472482,
+    "cons_minus_prod_kgco2e": 5190946.810472482
+  },
+  {
+    "year": 2019,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4233774.250420161,
+    "cons_minus_prod_kgco2e": 4233774.250420161
+  },
+  {
+    "year": 2019,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 19809.23768854306,
+    "cons_minus_prod_kgco2e": 19809.23768854306
+  },
+  {
+    "year": 2019,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 98451.87492195635,
+    "cons_minus_prod_kgco2e": 98451.87492195635
+  },
+  {
+    "year": 2019,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 14653242005.27108,
+    "consumption_based_emissions_kgco2e": 121583533293.8346,
+    "cons_minus_prod_kgco2e": 106930291288.5635
+  },
+  {
+    "year": 2019,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 26997152.45156431,
+    "cons_minus_prod_kgco2e": 26997152.45156431
+  },
+  {
+    "year": 2020,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3870351.457932386,
+    "cons_minus_prod_kgco2e": 3870351.457932386
+  },
+  {
+    "year": 2020,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 712950.4390975393,
+    "cons_minus_prod_kgco2e": 712950.4390975393
+  },
+  {
+    "year": 2020,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 339345.8674693603,
+    "cons_minus_prod_kgco2e": 339345.8674693603
+  },
+  {
+    "year": 2020,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 213678.7117187847,
+    "cons_minus_prod_kgco2e": 213678.7117187847
+  },
+  {
+    "year": 2020,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1508862.39643763,
+    "cons_minus_prod_kgco2e": 1508862.39643763
+  },
+  {
+    "year": 2020,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 273649624.6975796,
+    "cons_minus_prod_kgco2e": 273649624.6975796
+  },
+  {
+    "year": 2020,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 560432239385.1097,
+    "consumption_based_emissions_kgco2e": 382388482508.7313,
+    "cons_minus_prod_kgco2e": -178043756876.3784
+  },
+  {
+    "year": 2020,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1003148.318074017,
+    "cons_minus_prod_kgco2e": 1003148.318074017
+  },
+  {
+    "year": 2020,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8756464.975191647,
+    "cons_minus_prod_kgco2e": 8756464.975191647
+  },
+  {
+    "year": 2020,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 104487024.7956431,
+    "cons_minus_prod_kgco2e": 104487024.7956431
+  },
+  {
+    "year": 2020,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 67215028845.71053,
+    "consumption_based_emissions_kgco2e": 134438488973.3427,
+    "cons_minus_prod_kgco2e": 67223460127.63214
+  },
+  {
+    "year": 2020,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 27318950.54486005,
+    "cons_minus_prod_kgco2e": 27318950.54486005
+  },
+  {
+    "year": 2020,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 58612955.64508477,
+    "cons_minus_prod_kgco2e": 58612955.64508477
+  },
+  {
+    "year": 2020,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 35307944.7093307,
+    "cons_minus_prod_kgco2e": 35307944.7093307
+  },
+  {
+    "year": 2020,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2719394.361341109,
+    "cons_minus_prod_kgco2e": 2719394.361341109
+  },
+  {
+    "year": 2020,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 60867120203.94734,
+    "consumption_based_emissions_kgco2e": 24971030977.76134,
+    "cons_minus_prod_kgco2e": -35896089226.186
+  },
+  {
+    "year": 2020,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7903695819.046658,
+    "cons_minus_prod_kgco2e": 7903695819.046658
+  },
+  {
+    "year": 2020,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 141198635955.3542,
+    "consumption_based_emissions_kgco2e": 86863000384.72491,
+    "cons_minus_prod_kgco2e": -54335635570.62924
+  },
+  {
+    "year": 2020,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 125243.8402812304,
+    "cons_minus_prod_kgco2e": 125243.8402812304
+  },
+  {
+    "year": 2020,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 40942604.30320143,
+    "cons_minus_prod_kgco2e": 40942604.30320143
+  },
+  {
+    "year": 2020,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 249429.6664645338,
+    "cons_minus_prod_kgco2e": 249429.6664645338
+  },
+  {
+    "year": 2020,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 50080013.26655757,
+    "cons_minus_prod_kgco2e": 50080013.26655757
+  },
+  {
+    "year": 2020,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 33094960231.58541,
+    "consumption_based_emissions_kgco2e": 83061271345.0076,
+    "cons_minus_prod_kgco2e": 49966311113.42219
+  },
+  {
+    "year": 2020,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 208258776374.0148,
+    "consumption_based_emissions_kgco2e": 115532484768.0459,
+    "cons_minus_prod_kgco2e": -92726291605.96893
+  },
+  {
+    "year": 2020,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1227812.354962872,
+    "cons_minus_prod_kgco2e": 1227812.354962872
+  },
+  {
+    "year": 2020,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1086263.895288665,
+    "cons_minus_prod_kgco2e": 1086263.895288665
+  },
+  {
+    "year": 2020,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2541759.913876749,
+    "cons_minus_prod_kgco2e": 2541759.913876749
+  },
+  {
+    "year": 2020,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1606797.395713103,
+    "cons_minus_prod_kgco2e": 1606797.395713103
+  },
+  {
+    "year": 2020,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 25344.15316237349,
+    "cons_minus_prod_kgco2e": 25344.15316237349
+  },
+  {
+    "year": 2020,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 53655.80642407128,
+    "cons_minus_prod_kgco2e": 53655.80642407128
+  },
+  {
+    "year": 2020,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 13934770464.72585,
+    "consumption_based_emissions_kgco2e": 113463323285.0399,
+    "cons_minus_prod_kgco2e": 99528552820.31407
+  },
+  {
+    "year": 2020,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 23366587.06238106,
+    "cons_minus_prod_kgco2e": 23366587.06238106
+  },
+  {
+    "year": 2021,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4126046.439711435,
+    "cons_minus_prod_kgco2e": 4126046.439711435
+  },
+  {
+    "year": 2021,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 686962.2645344023,
+    "cons_minus_prod_kgco2e": 686962.2645344023
+  },
+  {
+    "year": 2021,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 456612.768425226,
+    "cons_minus_prod_kgco2e": 456612.768425226
+  },
+  {
+    "year": 2021,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 224131.0401910416,
+    "cons_minus_prod_kgco2e": 224131.0401910416
+  },
+  {
+    "year": 2021,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 983055.2869490833,
+    "cons_minus_prod_kgco2e": 983055.2869490833
+  },
+  {
+    "year": 2021,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 240705010.6620372,
+    "cons_minus_prod_kgco2e": 240705010.6620372
+  },
+  {
+    "year": 2021,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 579268711751.42,
+    "consumption_based_emissions_kgco2e": 395111653014.8521,
+    "cons_minus_prod_kgco2e": -184157058736.5679
+  },
+  {
+    "year": 2021,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3444187.82892418,
+    "cons_minus_prod_kgco2e": 3444187.82892418
+  },
+  {
+    "year": 2021,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7514891.068065731,
+    "cons_minus_prod_kgco2e": 7514891.068065731
+  },
+  {
+    "year": 2021,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 131053152.4829847,
+    "cons_minus_prod_kgco2e": 131053152.4829847
+  },
+  {
+    "year": 2021,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 66946046902.10489,
+    "consumption_based_emissions_kgco2e": 161090730576.6301,
+    "cons_minus_prod_kgco2e": 94144683674.52524
+  },
+  {
+    "year": 2021,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 29538732.90090799,
+    "cons_minus_prod_kgco2e": 29538732.90090799
+  },
+  {
+    "year": 2021,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 50611270.97692438,
+    "cons_minus_prod_kgco2e": 50611270.97692438
+  },
+  {
+    "year": 2021,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 31106342.96015205,
+    "cons_minus_prod_kgco2e": 31106342.96015205
+  },
+  {
+    "year": 2021,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3632716.773267818,
+    "cons_minus_prod_kgco2e": 3632716.773267818
+  },
+  {
+    "year": 2021,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 66849118422.89559,
+    "consumption_based_emissions_kgco2e": 21077092785.14534,
+    "cons_minus_prod_kgco2e": -45772025637.75024
+  },
+  {
+    "year": 2021,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8389991342.377943,
+    "cons_minus_prod_kgco2e": 8389991342.377943
+  },
+  {
+    "year": 2021,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 141881244622.8631,
+    "consumption_based_emissions_kgco2e": 93599638008.42801,
+    "cons_minus_prod_kgco2e": -48281606614.43512
+  },
+  {
+    "year": 2021,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 322072.3929506825,
+    "cons_minus_prod_kgco2e": 322072.3929506825
+  },
+  {
+    "year": 2021,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 48824323.56833921,
+    "cons_minus_prod_kgco2e": 48824323.56833921
+  },
+  {
+    "year": 2021,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 154181.289325248,
+    "cons_minus_prod_kgco2e": 154181.289325248
+  },
+  {
+    "year": 2021,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 58513500.96397185,
+    "cons_minus_prod_kgco2e": 58513500.96397185
+  },
+  {
+    "year": 2021,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 33373707350.79806,
+    "consumption_based_emissions_kgco2e": 76877767224.69284,
+    "cons_minus_prod_kgco2e": 43504059873.89478
+  },
+  {
+    "year": 2021,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 205231106839.3328,
+    "consumption_based_emissions_kgco2e": 139185547498.0628,
+    "cons_minus_prod_kgco2e": -66045559341.27002
+  },
+  {
+    "year": 2021,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 760479.8045144025,
+    "cons_minus_prod_kgco2e": 760479.8045144025
+  },
+  {
+    "year": 2021,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 843562.9357896332,
+    "cons_minus_prod_kgco2e": 843562.9357896332
+  },
+  {
+    "year": 2021,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3301279.068158191,
+    "cons_minus_prod_kgco2e": 3301279.068158191
+  },
+  {
+    "year": 2021,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1661754.232704312,
+    "cons_minus_prod_kgco2e": 1661754.232704312
+  },
+  {
+    "year": 2021,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 70552.37362636508,
+    "cons_minus_prod_kgco2e": 70552.37362636508
+  },
+  {
+    "year": 2021,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 407528.0655871351,
+    "cons_minus_prod_kgco2e": 407528.0655871351
+  },
+  {
+    "year": 2021,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 13289301493.25125,
+    "consumption_based_emissions_kgco2e": 135986567247.1588,
+    "cons_minus_prod_kgco2e": 122697265753.9076
+  },
+  {
+    "year": 2021,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 162639780.8222356,
+    "cons_minus_prod_kgco2e": 162639780.8222356
+  },
+  {
+    "year": 2022,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7983186.300636793,
+    "cons_minus_prod_kgco2e": 7983186.300636793
+  },
+  {
+    "year": 2022,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 919615.780398284,
+    "cons_minus_prod_kgco2e": 919615.780398284
+  },
+  {
+    "year": 2022,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 293693.0401000146,
+    "cons_minus_prod_kgco2e": 293693.0401000146
+  },
+  {
+    "year": 2022,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 90371.15652753196,
+    "cons_minus_prod_kgco2e": 90371.15652753196
+  },
+  {
+    "year": 2022,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 809358.1389982658,
+    "cons_minus_prod_kgco2e": 809358.1389982658
+  },
+  {
+    "year": 2022,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 127193044.711937,
+    "cons_minus_prod_kgco2e": 127193044.711937
+  },
+  {
+    "year": 2022,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 595914964732.9443,
+    "consumption_based_emissions_kgco2e": 392388613157.4596,
+    "cons_minus_prod_kgco2e": -203526351575.4847
+  },
+  {
+    "year": 2022,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1731321.449747439,
+    "cons_minus_prod_kgco2e": 1731321.449747439
+  },
+  {
+    "year": 2022,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 10976643.10232459,
+    "cons_minus_prod_kgco2e": 10976643.10232459
+  },
+  {
+    "year": 2022,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 95688186.03694238,
+    "cons_minus_prod_kgco2e": 95688186.03694238
+  },
+  {
+    "year": 2022,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 52877483308.55553,
+    "consumption_based_emissions_kgco2e": 143313772568.2992,
+    "cons_minus_prod_kgco2e": 90436289259.74368
+  },
+  {
+    "year": 2022,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 11558558.26300662,
+    "cons_minus_prod_kgco2e": 11558558.26300662
+  },
+  {
+    "year": 2022,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 47516336.67611081,
+    "cons_minus_prod_kgco2e": 47516336.67611081
+  },
+  {
+    "year": 2022,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 8544408.438944561,
+    "cons_minus_prod_kgco2e": 8544408.438944561
+  },
+  {
+    "year": 2022,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3678229.069094444,
+    "cons_minus_prod_kgco2e": 3678229.069094444
+  },
+  {
+    "year": 2022,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 69320073253.72041,
+    "consumption_based_emissions_kgco2e": 27586245886.39112,
+    "cons_minus_prod_kgco2e": -41733827367.3293
+  },
+  {
+    "year": 2022,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7514009022.967555,
+    "cons_minus_prod_kgco2e": 7514009022.967555
+  },
+  {
+    "year": 2022,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 138915631831.4679,
+    "consumption_based_emissions_kgco2e": 87772243706.14731,
+    "cons_minus_prod_kgco2e": -51143388125.32059
+  },
+  {
+    "year": 2022,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 235132.292428152,
+    "cons_minus_prod_kgco2e": 235132.292428152
+  },
+  {
+    "year": 2022,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 35964857.50250354,
+    "cons_minus_prod_kgco2e": 35964857.50250354
+  },
+  {
+    "year": 2022,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 157800.7820039443,
+    "cons_minus_prod_kgco2e": 157800.7820039443
+  },
+  {
+    "year": 2022,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 51963982.86140229,
+    "cons_minus_prod_kgco2e": 51963982.86140229
+  },
+  {
+    "year": 2022,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 33836333393.03068,
+    "consumption_based_emissions_kgco2e": 71671603332.62447,
+    "cons_minus_prod_kgco2e": 37835269939.59378
+  },
+  {
+    "year": 2022,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 197673220821.7201,
+    "consumption_based_emissions_kgco2e": 122443971222.674,
+    "cons_minus_prod_kgco2e": -75229249599.04614
+  },
+  {
+    "year": 2022,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 761240.0787317222,
+    "cons_minus_prod_kgco2e": 761240.0787317222
+  },
+  {
+    "year": 2022,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 911548.7692259466,
+    "cons_minus_prod_kgco2e": 911548.7692259466
+  },
+  {
+    "year": 2022,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3637451.498014265,
+    "cons_minus_prod_kgco2e": 3637451.498014265
+  },
+  {
+    "year": 2022,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3068184.831561763,
+    "cons_minus_prod_kgco2e": 3068184.831561763
+  },
+  {
+    "year": 2022,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 84725.64154213681,
+    "cons_minus_prod_kgco2e": 84725.64154213681
+  },
+  {
+    "year": 2022,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2555946.075356324,
+    "cons_minus_prod_kgco2e": 2555946.075356324
+  },
+  {
+    "year": 2022,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 13177193432.82826,
+    "consumption_based_emissions_kgco2e": 143695923764.9296,
+    "cons_minus_prod_kgco2e": 130518730332.1013
+  },
+  {
+    "year": 2022,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 42028423.50294296,
+    "cons_minus_prod_kgco2e": 42028423.50294296
+  },
+  {
+    "year": 2023,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 10288534.73718464,
+    "cons_minus_prod_kgco2e": 10288534.73718464
+  },
+  {
+    "year": 2023,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 653314.632945469,
+    "cons_minus_prod_kgco2e": 653314.632945469
+  },
+  {
+    "year": 2023,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 322302.9816592053,
+    "cons_minus_prod_kgco2e": 322302.9816592053
+  },
+  {
+    "year": 2023,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 95635.36451936106,
+    "cons_minus_prod_kgco2e": 95635.36451936106
+  },
+  {
+    "year": 2023,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1147320.963732902,
+    "cons_minus_prod_kgco2e": 1147320.963732902
+  },
+  {
+    "year": 2023,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 119630560.0230229,
+    "cons_minus_prod_kgco2e": 119630560.0230229
+  },
+  {
+    "year": 2023,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 612468832388.1254,
+    "consumption_based_emissions_kgco2e": 417367499920.6498,
+    "cons_minus_prod_kgco2e": -195101332467.4756
+  },
+  {
+    "year": 2023,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1987072.551075102,
+    "cons_minus_prod_kgco2e": 1987072.551075102
+  },
+  {
+    "year": 2023,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 11142752.75668328,
+    "cons_minus_prod_kgco2e": 11142752.75668328
+  },
+  {
+    "year": 2023,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 110960354.7679003,
+    "cons_minus_prod_kgco2e": 110960354.7679003
+  },
+  {
+    "year": 2023,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 46032294539.57703,
+    "consumption_based_emissions_kgco2e": 136917321579.0372,
+    "cons_minus_prod_kgco2e": 90885027039.46016
+  },
+  {
+    "year": 2023,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 10821863.63782669,
+    "cons_minus_prod_kgco2e": 10821863.63782669
+  },
+  {
+    "year": 2023,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 54080248.39623052,
+    "cons_minus_prod_kgco2e": 54080248.39623052
+  },
+  {
+    "year": 2023,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 16233891.1658798,
+    "cons_minus_prod_kgco2e": 16233891.1658798
+  },
+  {
+    "year": 2023,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4859986.636871736,
+    "cons_minus_prod_kgco2e": 4859986.636871736
+  },
+  {
+    "year": 2023,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 70270233714.75017,
+    "consumption_based_emissions_kgco2e": 38602890425.61214,
+    "cons_minus_prod_kgco2e": -31667343289.13802
+  },
+  {
+    "year": 2023,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7335118635.16531,
+    "cons_minus_prod_kgco2e": 7335118635.16531
+  },
+  {
+    "year": 2023,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 137116903366.6175,
+    "consumption_based_emissions_kgco2e": 96674812833.9278,
+    "cons_minus_prod_kgco2e": -40442090532.68967
+  },
+  {
+    "year": 2023,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 276024.5046924565,
+    "cons_minus_prod_kgco2e": 276024.5046924565
+  },
+  {
+    "year": 2023,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 32951871.88534312,
+    "cons_minus_prod_kgco2e": 32951871.88534312
+  },
+  {
+    "year": 2023,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 388378.5815602902,
+    "cons_minus_prod_kgco2e": 388378.5815602902
+  },
+  {
+    "year": 2023,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 34793833.07037392,
+    "cons_minus_prod_kgco2e": 34793833.07037392
+  },
+  {
+    "year": 2023,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 34030730167.64929,
+    "consumption_based_emissions_kgco2e": 73412145596.72916,
+    "cons_minus_prod_kgco2e": 39381415429.07986
+  },
+  {
+    "year": 2023,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 201219331701.4826,
+    "consumption_based_emissions_kgco2e": 127660244264.0039,
+    "cons_minus_prod_kgco2e": -73559087437.47878
+  },
+  {
+    "year": 2023,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 553896.7745578274,
+    "cons_minus_prod_kgco2e": 553896.7745578274
+  },
+  {
+    "year": 2023,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 802484.4456192964,
+    "cons_minus_prod_kgco2e": 802484.4456192964
+  },
+  {
+    "year": 2023,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3428358.557889249,
+    "cons_minus_prod_kgco2e": 3428358.557889249
+  },
+  {
+    "year": 2023,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4508793.852999255,
+    "cons_minus_prod_kgco2e": 4508793.852999255
+  },
+  {
+    "year": 2023,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 102213.2957425949,
+    "cons_minus_prod_kgco2e": 102213.2957425949
+  },
+  {
+    "year": 2023,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 5704119.595156339,
+    "cons_minus_prod_kgco2e": 5704119.595156339
+  },
+  {
+    "year": 2023,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 11848234328.16099,
+    "consumption_based_emissions_kgco2e": 123610334147.6031,
+    "cons_minus_prod_kgco2e": 111762099819.4421
+  },
+  {
+    "year": 2023,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 29737755.67086155,
+    "cons_minus_prod_kgco2e": 29737755.67086155
+  },
+  {
+    "year": 2024,
+    "location_code": "ABW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 9660442.607040772,
+    "cons_minus_prod_kgco2e": 9660442.607040772
+  },
+  {
+    "year": 2024,
+    "location_code": "AIA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 613102.3884536834,
+    "cons_minus_prod_kgco2e": 613102.3884536834
+  },
+  {
+    "year": 2024,
+    "location_code": "ASM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 231897.3234108215,
+    "cons_minus_prod_kgco2e": 231897.3234108215
+  },
+  {
+    "year": 2024,
+    "location_code": "ATF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 140147.2920795126,
+    "cons_minus_prod_kgco2e": 140147.2920795126
+  },
+  {
+    "year": 2024,
+    "location_code": "BES",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 1752370.833991117,
+    "cons_minus_prod_kgco2e": 1752370.833991117
+  },
+  {
+    "year": 2024,
+    "location_code": "BMU",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 207639209.7350342,
+    "cons_minus_prod_kgco2e": 207639209.7350342
+  },
+  {
+    "year": 2024,
+    "location_code": "CHN",
+    "production_based_emissions_kgco2e": 625944818073.4552,
+    "consumption_based_emissions_kgco2e": 504255347027.9806,
+    "cons_minus_prod_kgco2e": -121689471045.4746
+  },
+  {
+    "year": 2024,
+    "location_code": "COK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2679851.24569909,
+    "cons_minus_prod_kgco2e": 2679851.24569909
+  },
+  {
+    "year": 2024,
+    "location_code": "CUW",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 12806425.66299282,
+    "cons_minus_prod_kgco2e": 12806425.66299282
+  },
+  {
+    "year": 2024,
+    "location_code": "CYM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 74194836.98519632,
+    "cons_minus_prod_kgco2e": 74194836.98519632
+  },
+  {
+    "year": 2024,
+    "location_code": "EUA",
+    "production_based_emissions_kgco2e": 50345842858.08452,
+    "consumption_based_emissions_kgco2e": 145791829659.1523,
+    "cons_minus_prod_kgco2e": 95445986801.06776
+  },
+  {
+    "year": 2024,
+    "location_code": "FRO",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 11501215.38374832,
+    "cons_minus_prod_kgco2e": 11501215.38374832
+  },
+  {
+    "year": 2024,
+    "location_code": "GIB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 24963984.76490462,
+    "cons_minus_prod_kgco2e": 24963984.76490462
+  },
+  {
+    "year": 2024,
+    "location_code": "GRL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3128034.820196606,
+    "cons_minus_prod_kgco2e": 3128034.820196606
+  },
+  {
+    "year": 2024,
+    "location_code": "GUM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 4060242.571283039,
+    "cons_minus_prod_kgco2e": 4060242.571283039
+  },
+  {
+    "year": 2024,
+    "location_code": "IND",
+    "production_based_emissions_kgco2e": 76714227287.04579,
+    "consumption_based_emissions_kgco2e": 43513686388.58963,
+    "cons_minus_prod_kgco2e": -33200540898.45616
+  },
+  {
+    "year": 2024,
+    "location_code": "JPN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7020926339.296408,
+    "cons_minus_prod_kgco2e": 7020926339.296408
+  },
+  {
+    "year": 2024,
+    "location_code": "MEA",
+    "production_based_emissions_kgco2e": 123132598078.1282,
+    "consumption_based_emissions_kgco2e": 79974580293.79422,
+    "cons_minus_prod_kgco2e": -43158017784.33398
+  },
+  {
+    "year": 2024,
+    "location_code": "MSR",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 385265.3237910484,
+    "cons_minus_prod_kgco2e": 385265.3237910484
+  },
+  {
+    "year": 2024,
+    "location_code": "NCL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 20533918.91606085,
+    "cons_minus_prod_kgco2e": 20533918.91606085
+  },
+  {
+    "year": 2024,
+    "location_code": "NFK",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 246766.9910334657,
+    "cons_minus_prod_kgco2e": 246766.9910334657
+  },
+  {
+    "year": 2024,
+    "location_code": "PYF",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 40892687.65558847,
+    "cons_minus_prod_kgco2e": 40892687.65558847
+  },
+  {
+    "year": 2024,
+    "location_code": "ROA",
+    "production_based_emissions_kgco2e": 32040805249.59744,
+    "consumption_based_emissions_kgco2e": 68095642392.739,
+    "cons_minus_prod_kgco2e": 36054837143.14156
+  },
+  {
+    "year": 2024,
+    "location_code": "ROW",
+    "production_based_emissions_kgco2e": 198019332211.212,
+    "consumption_based_emissions_kgco2e": 122286978903.316,
+    "cons_minus_prod_kgco2e": -75732353307.89598
+  },
+  {
+    "year": 2024,
+    "location_code": "SHN",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 479352.5521694987,
+    "cons_minus_prod_kgco2e": 479352.5521694987
+  },
+  {
+    "year": 2024,
+    "location_code": "SPM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 2080487.739179533,
+    "cons_minus_prod_kgco2e": 2080487.739179533
+  },
+  {
+    "year": 2024,
+    "location_code": "SXM",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 3826881.783160931,
+    "cons_minus_prod_kgco2e": 3826881.783160931
+  },
+  {
+    "year": 2024,
+    "location_code": "TCA",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 7981504.221842522,
+    "cons_minus_prod_kgco2e": 7981504.221842522
+  },
+  {
+    "year": 2024,
+    "location_code": "TKL",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 29979.83830949484,
+    "cons_minus_prod_kgco2e": 29979.83830949484
+  },
+  {
+    "year": 2024,
+    "location_code": "UMI",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 685132.0985090126,
+    "cons_minus_prod_kgco2e": 685132.0985090126
+  },
+  {
+    "year": 2024,
+    "location_code": "USA",
+    "production_based_emissions_kgco2e": 11447863551.81917,
+    "consumption_based_emissions_kgco2e": 127386171542.6921,
+    "cons_minus_prod_kgco2e": 115938307990.8729
+  },
+  {
+    "year": 2024,
+    "location_code": "VGB",
+    "production_based_emissions_kgco2e": 0.0,
+    "consumption_based_emissions_kgco2e": 15354536.60380039,
+    "cons_minus_prod_kgco2e": 15354536.60380039
+  }
+]

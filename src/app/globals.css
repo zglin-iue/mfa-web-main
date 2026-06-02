@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: #0080ff;
+  --color-primary-dark: #0066cc;
+  --color-secondary: #8b00ff;
+  --color-accent: #22c55e;
+  --color-accent-orange: #f97316;
+  --color-muted: var(--text-muted);
+  --color-card: var(--card);
+  --color-card-border: var(--card-border);
+  --color-card-glow: rgba(0, 128, 255, 0.15);
+  --font-sans: "Noto Sans SC", "Open Sans", system-ui, sans-serif;
+  --font-heading: "Noto Sans SC", "Poppins", sans-serif;
+  --font-mono: "Fira Code", monospace;
+}
+
+@layer utilities {
+  .text-sm { font-size: 0.9375rem; }
+  .text-xs { font-size: 0.8125rem; }
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --text-muted: #475569;
+  --card: rgba(255, 255, 255, 0.8);
+  --card-border: rgba(0, 128, 255, 0.12);
+}
+
+.dark {
+  --background: #0f172a;
+  --foreground: #e2e8f0;
+  --text-muted: #64748b;
+  --card: rgba(15, 23, 42, 0.8);
+  --card-border: rgba(0, 128, 255, 0.2);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 128, 255, 0.3) transparent;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* Glow border card */
+.glow-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  transition: all 0.3s ease;
+}
+
+.glow-card:hover {
+  border-color: rgba(0, 128, 255, 0.3);
+  box-shadow: 0 0 20px var(--card-glow);
+}
+
+/* Glass navbar */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0, 128, 255, 0.1);
+}
+
+.dark .glass-nav {
+  background: rgba(15, 23, 42, 0.7);
+  border-bottom: 1px solid rgba(0, 128, 255, 0.15);
+}
+
+/* Animated gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #0080ff, #8b00ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Primary gradient background */
+.gradient-primary {
+  background: linear-gradient(135deg, #0080ff, #8b00ff);
+}
+
+/* Hero gradient for landing section */
+.hero-gradient {
+  background:
+    radial-gradient(80% 50% at 50% -20%, rgba(0, 128, 255, 0.15), transparent),
+    radial-gradient(60% 40% at 80%, rgba(139, 0, 255, 0.1), transparent),
+    linear-gradient(#ffffff 0%, #f8fafc 100%);
+}
+
+.dark .hero-gradient {
+  background:
+    radial-gradient(80% 50% at 50% -20%, rgba(0, 128, 255, 0.12), transparent),
+    radial-gradient(60% 40% at 80%, rgba(139, 0, 255, 0.08), transparent),
+    linear-gradient(#0f172a 0%, rgba(15, 23, 42, 0.95) 100%);
+}
+
+/* Primary button */
+.btn-primary {
+  background: #22c55e;
+  color: #fff;
+  border: none;
+  border-radius: 0.75rem;
+  padding: 0.875rem 2rem;
+  font-weight: 600;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #16a34a;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.3);
+}
+
+/* Secondary button */
+.btn-secondary {
+  border: 2px solid #0080ff;
+  color: #0080ff;
+  background: transparent;
+  border-radius: 0.75rem;
+  padding: 0.875rem 2rem;
+  font-weight: 600;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background: #0080ff;
+  color: #fff;
+}
+
+/* Sparkline */
+.sparkline path {
+  stroke-width: 2;
+  fill: none;
+}
+
+/* Float animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: 4s ease-in-out infinite float;
+}
+
+/* Arc animation for 3D globe */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* Country label glow pulse */
+@keyframes label-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3), 0 0 40px rgba(139, 92, 246, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(59, 130, 246, 0.5), 0 0 60px rgba(139, 92, 246, 0.3);
+  }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-label-glow {
+  animation: label-glow 2s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite;
+}
+
+/* Number counter animation */
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-count {
+  animation: count-up 0.6s ease-out forwards;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out forwards;
+}
+
+/* ═══ GPU Hardware Acceleration for Trade Map ═══ */
+
+/* Force GPU compositing layer for the main SVG container */
+.gpu-accelerate {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Map viewport group - GPU layer for zoom/pan transforms */
+.map-viewport {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Moving flow icons - isolate on own GPU layers for animation */
+.moving-flow-icon {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* Flow items - promote to own compositing layer for fade transitions */
+.flow-item {
+  will-change: opacity;
+  transform: translateZ(0);
+}
+
+/* Country paths - contain paint to avoid full-SVG repaints on hover */
+.country {
+  will-change: fill, stroke;
+  contain: layout style paint;
+}
+
+/* Trade map container - contain layout to limit reflow scope */
+.trade-map-container {
+  contain: layout style paint;
+  transform: translateZ(0);
+}
