@@ -27,7 +27,7 @@ function compactValue(value: number) {
 
 
 // ── Chart 1: Export Structure Donut Chart ───────────────────────────
-function ExportStructureChart({
+export function ExportStructureChart({
   exportStructureDataAll,
   selectedYear,
   selectedCountryIso,
@@ -813,10 +813,10 @@ function BilateralFlowChart({
 
 // ── Main Component ──────────────────────────────────────────────────
 interface TradeStatisticsProps {
-  selectedCountry: { iso3: string; name: string } | null;
+  selectedCountry?: { iso3: string; name: string } | null;
 }
 
-export default function TradeStatistics({ selectedCountry }: TradeStatisticsProps) {
+export default function TradeStatistics({ selectedCountry = null }: TradeStatisticsProps) {
   const {
     selectedYear,
     productionDataAll,
@@ -1029,7 +1029,7 @@ export default function TradeStatistics({ selectedCountry }: TradeStatisticsProp
         <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-300 to-transparent" />
       </div>
 
-      {/* Row 1: 3 Charts */}
+      {/* Row 1: Summary Charts */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <ExportStructureChart
           exportStructureDataAll={exportStructureDataAll}

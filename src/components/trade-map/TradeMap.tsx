@@ -12,6 +12,7 @@ import { useTradeStore } from "@/store/useTradeStore";
 import { useAluminumData } from "@/components/providers/DataProvider";
 import TradeMapFilters from "./TradeMapFilters";
 import TradeStatistics from "./TradeStatistics";
+import TradeMapExportStructurePanel from "./TradeMapExportStructurePanel";
 
 // ── Circular Progress Component ──────────────────────────────────────
 
@@ -1006,14 +1007,27 @@ export default function TradeMap() {
         ]);
       }
       case "table5": {
-        let rows = exportStructureDataAll.filter(r => r.location_code === iso && r.year === year);
-        if (selectedCommodity !== 'all') rows = rows.filter(r => r["product_id / sector"] === selectedCommodity);
-        rows = rows.slice(0, 6);
+        const rows = exportStructureDataAll.filter(r => r.location_code === iso && r.year === year);
+        const selectedRow = selectedCommodity !== 'all'
+          ? rows.find(r => r["product_id / sector"] === selectedCommodity)
+          : null;
+
+        if (selectedRow) {
+          return [
+            { label: "产品/部门", value: ENGLISH_TO_CHINESE[selectedRow["product_id / sector"]] || selectedRow["product_id / sector"] },
+            { label: "隐含出口碳排放", value: formatChineseMass(selectedRow.embodied_exports_kgco2e), type: 'metric' },
+            { label: "出口量", value: formatChineseQuantity(selectedRow.export_qty_eq_t), type: 'metric' },
+          ];
+        }
+
+        const totalEmissions = rows.reduce((sum, r) => sum + r.embodied_exports_kgco2e, 0);
+        const totalQty = rows.reduce((sum, r) => sum + r.export_qty_eq_t, 0);
         if (!rows.length) return [{ label: "无数据", value: `无 ${year} 年表5数据` }];
-        return rows.flatMap(r => [
-          { label: "产品/部门", value: ENGLISH_TO_CHINESE[r["product_id / sector"]] || r["product_id / sector"] },
-          { label: "隐含出口碳排放", value: formatChineseMass(r.embodied_exports_kgco2e) },
-        ]);
+        return [
+          { label: "产品/部门", value: "全部产品/部门" },
+          { label: "隐含出口碳排放", value: formatChineseMass(totalEmissions), type: 'metric' },
+          { label: "出口量", value: formatChineseQuantity(totalQty), type: 'metric' },
+        ];
       }
       case "table6": {
         const activeData = viewMode === 'all' ? allBilateralFlowsAllYears : allBilateralFlows;
@@ -1573,6 +1587,18 @@ export default function TradeMap() {
   const metricRows = countryPanelData.filter(row => row.type === "metric");
   const partnerRows = countryPanelData.filter(row => row.type === "partners");
   const detailRows = countryPanelData.filter(row => row.type !== "metric" && row.type !== "partners");
+  const exportStructureRows = useMemo(() => {
+    if (!selectedCountry?.iso3 || countryTable !== "table5") return [];
+
+    return exportStructureDataAll
+      .filter((row) => row.location_code === selectedCountry.iso3 && row.year === selectedYear)
+      .sort((a, b) => {
+        const left = selectedDataField === "emissions" ? a.embodied_exports_kgco2e : a.export_qty_eq_t;
+        const right = selectedDataField === "emissions" ? b.embodied_exports_kgco2e : b.export_qty_eq_t;
+        return right - left;
+      });
+  }, [countryTable, exportStructureDataAll, selectedCountry, selectedYear, selectedDataField]);
+  const isExportStructurePanel = countryTable === "table5";
   const getMetricLabel = (label: string) => {
     if (label.includes("出口隐含碳排放")) return "出口";
     if (label.includes("进口隐含碳排放")) return "进口";
@@ -1780,7 +1806,7 @@ export default function TradeMap() {
           </div>
 
           {/* ── Country Info Side Panel ── */}
-          <div className="flex w-[440px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-sky-100/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(247,251,255,0.96))] p-5">
+          <div className="flex w-[500px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-sky-100/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(247,251,255,0.96))] p-5">
             {selectedCountry ? (
               <div className="flex flex-col gap-4">
                 <div className="rounded-[28px] border border-white/80 bg-white/90 p-4 shadow-[0_14px_38px_rgba(15,23,42,0.06)]">
@@ -1850,7 +1876,7 @@ export default function TradeMap() {
                       )}
                     </div>
 
-                    {metricRows.length > 0 && (
+                    {!isExportStructurePanel && metricRows.length > 0 && (
                       <div className="grid grid-cols-2 gap-3">
                         {metricRows.map((row, i) => {
                           const { Icon, color } = getFieldMeta(row.label);
@@ -1874,7 +1900,17 @@ export default function TradeMap() {
                       </div>
                     )}
 
-                    {detailRows.length > 0 && (
+                    {isExportStructurePanel ? (
+                      <TradeMapExportStructurePanel
+                        rows={exportStructureRows}
+                        selectedCommodity={selectedCommodity}
+                        selectedDataField={selectedDataField}
+                        selectedYear={selectedYear}
+                        commodityLabelMap={ENGLISH_TO_CHINESE}
+                      />
+                    ) : null}
+
+                    {!isExportStructurePanel && detailRows.length > 0 && (
                       <div className="grid grid-cols-1 gap-2">
                         {detailRows.map((row, i) => {
                           const { Icon, color } = getFieldMeta(row.label);
