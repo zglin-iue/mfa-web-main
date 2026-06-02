@@ -5,8 +5,8 @@ import { DataProvider } from "@/components/providers/DataProvider";
 import Navbar from "@/components/layout/Navbar";
 
 export const metadata: Metadata = {
-  title: "全球铝物质流 | 可视化分析平台",
-  description: "交互式全球铝物质流可视化分析平台 — 从铝土矿开采到回收利用，覆盖20+国家的贸易路线分析",
+  title: "全球铝碳转移溯源平台 | 可视化分析平台",
+  description: "交互式全球铝碳转移溯源可视化分析平台 — 从铝土矿开采到回收利用，覆盖20+国家的贸易路线分析",
 };
 
 export default function RootLayout({
