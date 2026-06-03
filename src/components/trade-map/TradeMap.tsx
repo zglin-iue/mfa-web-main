@@ -377,14 +377,21 @@ function renderCountryLabels(
 
     const [cx, cy] = centroid;
     const labelInfo = COUNTRY_LABELS.find(c => c.code === selectedMetricBadge.iso);
-    const defaultOffsetX = cx > 640 ? -85 : 85;
-    const offsetX = labelInfo?.offset?.[0] ? labelInfo.offset[0] * 3 : defaultOffsetX;
+    const defaultOffsetX = cx > 640 ? -115 : 115;
+    const offsetX = labelInfo?.offset?.[0] ? labelInfo.offset[0] * 3.5 : defaultOffsetX;
     const offsetY = labelInfo?.offset?.[1] ? labelInfo.offset[1] * 2 : -18;
     const x = cx + offsetX;
     const y = cy + offsetY;
     const flag = ISO3_TO_FLAG[selectedMetricBadge.iso] || "";
-    const cardWidth = 140;
-    const cardHeight = 46;
+    const cardWidth = 228;
+    const cardHeight = 36;
+    const innerPadding = 10;
+    const contentWidth = cardWidth - innerPadding * 2;
+    const columnWidth = contentWidth / 3;
+    const leftColumnCenter = -cardWidth / 2 + innerPadding + columnWidth / 2;
+    const middleColumnCenter = leftColumnCenter + columnWidth;
+    const rightColumnCenter = middleColumnCenter + columnWidth;
+    const textY = 1;
 
     const g = labelGroup.append("g")
       .attr("transform", `translate(${x}, ${y})`)
@@ -392,8 +399,8 @@ function renderCountryLabels(
 
     // 连接线
     g.append("line")
-      .attr("x1", defaultOffsetX > 0 ? -cardWidth / 2 + 10 : cardWidth / 2 - 10)
-      .attr("y1", cardHeight / 2 - 12)
+      .attr("x1", defaultOffsetX > 0 ? -cardWidth / 2 + 8 : cardWidth / 2 - 8)
+      .attr("y1", cardHeight / 2 - 9)
       .attr("x2", -offsetX * 0.5)
       .attr("y2", -offsetY * 0.5)
       .attr("stroke", selectedMetricBadge.accentColor)
@@ -406,8 +413,8 @@ function renderCountryLabels(
       .attr("y", -cardHeight / 2)
       .attr("width", cardWidth)
       .attr("height", cardHeight)
-      .attr("rx", 14)
-      .attr("ry", 14)
+      .attr("rx", 12)
+      .attr("ry", 12)
       .attr("fill", "rgba(255, 255, 255, 0.82)")
       .attr("stroke", selectedMetricBadge.accentColor)
       .attr("stroke-width", 1.3)
@@ -415,20 +422,34 @@ function renderCountryLabels(
 
     // 国家标识（左）
     g.append("text")
-      .attr("x", -cardWidth / 2 + 12)
-      .attr("y", 4)
-      .attr("font-size", "14px")
-      .attr("font-weight", "800")
+      .attr("x", leftColumnCenter)
+      .attr("y", textY)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("font-size", "11px")
+      .attr("font-weight", "700")
       .attr("fill", selectedMetricBadge.accentColor)
       .text(flag ? `${flag} ${selectedMetricBadge.iso}` : selectedMetricBadge.iso);
 
+    // 产品名称（中间区域）
+    g.append("text")
+      .attr("x", middleColumnCenter)
+      .attr("y", textY)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("font-size", "11px")
+      .attr("font-weight", "600")
+      .attr("fill", "#4b5563")
+      .text(selectedMetricBadge.title.length > 8 ? `${selectedMetricBadge.title.slice(0, 8)}..` : selectedMetricBadge.title);
+
     // 数值（右）
     g.append("text")
-      .attr("x", cardWidth / 2 - 10)
-      .attr("y", 4)
-      .attr("text-anchor", "end")
-      .attr("font-size", "16px")
-      .attr("font-weight", "900")
+      .attr("x", rightColumnCenter)
+      .attr("y", textY)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("font-size", "11px")
+      .attr("font-weight", "700")
       .attr("fill", "#0f172a")
       .text(selectedMetricBadge.value);
   }
@@ -754,7 +775,7 @@ export default function TradeMap() {
       : formatChineseQuantity(targetRow?.export_qty_eq_t ?? totalQty);
     const title = targetRow
       ? ENGLISH_TO_CHINESE[targetRow["product_id / sector"]] || targetRow["product_id / sector"]
-      : "全部产品/部门";
+      : "全部产品";
 
     return {
       iso: selectedCountry.iso3,
@@ -907,7 +928,7 @@ export default function TradeMap() {
 
   // 动态生成产品/部门选项，根据当前表格显示对应字段内容
   const commodityOptions = useMemo(() => {
-    const options: Array<{ value: string; label: string }> = [{ value: 'all', label: '全部产品/部门' }];
+    const options: Array<{ value: string; label: string }> = [{ value: 'all', label: '全部产品' }];
 
     if (countryTable === "table6") {
       const uniqueValues = new Set<string>();
@@ -1132,7 +1153,7 @@ export default function TradeMap() {
         const totalQty = rows.reduce((sum, r) => sum + r.export_qty_eq_t, 0);
         if (!rows.length) return [{ label: "无数据", value: `无 ${year} 年表5数据` }];
         return [
-          { label: "产品/部门", value: "全部产品/部门" },
+          { label: "产品/部门", value: "全部产品" },
           { label: "隐含出口碳排放", value: formatEmissionsByUnit(totalEmissions, selectedEmissionsUnit), type: 'metric' },
           { label: "出口量", value: formatChineseQuantity(totalQty), type: 'metric' },
         ];

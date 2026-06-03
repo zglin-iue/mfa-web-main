@@ -365,7 +365,7 @@ export default function TradeMapFilters({
         >
           <Package className="h-4 w-4 text-purple-500" />
           <span className="truncate">
-            {selectedCommodity === 'all' ? '全部产品/部门' : commodityOptions.find(c => c.value === selectedCommodity)?.label || selectedCommodity}
+            {selectedCommodity === 'all' ? '全部产品' : commodityOptions.find(c => c.value === selectedCommodity)?.label || selectedCommodity}
           </span>
           <ChevronDown className={`h-4 w-4 text-gray-400 transition-transform ${commodityOpen ? 'rotate-180' : ''}`} />
         </button>
@@ -403,7 +403,7 @@ export default function TradeMapFilters({
                   selectedCommodity === 'all' ? 'bg-purple-50 text-purple-700' : 'hover:bg-gray-50 text-gray-700'
                 }`}
               >
-                全部产品/部门
+                全部产品
               </button>
 
               {filteredCommodities.filter(c => c.value !== 'all').map(commodity => (
@@ -454,30 +454,7 @@ export default function TradeMapFilters({
       </div>
       )}
 
-      {countryTable === 'table5' && selectedDataField === 'emissions' && (
-      <div className="flex items-center gap-1 rounded-xl bg-gray-100 p-1">
-        <button
-          onClick={() => setSelectedEmissionsUnit('ton')}
-          className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-all ${
-            selectedEmissionsUnit === 'ton'
-              ? 'bg-white text-[#0080ff] shadow-sm'
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          吨
-        </button>
-        <button
-          onClick={() => setSelectedEmissionsUnit('kg')}
-          className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-all ${
-            selectedEmissionsUnit === 'kg'
-              ? 'bg-white text-[#0080ff] shadow-sm'
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          千克
-        </button>
-      </div>
-      )}
+
 
       {/* 年份选择器 */}
       <div className="relative min-w-[120px]">

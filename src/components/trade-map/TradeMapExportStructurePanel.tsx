@@ -106,13 +106,13 @@ export default function TradeMapExportStructurePanel({
       legend: {
         type: 'scroll',
         orient: 'vertical',
-        right: 6,
+        right: -2,
         top: 18,
-        bottom: 20,
+        bottom: 18,
         icon: 'circle',
         itemWidth: 9,
         itemHeight: 9,
-        itemGap: 10,
+        itemGap: 9,
         textStyle: { color: '#475569', fontSize: 10 },
         pageIconColor: '#64748b',
         pageTextStyle: { color: '#64748b' },
@@ -121,8 +121,8 @@ export default function TradeMapExportStructurePanel({
         {
           name: selectedDataField === 'emissions' ? '隐含出口碳排放' : '出口量',
           type: 'pie',
-          radius: ['46%', '72%'],
-          center: ['31%', '52%'],
+          radius: ['44%', '68%'],
+          center: ['36%', '52%'],
           avoidLabelOverlap: true,
           itemStyle: {
             borderRadius: 8,
@@ -142,7 +142,7 @@ export default function TradeMapExportStructurePanel({
       graphic: [
         {
           type: 'text',
-          left: '24%',
+          left: '29%',
           top: '44%',
           style: {
             text: selectedDataField === 'emissions'
@@ -156,7 +156,7 @@ export default function TradeMapExportStructurePanel({
         },
         {
           type: 'text',
-          left: '22%',
+          left: '27%',
           top: '53%',
           style: {
             text: selectedDataField === 'emissions'
