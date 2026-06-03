@@ -625,20 +625,18 @@ function AnnualTrendChart({
     embodied_imports_kgco2e: number;
   }>;
 }) {
-  const option = useMemo(() => {
+  const trendData = useMemo(() => {
     if (!productionDataAll.length || !tradeDataAll.length) return null;
 
     const byYear = new Map<number, { production: number; consumption: number; exports: number; imports: number }>();
-    
-    // Aggregate production and consumption data (convert kg to tonnes by dividing by 1000)
+
     productionDataAll.forEach((r) => {
       const current = byYear.get(r.year) || { production: 0, consumption: 0, exports: 0, imports: 0 };
       current.production += r.production_based_emissions_kgco2e / 1000;
       current.consumption += r.consumption_based_emissions_kgco2e / 1000;
       byYear.set(r.year, current);
     });
-    
-    // Aggregate trade data (convert kg to tonnes by dividing by 1000)
+
     tradeDataAll.forEach((r) => {
       const current = byYear.get(r.year) || { production: 0, consumption: 0, exports: 0, imports: 0 };
       current.exports += r.embodied_exports_kgco2e / 1000;
@@ -647,26 +645,105 @@ function AnnualTrendChart({
     });
 
     const years = Array.from(byYear.keys()).sort();
+    if (!years.length) return null;
+
+    const latestYear = years[years.length - 1];
+    const previousYear = years[years.length - 2];
+
+    const seriesMeta = [
+      {
+        key: 'production' as const,
+        name: '生产端',
+        color: '#3b82f6',
+        glow: 'rgba(59, 130, 246, 0.18)',
+      },
+      {
+        key: 'consumption' as const,
+        name: '消费端',
+        color: '#10b981',
+        glow: 'rgba(16, 185, 129, 0.16)',
+      },
+      {
+        key: 'exports' as const,
+        name: '出口',
+        color: '#f59e0b',
+        glow: 'rgba(245, 158, 11, 0.16)',
+      },
+      {
+        key: 'imports' as const,
+        name: '进口',
+        color: '#ef4444',
+        glow: 'rgba(239, 68, 68, 0.14)',
+      },
+    ];
+
+    const series = seriesMeta.map((meta, index) => {
+      const values = years.map((year) => byYear.get(year)?.[meta.key] || 0);
+      const latestValue = values[values.length - 1] || 0;
+      const previousValue = previousYear ? values[values.length - 2] || 0 : 0;
+      const delta = previousValue > 0 ? ((latestValue - previousValue) / previousValue) * 100 : 0;
+      const isPrimary = index < 2;
+
+      return {
+        ...meta,
+        values,
+        latestValue,
+        delta,
+        isPrimary,
+      };
+    });
+
+    const highlightedYear = latestYear;
+    const highlightedData = byYear.get(highlightedYear);
+    const peakSeries = series.reduce((best, current) =>
+      current.latestValue > best.latestValue ? current : best,
+    );
 
     return {
-      animationDuration: 800,
+      years,
+      latestYear,
+      highlightedYear,
+      highlightedData,
+      peakSeries,
+      series,
+    };
+  }, [productionDataAll, tradeDataAll]);
+
+  const option = useMemo(() => {
+    if (!trendData) return null;
+
+    const { years, highlightedYear, highlightedData, series } = trendData;
+    const highlightedYearIndex = years.indexOf(highlightedYear);
+
+    return {
+      animationDuration: 900,
+      animationEasing: 'cubicOut',
       tooltip: {
         trigger: 'axis',
+        axisPointer: {
+          type: 'line',
+          snap: true,
+          lineStyle: {
+            color: 'rgba(148, 163, 184, 0.35)',
+            width: 1,
+            type: 'dashed',
+          },
+        },
         backgroundColor: 'rgba(255, 255, 255, 0.96)',
         borderColor: 'rgba(226, 232, 240, 0.8)',
         borderWidth: 1,
-        padding: [12, 16],
+        padding: [14, 16],
         shadowColor: 'rgba(15, 23, 42, 0.08)',
-        shadowBlur: 12,
+        shadowBlur: 18,
         textStyle: { color: '#1e293b', fontSize: 13 },
         formatter: (params: Array<{ seriesName: string; value: number; color: string; axisValue: number }>) => {
           const year = params[0]?.axisValue || '';
           const lines = params
             .map(
               (item) =>
-                `<div style="display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:6px">
-                  <span style="display:inline-flex;align-items:center;gap:6px;color:#64748b;font-weight:500">
-                    <span style="width:7px;height:7px;border-radius:999px;background:${item.color};display:inline-block"></span>
+                `<div style="display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:8px">
+                  <span style="display:inline-flex;align-items:center;gap:7px;color:#64748b;font-weight:600">
+                    <span style="width:8px;height:8px;border-radius:999px;background:${item.color};display:inline-block;box-shadow:0 0 0 4px rgba(255,255,255,0.65)"></span>
                     ${item.seriesName}
                   </span>
                   <strong style="color:#0f172a;font-family:monospace">${compactValue(item.value)}吨</strong>
@@ -674,131 +751,123 @@ function AnnualTrendChart({
             )
             .join('');
 
-          return `<div style="min-width:180px">
-            <div style="font-size:12px;font-weight:700;color:#0f172a;border-bottom:1px solid #f1f5f9;padding-bottom:4px;margin-bottom:4px">${year} 年</div>
+          return `<div style="min-width:190px">
+            <div style="font-size:12px;font-weight:700;color:#0f172a;border-bottom:1px solid #f1f5f9;padding-bottom:6px;margin-bottom:2px">${year} 年</div>
             ${lines}
           </div>`;
         },
       },
-      legend: {
-        bottom: 0,
-        icon: 'circle',
-        itemWidth: 8,
-        itemHeight: 8,
-        itemGap: 24,
-        textStyle: { color: '#64748b', fontSize: 12, fontWeight: 500 },
-        data: ['生产端', '消费端', '出口', '进口'],
-      },
-      grid: { left: 16, right: 16, top: 20, bottom: 48, containLabel: true },
+      legend: { show: false },
+      grid: { left: 16, right: 88, top: 22, bottom: 22, containLabel: true },
       xAxis: {
         type: 'category',
         boundaryGap: false,
         data: years,
-        axisLine: { lineStyle: { color: '#cbd5e1', width: 1 } },
+        axisLine: { lineStyle: { color: 'rgba(203, 213, 225, 0.65)', width: 1 } },
         axisTick: { show: false },
         axisLabel: { color: '#64748b', fontSize: 11, margin: 12 },
+        splitLine: {
+          show: true,
+          lineStyle: { color: 'rgba(241, 245, 249, 0.5)' },
+        },
       },
       yAxis: {
         type: 'value',
         axisLine: { show: false },
         axisTick: { show: false },
-        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
+        splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed', opacity: 0.85 } },
         axisLabel: {
           color: '#94a3b8',
           fontSize: 11,
           formatter: (value: number) => compactValue(value),
         },
       },
-      series: [
-        {
-          name: '生产端',
-          type: 'line',
-          smooth: 0.35,
-          data: years.map((y) => byYear.get(y)?.production || 0),
-          lineStyle: { color: '#3b82f6', width: 3 },
-          itemStyle: { color: '#3b82f6' },
-          symbol: 'circle',
-          symbolSize: 6,
-          showSymbol: false,
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [
-                { offset: 0, color: 'rgba(59, 130, 246, 0.12)' },
-                { offset: 1, color: 'rgba(59, 130, 246, 0.00)' },
-              ],
-            },
+      series: series.map((item) => ({
+        name: item.name,
+        type: 'line',
+        smooth: 0.38,
+        z: item.isPrimary ? 4 : 3,
+        data: item.values,
+        lineStyle: {
+          color: item.color,
+          width: item.isPrimary ? 3.6 : 3,
+          opacity: item.isPrimary ? 0.96 : 0.88,
+          shadowBlur: item.isPrimary ? 10 : 0,
+          shadowColor: item.glow,
+        },
+        itemStyle: {
+          color: item.color,
+          borderColor: '#ffffff',
+          borderWidth: 1.5,
+        },
+        symbol: 'circle',
+        symbolSize: 7,
+        showSymbol: false,
+        emphasis: {
+          focus: 'series',
+          scale: true,
+          itemStyle: {
+            shadowBlur: 18,
+            shadowColor: item.glow,
           },
         },
-        {
-          name: '消费端',
-          type: 'line',
-          smooth: 0.35,
-          data: years.map((y) => byYear.get(y)?.consumption || 0),
-          lineStyle: { color: '#10b981', width: 3 },
-          itemStyle: { color: '#10b981' },
-          symbol: 'circle',
-          symbolSize: 6,
-          showSymbol: false,
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [
-                { offset: 0, color: 'rgba(16, 185, 129, 0.08)' },
-                { offset: 1, color: 'rgba(16, 185, 129, 0.00)' },
-              ],
-            },
-          },
+        endLabel: {
+          show: true,
+          formatter: `${item.name}  `,
+          color: item.color,
+          fontSize: 11,
+          fontWeight: 700,
+          align: 'left',
+          distance: 10,
         },
-        {
-          name: '出口',
-          type: 'line',
-          smooth: 0.35,
-          data: years.map((y) => byYear.get(y)?.exports || 0),
-          lineStyle: { color: '#f59e0b', width: 3 },
-          itemStyle: { color: '#f59e0b' },
-          symbol: 'circle',
-          symbolSize: 6,
-          showSymbol: false,
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [
-                { offset: 0, color: 'rgba(245, 158, 11, 0.12)' },
-                { offset: 1, color: 'rgba(245, 158, 11, 0.00)' },
-              ],
-            },
-          },
+        labelLayout: {
+          moveOverlap: 'shiftY',
         },
-        {
-          name: '进口',
-          type: 'line',
-          smooth: 0.35,
-          data: years.map((y) => byYear.get(y)?.imports || 0),
-          lineStyle: { color: '#ef4444', width: 3 },
-          itemStyle: { color: '#ef4444' },
-          symbol: 'circle',
-          symbolSize: 6,
-          showSymbol: false,
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [
-                { offset: 0, color: 'rgba(239, 68, 68, 0.12)' },
-                { offset: 1, color: 'rgba(239, 68, 68, 0.00)' },
+        markPoint: highlightedData
+          ? {
+              symbol: 'circle',
+              symbolSize: item.isPrimary ? 12 : 10,
+              silent: true,
+              itemStyle: {
+                color: item.color,
+                borderColor: '#ffffff',
+                borderWidth: 2,
+                shadowBlur: 14,
+                shadowColor: item.glow,
+              },
+              data: [
+                {
+                  coord: [highlightedYearIndex, highlightedData[item.key]],
+                },
               ],
+            }
+          : undefined,
+        areaStyle: item.isPrimary
+          ? {
+              color: {
+                type: 'linear',
+                x: 0, y: 0, x2: 0, y2: 1,
+                colorStops: [
+                  { offset: 0, color: item.glow },
+                  { offset: 1, color: 'rgba(255,255,255,0)' },
+                ],
+              },
+            }
+          : {
+              color: {
+                type: 'linear',
+                x: 0, y: 0, x2: 0, y2: 1,
+                colorStops: [
+                  { offset: 0, color: item.glow.replace('0.16', '0.08').replace('0.14', '0.08').replace('0.18', '0.08') },
+                  { offset: 1, color: 'rgba(255,255,255,0)' },
+                ],
+              },
             },
-          },
-        },
-      ],
+      })),
     };
-  }, [productionDataAll, tradeDataAll]);
+  }, [trendData]);
 
-  if (!option) {
+  if (!option || !trendData) {
     return (
       <div className="flex h-[320px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80">
         <p className="text-sm font-medium text-slate-400">暂无趋势数据</p>
@@ -806,16 +875,60 @@ function AnnualTrendChart({
     );
   }
 
+  const { latestYear, peakSeries, series } = trendData;
+
   return (
-    <div className="rounded-2xl border border-slate-200/50 bg-white/60 p-4 backdrop-blur-md shadow-sm">
-      <div className="mb-3 flex items-center gap-2">
-        <div className="h-2 w-2 rounded-full bg-cyan-500" />
-        <h4 className="text-sm font-bold text-slate-900">年度碳排放趋势</h4>
-        <span className="ml-auto text-[10px] font-medium text-slate-400">
-          全球 · 生产端 vs 消费端 vs 出口 vs 进口
+    <div className="overflow-hidden rounded-[28px] border border-slate-200/60 bg-[radial-gradient(circle_at_top_left,rgba(186,230,253,0.16),transparent_26%),linear-gradient(180deg,rgba(255,255,255,0.92),rgba(248,250,252,0.96))] p-4 shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-md">
+      <div className="mb-4 flex items-start gap-3">
+        <div className="mt-0.5 h-3 w-3 rounded-full bg-gradient-to-br from-cyan-400 to-sky-500 shadow-[0_0_0_5px_rgba(34,211,238,0.12)]" />
+        <div className="min-w-0">
+          <h4 className="text-sm font-bold text-slate-900">年度碳排放趋势</h4>
+          <p className="mt-1 text-[11px] font-medium text-slate-400">
+            全球总览 · 生产端 / 消费端 / 出口 / 进口
+          </p>
+        </div>
+        <div className="ml-auto hidden rounded-full border border-white/70 bg-white/70 px-3 py-1 text-[10px] font-semibold text-slate-500 shadow-sm md:block">
+          最新年份 {latestYear}
+        </div>
+      </div>
+
+      <div className="mb-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
+        {series.map((item) => (
+          <div
+            key={item.name}
+            className="rounded-2xl border border-white/80 bg-white/75 px-3 py-2.5 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
+          >
+            <div className="flex items-center gap-2">
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ backgroundColor: item.color, boxShadow: `0 0 0 4px ${item.glow}` }}
+              />
+              <span className="text-[11px] font-semibold text-slate-500">{item.name}</span>
+            </div>
+            <div className="mt-2 flex items-end justify-between gap-3">
+              <span className="text-lg font-black tracking-tight text-slate-950">
+                {compactValue(item.latestValue)}吨
+              </span>
+              <span className={`text-[11px] font-bold ${item.delta >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                {item.delta >= 0 ? '+' : ''}{item.delta.toFixed(1)}%
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+        <span className="rounded-full border border-slate-200 bg-white/80 px-3 py-1 font-medium">
+          峰值序列：<span className="font-bold text-slate-800">{peakSeries.name}</span>
+        </span>
+        <span className="rounded-full border border-slate-200 bg-white/80 px-3 py-1 font-medium">
+          最新值：<span className="font-bold text-slate-800">{compactValue(peakSeries.latestValue)}吨</span>
         </span>
       </div>
-      <ReactECharts option={option} style={{ height: 320, width: '100%' }} notMerge lazyUpdate />
+
+      <div className="rounded-[24px] border border-white/80 bg-white/65 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+        <ReactECharts option={option} style={{ height: 350, width: '100%' }} notMerge lazyUpdate />
+      </div>
     </div>
   );
 }
