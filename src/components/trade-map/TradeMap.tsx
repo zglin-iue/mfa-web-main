@@ -536,9 +536,31 @@ function formatChineseQuantity(num: number) {
   return `${Math.round(num)}`;
 }
 
+function formatChineseMassCompact(num: number) {
+  if (num === 0 || num < 1) return "0";
+  if (num >= 1e12) return `${(num / 1e12).toFixed(1)}万亿`;
+  if (num >= 1e8) return `${(num / 1e8).toFixed(1)}亿`;
+  if (num >= 1e4) return `${(num / 1e4).toFixed(1)}万`;
+  return `${num.toFixed(1)}`;
+}
+
+function formatChineseQuantityCompact(num: number) {
+  if (num === 0 || num < 1) return "0";
+  if (num >= 1e12) return `${(num / 1e12).toFixed(1)}万亿`;
+  if (num >= 1e8) return `${(num / 1e8).toFixed(1)}亿`;
+  if (num >= 1e4) return `${(num / 1e4).toFixed(1)}万`;
+  return `${num.toFixed(1)}`;
+}
+
 function formatEmissionsByUnit(num: number, unit: 'ton' | 'kg') {
   const normalized = unit === 'ton' ? num / 1000 : num;
   const formatted = formatChineseMass(normalized);
+  return `${formatted}${unit === 'ton' ? '吨' : '千克'}`;
+}
+
+function formatEmissionsByUnitCompact(num: number, unit: 'ton' | 'kg') {
+  const normalized = unit === 'ton' ? num / 1000 : num;
+  const formatted = formatChineseMassCompact(normalized);
   return `${formatted}${unit === 'ton' ? '吨' : '千克'}`;
 }
 
@@ -769,32 +791,86 @@ export default function TradeMap() {
   ]);
 
   const selectedCountryMetricBadge: CountryMetricBadge | null = (() => {
-    if (countryTable !== "table5" || !selectedCountry?.iso3) return null;
+    if (!selectedCountry?.iso3) return null;
 
-    const rows = exportStructureDataAll.filter(
-      row => row.location_code === selectedCountry.iso3 && row.year === selectedYear,
-    );
-    if (!rows.length) return null;
+    if (countryTable === "table5") {
+      const rows = exportStructureDataAll.filter(
+        row => row.location_code === selectedCountry.iso3 && row.year === selectedYear,
+      );
+      if (!rows.length) return null;
 
-    const targetRow = selectedCommodity !== "all"
-      ? rows.find(row => row["product_id / sector"] === selectedCommodity) ?? null
-      : null;
+      const targetRow = selectedCommodity !== "all"
+        ? rows.find(row => row["product_id / sector"] === selectedCommodity) ?? null
+        : null;
 
-    const totalEmissions = rows.reduce((sum, row) => sum + row.embodied_exports_kgco2e, 0);
-    const totalQty = rows.reduce((sum, row) => sum + row.export_qty_eq_t, 0);
-    const badgeValue = selectedDataField === "emissions"
-      ? formatEmissionsByUnit(targetRow?.embodied_exports_kgco2e ?? totalEmissions, selectedEmissionsUnit)
-      : formatChineseQuantity(targetRow?.export_qty_eq_t ?? totalQty);
-    const title = targetRow
-      ? ENGLISH_TO_CHINESE[targetRow["product_id / sector"]] || targetRow["product_id / sector"]
-      : "全部产品";
+      const totalEmissions = rows.reduce((sum, row) => sum + row.embodied_exports_kgco2e, 0);
+      const totalQty = rows.reduce((sum, row) => sum + row.export_qty_eq_t, 0);
+      const badgeValue = selectedDataField === "emissions"
+        ? formatEmissionsByUnitCompact(targetRow?.embodied_exports_kgco2e ?? totalEmissions, selectedEmissionsUnit)
+        : `${formatChineseQuantityCompact(targetRow?.export_qty_eq_t ?? totalQty)}吨`;
+      const title = targetRow
+        ? ENGLISH_TO_CHINESE[targetRow["product_id / sector"]] || targetRow["product_id / sector"]
+        : "全部产品";
 
-    return {
-      iso: selectedCountry.iso3,
-      title,
-      value: badgeValue,
-      accentColor: selectedDataField === "emissions" ? "#0ea5e9" : "#14b8a6",
-    };
+      return {
+        iso: selectedCountry.iso3,
+        title,
+        value: badgeValue,
+        accentColor: selectedDataField === "emissions" ? "#0ea5e9" : "#14b8a6",
+      };
+    }
+
+    if (countryTable === "table3") {
+      const rows = prodStructureDataAll.filter(
+        row => row.location_code === selectedCountry.iso3 && row.year === selectedYear,
+      );
+      if (!rows.length) return null;
+
+      const targetRow = selectedCommodity !== "all"
+        ? rows.find(row => row.product_id === selectedCommodity) ?? null
+        : null;
+      const totalEmissions = rows.reduce((sum, row) => sum + row.production_based_emissions_kgco2e, 0);
+      const title = targetRow
+        ? ENGLISH_TO_CHINESE[targetRow.product_id] || targetRow.product_id
+        : "全部产品";
+
+      return {
+        iso: selectedCountry.iso3,
+        title,
+        value: formatEmissionsByUnitCompact(
+          targetRow?.production_based_emissions_kgco2e ?? totalEmissions,
+          selectedEmissionsUnit,
+        ),
+        accentColor: "#0ea5e9",
+      };
+    }
+
+    if (countryTable === "table4") {
+      const rows = consStructureDataAll.filter(
+        row => row.location_code === selectedCountry.iso3 && row.year === selectedYear,
+      );
+      if (!rows.length) return null;
+
+      const targetRow = selectedCommodity !== "all"
+        ? rows.find(row => row.source_product_id === selectedCommodity) ?? null
+        : null;
+      const totalEmissions = rows.reduce((sum, row) => sum + row.consumption_based_emissions_kgco2e, 0);
+      const title = targetRow
+        ? ENGLISH_TO_CHINESE[targetRow.source_product_id] || targetRow.source_product_id
+        : "全部产品";
+
+      return {
+        iso: selectedCountry.iso3,
+        title,
+        value: formatEmissionsByUnitCompact(
+          targetRow?.consumption_based_emissions_kgco2e ?? totalEmissions,
+          selectedEmissionsUnit,
+        ),
+        accentColor: "#0ea5e9",
+      };
+    }
+
+    return null;
   })();
 
   const handleCountrySearch = useCallback((code: string) => {
@@ -2033,17 +2109,7 @@ export default function TradeMap() {
                           </button>
                         </div>
                       )}
-                      {(countryTable !== "table6" || viewMode === 'single') && (
-                        <select
-                          value={selectedYear}
-                          onChange={(e) => setYear(Number(e.target.value))}
-                          className="rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#0080ff] focus:outline-none focus:ring-2 focus:ring-[#0080ff]/20"
-                        >
-                          {Array.from({ length: 20 }, (_, i) => 2005 + i).map(year => (
-                            <option key={year} value={year}>{year}年</option>
-                          ))}
-                        </select>
-                      )}
+
                     </div>
 
                     {!isStructurePiePanel && metricRows.length > 0 && (

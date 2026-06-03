@@ -630,11 +630,11 @@ function AnnualTrendChart({
 
     const byYear = new Map<number, { production: number; consumption: number; exports: number; imports: number }>();
     
-    // Aggregate production and consumption data
+    // Aggregate production and consumption data (convert kg to tonnes by dividing by 1000)
     productionDataAll.forEach((r) => {
       const current = byYear.get(r.year) || { production: 0, consumption: 0, exports: 0, imports: 0 };
-      current.production += r.production_based_emissions_kgco2e;
-      current.consumption += r.consumption_based_emissions_kgco2e;
+      current.production += r.production_based_emissions_kgco2e / 1000;
+      current.consumption += r.consumption_based_emissions_kgco2e / 1000;
       byYear.set(r.year, current);
     });
     
@@ -669,7 +669,7 @@ function AnnualTrendChart({
                     <span style="width:7px;height:7px;border-radius:999px;background:${item.color};display:inline-block"></span>
                     ${item.seriesName}
                   </span>
-                  <strong style="color:#0f172a;font-family:monospace">${compactValue(item.value)}</strong>
+                  <strong style="color:#0f172a;font-family:monospace">${compactValue(item.value)}吨</strong>
                 </div>`,
             )
             .join('');
@@ -687,7 +687,7 @@ function AnnualTrendChart({
         itemHeight: 8,
         itemGap: 24,
         textStyle: { color: '#64748b', fontSize: 12, fontWeight: 500 },
-        data: ['生产端排放', '消费端排放', '出口', '进口'],
+        data: ['生产端', '消费端', '出口', '进口'],
       },
       grid: { left: 16, right: 16, top: 20, bottom: 48, containLabel: true },
       xAxis: {
@@ -711,7 +711,7 @@ function AnnualTrendChart({
       },
       series: [
         {
-          name: '生产端排放',
+          name: '生产端',
           type: 'line',
           smooth: 0.35,
           data: years.map((y) => byYear.get(y)?.production || 0),
@@ -732,7 +732,7 @@ function AnnualTrendChart({
           },
         },
         {
-          name: '消费端排放',
+          name: '消费端',
           type: 'line',
           smooth: 0.35,
           data: years.map((y) => byYear.get(y)?.consumption || 0),
