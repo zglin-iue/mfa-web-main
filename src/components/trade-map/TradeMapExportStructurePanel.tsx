@@ -2,29 +2,24 @@
 
 import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
+import { getSectorColor } from './sectorColors';
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 
-const SECTOR_COLORS = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#06b6d4', '#ec4899', '#f97316', '#84cc16', '#6366f1',
-  '#14b8a6', '#a855f7', '#e11d48', '#0ea5e9', '#d946ef',
-];
-
-interface ExportStructureRow {
-  year: number;
-  location_code: string;
-  'product_id / sector': string;
-  export_qty_eq_t: number;
-  embodied_exports_kgco2e: number;
+interface StructurePanelRow {
+  id: string;
+  emissions: number;
+  quantity?: number;
 }
 
 interface TradeMapExportStructurePanelProps {
-  rows: ExportStructureRow[];
+  rows: StructurePanelRow[];
   selectedCommodity: string;
   selectedDataField: 'emissions' | 'quantity';
   selectedEmissionsUnit: 'ton' | 'kg';
   selectedYear: number;
   commodityLabelMap: Record<string, string>;
+  title?: string;
+  quantityLabel?: string;
 }
 
 function compactValue(value: number) {
@@ -52,25 +47,27 @@ export default function TradeMapExportStructurePanel({
   selectedEmissionsUnit,
   selectedYear,
   commodityLabelMap,
+  title = '出口结构',
+  quantityLabel = '出口量',
 }: TradeMapExportStructurePanelProps) {
   const chartOption = useMemo(() => {
     if (!rows.length) return null;
 
     const seriesData = rows
       .map((row, index) => {
-        const rawName = row['product_id / sector'];
+        const rawName = row.id;
         const value = selectedDataField === 'emissions'
-          ? row.embodied_exports_kgco2e
-          : row.export_qty_eq_t;
+          ? row.emissions
+          : (row.quantity || 0);
 
         return {
           rawName,
           name: commodityLabelMap[rawName] || rawName,
           value,
-          quantity: row.export_qty_eq_t,
-          emissions: row.embodied_exports_kgco2e,
+          quantity: row.quantity || 0,
+          emissions: row.emissions,
           itemStyle: {
-            color: SECTOR_COLORS[index % SECTOR_COLORS.length],
+            color: getSectorColor(rawName, index),
             borderColor: selectedCommodity !== 'all' && rawName === selectedCommodity ? '#0f172a' : '#ffffff',
             borderWidth: selectedCommodity !== 'all' && rawName === selectedCommodity ? 4 : 2,
           },
@@ -97,10 +94,15 @@ export default function TradeMapExportStructurePanel({
           percent: number;
           data: { emissions: number; quantity: number };
         }) => {
-          return `<div style="font-weight:700;margin-bottom:4px">${params.name}</div>
-            <div style="color:#64748b">隐含出口碳排放: <strong style="color:#0f172a">${formatEmissionsValue(params.data.emissions, selectedEmissionsUnit)}</strong></div>
-            <div style="color:#64748b;margin-top:2px">出口量: <strong style="color:#0f172a">${formatMetricValue(params.data.quantity, 'quantity')}</strong></div>
-            <div style="color:#64748b;margin-top:2px">占比: <strong style="color:#0f172a">${params.percent}%</strong></div>`;
+          if (selectedDataField === 'emissions') {
+            return `<div style="font-weight:700;margin-bottom:4px">${params.name}</div>
+              <div style="color:#64748b">碳排放: <strong style="color:#0f172a">${formatEmissionsValue(params.data.emissions, selectedEmissionsUnit)}</strong></div>
+              <div style="color:#64748b;margin-top:2px">占比: <strong style="color:#0f172a">${params.percent}%</strong></div>`;
+          } else {
+            return `<div style="font-weight:700;margin-bottom:4px">${params.name}</div>
+              <div style="color:#64748b">${quantityLabel}: <strong style="color:#0f172a">${formatMetricValue(params.data.quantity, 'quantity')}</strong></div>
+              <div style="color:#64748b;margin-top:2px">占比: <strong style="color:#0f172a">${params.percent}%</strong></div>`;
+          }
         },
       },
       legend: {
@@ -119,7 +121,7 @@ export default function TradeMapExportStructurePanel({
       },
       series: [
         {
-          name: selectedDataField === 'emissions' ? '隐含出口碳排放' : '出口量',
+          name: selectedDataField === 'emissions' ? '碳排放' : quantityLabel,
           type: 'pie',
           radius: ['44%', '68%'],
           center: ['36%', '52%'],
@@ -161,7 +163,7 @@ export default function TradeMapExportStructurePanel({
           style: {
             text: selectedDataField === 'emissions'
               ? `总排放 (${selectedEmissionsUnit === 'ton' ? '吨' : '千克'})`
-              : '总出口量 (t)',
+              : `总${quantityLabel} (t)`,
             textAlign: 'center',
             fill: '#94a3b8',
             fontSize: 9,
@@ -169,12 +171,12 @@ export default function TradeMapExportStructurePanel({
         },
       ],
     };
-  }, [rows, selectedDataField, commodityLabelMap, selectedCommodity, selectedEmissionsUnit]);
+  }, [rows, selectedDataField, commodityLabelMap, selectedCommodity, selectedEmissionsUnit, quantityLabel]);
 
   if (!rows.length) {
     return (
       <div className="rounded-[28px] border border-dashed border-slate-200 bg-slate-50/80 p-6 text-center">
-        <p className="text-sm font-medium text-slate-400">{selectedYear} 年暂无出口结构数据</p>
+        <p className="text-sm font-medium text-slate-400">{selectedYear} 年暂无{title}数据</p>
       </div>
     );
   }
@@ -190,11 +192,11 @@ export default function TradeMapExportStructurePanel({
           <div className="relative flex h-3 w-3 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 shadow-md shadow-amber-300/30">
             <div className="absolute h-1.5 w-1.5 rounded-full bg-white/60 animate-pulse"></div>
           </div>
-          <h5 className="text-lg font-bold text-slate-950">出口结构</h5>
+          <h5 className="text-lg font-bold text-slate-950">{title}</h5>
           <span className="ml-auto text-xs font-medium text-slate-500 bg-white/50 px-3 py-1 rounded-full border border-white/60">
             {selectedYear}年 · {selectedDataField === "emissions"
-              ? `隐含出口碳排放（${selectedEmissionsUnit === "ton" ? "吨" : "千克"}）`
-              : "出口量"}
+              ? `碳排放（${selectedEmissionsUnit === "ton" ? "吨" : "千克"}）`
+              : quantityLabel}
           </span>
         </div>
 

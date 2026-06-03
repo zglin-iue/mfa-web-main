@@ -3,19 +3,31 @@
 import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useAluminumData } from '@/components/providers/DataProvider';
+import { useTradeStore } from '@/store/useTradeStore';
+import { getSectorColor } from './sectorColors';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
-
-const SECTOR_COLORS = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#06b6d4', '#ec4899', '#f97316', '#84cc16', '#6366f1',
-  '#14b8a6', '#a855f7', '#e11d48', '#0ea5e9', '#d946ef',
-];
 
 const COUNTRY_COLORS = [
   '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
   '#06b6d4', '#ec4899', '#f97316', '#84cc16', '#6366f1',
 ];
+
+const ISO3_TO_FLAG: Record<string, string> = {
+  USA: '🇺🇸', CHN: '🇨🇳', JPN: '🇯🇵', DEU: '🇩🇪', GBR: '🇬🇧',
+  FRA: '🇫🇷', ITA: '🇮🇹', CAN: '🇨🇦', KOR: '🇰🇷', RUS: '🇷🇺',
+  IND: '🇮🇳', BRA: '🇧🇷', AUS: '🇦🇺', ESP: '🇪🇸', MEX: '🇲🇽',
+  IDN: '🇮🇩', NLD: '🇳🇱', SAU: '🇸🇦', TUR: '🇹🇷', CHE: '🇨🇭',
+  ARE: '🇦🇪', SGP: '🇸🇬', THA: '🇹🇭', ZAF: '🇿🇦', EGY: '🇪🇬',
+  NGA: '🇳🇬', ARG: '🇦🇷', MYS: '🇲🇾', POL: '🇵🇱', SWE: '🇸🇪',
+  BEL: '🇧🇪', AUT: '🇦🇹', NOR: '🇳🇴', VNM: '🇻🇳', PHL: '🇵🇭',
+  PAK: '🇵🇰', ISR: '🇮🇱', CHL: '🇨🇱', PER: '🇵🇪', COL: '🇨🇴',
+  MAR: '🇲🇦', KEN: '🇰🇪', ETH: '🇪🇹', DZA: '🇩🇿', GHA: '🇬🇭',
+  IRL: '🇮🇪', DNK: '🇩🇰', FIN: '🇫🇮', CZE: '🇨🇿', ROU: '🇷🇴',
+  PRT: '🇵🇹', GRC: '🇬🇷', HUN: '🇭🇺', UKR: '🇺🇦', NZL: '🇳🇿',
+  VEN: '🇻🇪', ECU: '🇪🇨', TZA: '🇹🇿', AGO: '🇦🇴', CMR: '🇨🇲',
+  CIV: '🇨🇮', SEN: '🇸🇳', UGA: '🇺🇬', TUN: '🇹🇳', BGD: '🇧🇩',
+};
 
 function compactValue(value: number) {
   if (value >= 1e12) return `${(value / 1e12).toFixed(1)}万亿`;
@@ -24,41 +36,88 @@ function compactValue(value: number) {
   return `${Math.round(value)}`;
 }
 
+function compactTonValue(valueKg: number) {
+  return compactValue(valueKg / 1000);
+}
 
 
-// ── Chart 1: Export Structure Donut Chart ───────────────────────────
-export function ExportStructureChart({
-  exportStructureDataAll,
+
+// ── Chart 1: Structure Year-over-Year Comparison Donut Chart ───────
+export function StructureYoYChart({
+  rows,
   selectedYear,
   selectedCountryIso,
+  selectedCountryName,
+  countryLabelMap,
   commodityLabelMap,
+  title,
 }: {
-  exportStructureDataAll: Array<{
+  rows: Array<{
     year: number;
     location_code: string;
-    'product_id / sector': string;
-    export_qty_eq_t: number;
-    embodied_exports_kgco2e: number;
+    sectorId: string;
+    emissions: number;
   }>;
   selectedYear: number;
   selectedCountryIso: string | null;
+  selectedCountryName?: string | null;
+  countryLabelMap?: Record<string, string>;
   commodityLabelMap: Record<string, string>;
+  title: string;
 }) {
   const option = useMemo(() => {
-    const filtered = exportStructureDataAll.filter(
+    const prevYear = selectedYear - 1;
+
+    const currentFiltered = rows.filter(
       (r) => r.year === selectedYear && (!selectedCountryIso || r.location_code === selectedCountryIso),
     );
+    const prevFiltered = rows.filter(
+      (r) => r.year === prevYear && (!selectedCountryIso || r.location_code === selectedCountryIso),
+    );
 
-    if (!filtered.length) return null;
+    if (!currentFiltered.length || !prevFiltered.length) return null;
 
-    const total = filtered.reduce((sum, r) => sum + r.embodied_exports_kgco2e, 0);
-    const data = filtered
-      .map((r) => ({
-        name: commodityLabelMap[r['product_id / sector']] || r['product_id / sector'],
-        value: r.embodied_exports_kgco2e,
-        percent: ((r.embodied_exports_kgco2e / total) * 100).toFixed(1),
-      }))
+    // Aggregate by sector for both years
+    const currentBySector = new Map<string, number>();
+    const prevBySector = new Map<string, number>();
+
+    currentFiltered.forEach((r) => {
+      currentBySector.set(r.sectorId, (currentBySector.get(r.sectorId) || 0) + r.emissions);
+    });
+    prevFiltered.forEach((r) => {
+      prevBySector.set(r.sectorId, (prevBySector.get(r.sectorId) || 0) + r.emissions);
+    });
+
+    const currentTotal = Array.from(currentBySector.values()).reduce((sum, v) => sum + v, 0);
+    const prevTotal = Array.from(prevBySector.values()).reduce((sum, v) => sum + v, 0);
+    const overallChange = prevTotal > 0 ? ((currentTotal - prevTotal) / prevTotal) * 100 : 0;
+
+    // Build pie data with YoY change info
+    const allSectors = new Set([...currentBySector.keys(), ...prevBySector.keys()]);
+    const data = Array.from(allSectors)
+      .map((sector) => {
+        const currentVal = currentBySector.get(sector) || 0;
+        const prevVal = prevBySector.get(sector) || 0;
+        const yoyChange = prevVal > 0 ? ((currentVal - prevVal) / prevVal) * 100 : 0;
+        return {
+          name: commodityLabelMap[sector] || sector,
+          value: currentVal,
+          yoyChange,
+          prevValue: prevVal,
+          currentValue: currentVal,
+          sectorId: sector,
+        };
+      })
+      .filter((item) => item.value > 0)
       .sort((a, b) => b.value - a.value);
+
+    const getYoyColor = (sectorId: string) => {
+      return {
+        color: getSectorColor(sectorId),
+        borderColor: '#ffffff',
+        borderWidth: 2,
+      };
+    };
 
     return {
       animationDuration: 800,
@@ -71,15 +130,22 @@ export function ExportStructureChart({
         shadowColor: 'rgba(15, 23, 42, 0.08)',
         shadowBlur: 12,
         textStyle: { color: '#1e293b', fontSize: 13 },
-        formatter: (params: { name: string; value: number; percent: number }) => {
+        formatter: (params: { name: string; value: number; percent: number; data: { yoyChange: number; currentValue: number; prevValue: number } }) => {
+          const { yoyChange, currentValue, prevValue } = params.data;
+          const changeColor = yoyChange > 0 ? '#10b981' : yoyChange < 0 ? '#ef4444' : '#94a3b8';
+          const changeSign = yoyChange > 0 ? '+' : '';
           return `<div style="font-weight:700;margin-bottom:4px">${params.name}</div>
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="color:#64748b">隐含出口碳排放:</span>
-                    <strong>${compactValue(params.value)} kg CO₂e</strong>
+                    <span style="color:#64748b">${selectedYear}年碳排放:</span>
+                    <strong>${compactTonValue(currentValue)} 吨</strong>
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
-                    <span style="color:#64748b">占比:</span>
-                    <strong>${params.percent}%</strong>
+                    <span style="color:#64748b">${prevYear}年碳排放:</span>
+                    <strong>${compactTonValue(prevValue)} 吨</strong>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+                    <span style="color:#64748b">同比变化:</span>
+                    <strong style="color:${changeColor}">${changeSign}${yoyChange.toFixed(1)}%</strong>
                   </div>`;
         },
       },
@@ -96,10 +162,18 @@ export function ExportStructureChart({
         textStyle: { color: '#475569', fontSize: 11 },
         pageIconColor: '#64748b',
         pageTextStyle: { color: '#64748b' },
+        formatter: (name: string) => {
+          const item = data.find((d) => d.name === name);
+          if (item && item.yoyChange !== 0) {
+            const sign = item.yoyChange > 0 ? '↑' : '↓';
+            return `${name} ${sign}`;
+          }
+          return name;
+        },
       },
       series: [
         {
-          name: '隐含出口碳排放',
+          name: '碳排放同比',
           type: 'pie',
           radius: ['45%', '72%'],
           center: ['35%', '50%'],
@@ -127,31 +201,31 @@ export function ExportStructureChart({
             },
           },
           labelLine: { show: false },
-          data: data.map((item, index) => ({
+          data: data.map((item) => ({
             ...item,
-            itemStyle: { color: SECTOR_COLORS[index % SECTOR_COLORS.length] },
+            itemStyle: getYoyColor(item.sectorId),
           })),
         },
       ],
       graphic: [
         {
           type: 'text',
-          left: '26%',
-          top: '46%',
+          left: '22%',
+          top: '43%',
           style: {
-            text: compactValue(total),
+            text: `${overallChange >= 0 ? '+' : ''}${overallChange.toFixed(1)}%`,
             textAlign: 'center',
-            fill: '#1e293b',
-            fontSize: 18,
+            fill: overallChange >= 0 ? '#10b981' : '#ef4444',
+            fontSize: 20,
             fontWeight: 'bold',
           },
         },
         {
           type: 'text',
-          left: '28%',
+          left: '24%',
           top: '54%',
           style: {
-            text: '总排放 (kg CO₂e)',
+            text: `同比 (${prevYear}-${selectedYear})`,
             textAlign: 'center',
             fill: '#94a3b8',
             fontSize: 10,
@@ -159,26 +233,39 @@ export function ExportStructureChart({
         },
       ],
     };
-  }, [exportStructureDataAll, selectedYear, selectedCountryIso, commodityLabelMap]);
+  }, [rows, selectedYear, selectedCountryIso, commodityLabelMap]);
 
   if (!option) {
     return (
       <div className="flex h-[320px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80">
-        <p className="text-sm font-medium text-slate-400">暂无出口结构数据</p>
+        <p className="text-sm font-medium text-slate-400">暂无同比数据（需要连续两年数据）</p>
       </div>
     );
   }
 
+  const countryFlag = selectedCountryIso ? ISO3_TO_FLAG[selectedCountryIso] || '' : '';
+  const displayCountryName = selectedCountryIso
+    ? countryLabelMap?.[selectedCountryIso] || selectedCountryName || selectedCountryIso
+    : selectedCountryName || '';
+
   return (
     <div className="rounded-2xl border border-slate-200/50 bg-white/60 p-4 backdrop-blur-md shadow-sm">
       <div className="mb-3 flex items-center gap-2">
-        <div className="h-2 w-2 rounded-full bg-amber-500" />
+        <div className="h-2 w-2 rounded-full bg-violet-500" />
         <h4 className="text-sm font-bold text-slate-900">
-          {selectedCountryIso ? '出口结构' : '全球出口结构'}
+          {title}同比变化
         </h4>
-        <span className="ml-auto text-[10px] font-medium text-slate-400">
-          {selectedYear}年 · 隐含出口碳排放
-        </span>
+        <div className="ml-auto flex items-center gap-2">
+          {selectedCountryIso && selectedCountryName ? (
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-slate-600 shadow-sm">
+              {countryFlag ? <span>{countryFlag}</span> : null}
+              <span>{displayCountryName}</span>
+            </div>
+          ) : null}
+          <span className="text-[10px] font-medium text-slate-400">
+            {selectedYear}年 vs {selectedYear - 1}年
+          </span>
+        </div>
       </div>
       <ReactECharts option={option} style={{ height: 320, width: '100%' }} notMerge lazyUpdate />
     </div>
@@ -375,6 +462,7 @@ function SectorEmissionsChart({
     const total = Array.from(byProduct.values()).reduce((sum, v) => sum + v, 0);
     const data = Array.from(byProduct.entries())
       .map(([productId, value]) => ({
+        productId,
         name: commodityLabelMap[productId] || productId,
         value,
         percent: ((value / total) * 100).toFixed(1),
@@ -449,7 +537,7 @@ function SectorEmissionsChart({
           },
           data: data.map((item, index) => ({
             ...item,
-            itemStyle: { color: SECTOR_COLORS[index % SECTOR_COLORS.length] },
+            itemStyle: { color: getSectorColor(item.productId || item.name, index) },
           })),
         },
       ],
@@ -522,6 +610,7 @@ function SectorEmissionsChart({
 // ── Chart 4: Annual Trend Line Chart ────────────────────────────────
 function AnnualTrendChart({
   productionDataAll,
+  tradeDataAll,
 }: {
   productionDataAll: Array<{
     year: number;
@@ -529,20 +618,31 @@ function AnnualTrendChart({
     production_based_emissions_kgco2e: number;
     consumption_based_emissions_kgco2e: number;
   }>;
+  tradeDataAll: Array<{
+    year: number;
+    location_code: string;
+    embodied_exports_kgco2e: number;
+    embodied_imports_kgco2e: number;
+  }>;
 }) {
   const option = useMemo(() => {
-    if (!productionDataAll.length) return null;
+    if (!productionDataAll.length || !tradeDataAll.length) return null;
 
-    // Aggregate by year
-    const byYear = new Map<
-      number,
-      { production: number; consumption: number }
-    >();
-
+    const byYear = new Map<number, { production: number; consumption: number; exports: number; imports: number }>();
+    
+    // Aggregate production and consumption data
     productionDataAll.forEach((r) => {
-      const current = byYear.get(r.year) || { production: 0, consumption: 0 };
+      const current = byYear.get(r.year) || { production: 0, consumption: 0, exports: 0, imports: 0 };
       current.production += r.production_based_emissions_kgco2e;
       current.consumption += r.consumption_based_emissions_kgco2e;
+      byYear.set(r.year, current);
+    });
+    
+    // Aggregate trade data (convert kg to tonnes by dividing by 1000)
+    tradeDataAll.forEach((r) => {
+      const current = byYear.get(r.year) || { production: 0, consumption: 0, exports: 0, imports: 0 };
+      current.exports += r.embodied_exports_kgco2e / 1000;
+      current.imports += r.embodied_imports_kgco2e / 1000;
       byYear.set(r.year, current);
     });
 
@@ -587,7 +687,7 @@ function AnnualTrendChart({
         itemHeight: 8,
         itemGap: 24,
         textStyle: { color: '#64748b', fontSize: 12, fontWeight: 500 },
-        data: ['生产端排放', '消费端排放'],
+        data: ['生产端排放', '消费端排放', '出口', '进口'],
       },
       grid: { left: 16, right: 16, top: 20, bottom: 48, containLabel: true },
       xAxis: {
@@ -652,9 +752,51 @@ function AnnualTrendChart({
             },
           },
         },
+        {
+          name: '出口',
+          type: 'line',
+          smooth: 0.35,
+          data: years.map((y) => byYear.get(y)?.exports || 0),
+          lineStyle: { color: '#f59e0b', width: 3 },
+          itemStyle: { color: '#f59e0b' },
+          symbol: 'circle',
+          symbolSize: 6,
+          showSymbol: false,
+          areaStyle: {
+            color: {
+              type: 'linear',
+              x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: 'rgba(245, 158, 11, 0.12)' },
+                { offset: 1, color: 'rgba(245, 158, 11, 0.00)' },
+              ],
+            },
+          },
+        },
+        {
+          name: '进口',
+          type: 'line',
+          smooth: 0.35,
+          data: years.map((y) => byYear.get(y)?.imports || 0),
+          lineStyle: { color: '#ef4444', width: 3 },
+          itemStyle: { color: '#ef4444' },
+          symbol: 'circle',
+          symbolSize: 6,
+          showSymbol: false,
+          areaStyle: {
+            color: {
+              type: 'linear',
+              x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: 'rgba(239, 68, 68, 0.12)' },
+                { offset: 1, color: 'rgba(239, 68, 68, 0.00)' },
+              ],
+            },
+          },
+        },
       ],
     };
-  }, [productionDataAll]);
+  }, [productionDataAll, tradeDataAll]);
 
   if (!option) {
     return (
@@ -670,7 +812,7 @@ function AnnualTrendChart({
         <div className="h-2 w-2 rounded-full bg-cyan-500" />
         <h4 className="text-sm font-bold text-slate-900">年度碳排放趋势</h4>
         <span className="ml-auto text-[10px] font-medium text-slate-400">
-          全球 · 生产端 vs 消费端
+          全球 · 生产端 vs 消费端 vs 出口 vs 进口
         </span>
       </div>
       <ReactECharts option={option} style={{ height: 320, width: '100%' }} notMerge lazyUpdate />
@@ -814,14 +956,17 @@ function BilateralFlowChart({
 // ── Main Component ──────────────────────────────────────────────────
 interface TradeStatisticsProps {
   selectedCountry?: { iso3: string; name: string } | null;
+  countryTable?: 'table1' | 'table2' | 'table3' | 'table4' | 'table5' | 'table6';
 }
 
-export default function TradeStatistics({ selectedCountry = null }: TradeStatisticsProps) {
+export default function TradeStatistics({ selectedCountry = null, countryTable = 'table5' }: TradeStatisticsProps) {
+  const selectedYear = useTradeStore((state) => state.selectedYear);
   const {
-    selectedYear,
     productionDataAll,
+    tradeDataAll,
     exportStructureDataAll,
     prodStructureDataAll,
+    consStructureDataAll,
     bilateralFlowsAll,
   } = useAluminumData();
 
@@ -1018,6 +1163,39 @@ export default function TradeStatistics({ selectedCountry = null }: TradeStatist
     Others: '其他',
   };
 
+  const structureYoYRows = useMemo(() => {
+    if (countryTable === 'table3') {
+      return prodStructureDataAll.map((row) => ({
+        year: row.year,
+        location_code: row.location_code,
+        sectorId: row.product_id,
+        emissions: row.production_based_emissions_kgco2e,
+      }));
+    }
+
+    if (countryTable === 'table4') {
+      return consStructureDataAll.map((row) => ({
+        year: row.year,
+        location_code: row.location_code,
+        sectorId: row.source_product_id,
+        emissions: row.consumption_based_emissions_kgco2e,
+      }));
+    }
+
+    return exportStructureDataAll.map((row) => ({
+      year: row.year,
+      location_code: row.location_code,
+      sectorId: row['product_id / sector'],
+      emissions: row.embodied_exports_kgco2e,
+    }));
+  }, [countryTable, prodStructureDataAll, consStructureDataAll, exportStructureDataAll]);
+
+  const structureTitle = countryTable === 'table3'
+    ? '生产结构'
+    : countryTable === 'table4'
+      ? '消费结构'
+      : '出口结构';
+
   return (
     <div className="mt-8 w-full space-y-6">
       {/* Section Title */}
@@ -1031,11 +1209,14 @@ export default function TradeStatistics({ selectedCountry = null }: TradeStatist
 
       {/* Row 1: Summary Charts */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <ExportStructureChart
-          exportStructureDataAll={exportStructureDataAll}
+        <StructureYoYChart
+          rows={structureYoYRows}
           selectedYear={selectedYear}
           selectedCountryIso={selectedCountry?.iso3 || null}
+          selectedCountryName={selectedCountry?.name || null}
+          countryLabelMap={isoLabelMap}
           commodityLabelMap={commodityLabelMap}
+          title={structureTitle}
         />
         <CountryRankingChart
           productionDataAll={productionDataAll}
@@ -1051,7 +1232,7 @@ export default function TradeStatistics({ selectedCountry = null }: TradeStatist
 
       {/* Row 2: Trend Chart (Full Width) */}
       <div className="grid grid-cols-1 gap-5">
-        <AnnualTrendChart productionDataAll={productionDataAll} />
+        <AnnualTrendChart productionDataAll={productionDataAll} tradeDataAll={tradeDataAll} />
       </div>
 
       {/* Row 3: Sankey Flow (Full Width) */}

@@ -756,6 +756,18 @@ export default function TradeMap() {
     bilateralFlowsAll,
   } = useAluminumData();
 
+  useEffect(() => {
+    setHoverCard(null);
+  }, [
+    countryTable,
+    selectedCommodity,
+    selectedDataField,
+    selectedYear,
+    selectedExporter,
+    selectedImporter,
+    tradeDirection,
+  ]);
+
   const selectedCountryMetricBadge: CountryMetricBadge | null = (() => {
     if (countryTable !== "table5" || !selectedCountry?.iso3) return null;
 
@@ -1144,7 +1156,7 @@ export default function TradeMap() {
         if (selectedRow) {
           return [
             { label: "产品/部门", value: ENGLISH_TO_CHINESE[selectedRow["product_id / sector"]] || selectedRow["product_id / sector"] },
-            { label: "隐含出口碳排放", value: formatEmissionsByUnit(selectedRow.embodied_exports_kgco2e, selectedEmissionsUnit), type: 'metric' },
+            { label: "碳排放", value: formatEmissionsByUnit(selectedRow.embodied_exports_kgco2e, selectedEmissionsUnit), type: 'metric' },
             { label: "出口量", value: formatChineseQuantity(selectedRow.export_qty_eq_t), type: 'metric' },
           ];
         }
@@ -1154,7 +1166,7 @@ export default function TradeMap() {
         if (!rows.length) return [{ label: "无数据", value: `无 ${year} 年表5数据` }];
         return [
           { label: "产品/部门", value: "全部产品" },
-          { label: "隐含出口碳排放", value: formatEmissionsByUnit(totalEmissions, selectedEmissionsUnit), type: 'metric' },
+          { label: "碳排放", value: formatEmissionsByUnit(totalEmissions, selectedEmissionsUnit), type: 'metric' },
           { label: "出口量", value: formatChineseQuantity(totalQty), type: 'metric' },
         ];
       }
@@ -1721,13 +1733,40 @@ export default function TradeMap() {
 
     return exportStructureDataAll
       .filter((row) => row.location_code === selectedCountry.iso3 && row.year === selectedYear)
+      .map((row) => ({
+        id: row["product_id / sector"],
+        emissions: row.embodied_exports_kgco2e,
+        quantity: row.export_qty_eq_t,
+      }))
       .sort((a, b) => {
-        const left = selectedDataField === "emissions" ? a.embodied_exports_kgco2e : a.export_qty_eq_t;
-        const right = selectedDataField === "emissions" ? b.embodied_exports_kgco2e : b.export_qty_eq_t;
+        const left = selectedDataField === "emissions" ? a.emissions : (a.quantity || 0);
+        const right = selectedDataField === "emissions" ? b.emissions : (b.quantity || 0);
         return right - left;
       });
   }, [countryTable, exportStructureDataAll, selectedCountry, selectedYear, selectedDataField]);
-  const isExportStructurePanel = countryTable === "table5";
+  const productionStructureRows = useMemo(() => {
+    if (!selectedCountry?.iso3 || countryTable !== "table3") return [];
+
+    return prodStructureDataAll
+      .filter((row) => row.location_code === selectedCountry.iso3 && row.year === selectedYear)
+      .map((row) => ({
+        id: row.product_id,
+        emissions: row.production_based_emissions_kgco2e,
+      }))
+      .sort((a, b) => b.emissions - a.emissions);
+  }, [countryTable, prodStructureDataAll, selectedCountry, selectedYear]);
+  const consumptionStructureRows = useMemo(() => {
+    if (!selectedCountry?.iso3 || countryTable !== "table4") return [];
+
+    return consStructureDataAll
+      .filter((row) => row.location_code === selectedCountry.iso3 && row.year === selectedYear)
+      .map((row) => ({
+        id: row.source_product_id,
+        emissions: row.consumption_based_emissions_kgco2e,
+      }))
+      .sort((a, b) => b.emissions - a.emissions);
+  }, [countryTable, consStructureDataAll, selectedCountry, selectedYear]);
+  const isStructurePiePanel = countryTable === "table3" || countryTable === "table4" || countryTable === "table5";
   const getMetricLabel = (label: string) => {
     if (label.includes("出口隐含碳排放")) return "出口";
     if (label.includes("进口隐含碳排放")) return "进口";
@@ -1825,7 +1864,7 @@ export default function TradeMap() {
             </div>
 
             {/* ── Hover Card ── */}
-            {hoverCard && (() => {
+            {countryTable === "table6" && hoverCard && (() => {
               // Get the current flow value (consider selected commodity)
               const flowValue = selectedCommodity !== 'all' && hoverCard.flow.productBreakdown[selectedCommodity]
                 ? (selectedDataField === 'emissions' 
@@ -2007,7 +2046,7 @@ export default function TradeMap() {
                       )}
                     </div>
 
-                    {!isExportStructurePanel && metricRows.length > 0 && (
+                    {!isStructurePiePanel && metricRows.length > 0 && (
                       <div className="grid grid-cols-2 gap-3">
                         {metricRows.map((row, i) => {
                           const { Icon, color } = getFieldMeta(row.label);
@@ -2031,18 +2070,32 @@ export default function TradeMap() {
                       </div>
                     )}
 
-                    {isExportStructurePanel ? (
+                    {isStructurePiePanel ? (
                       <TradeMapExportStructurePanel
-                        rows={exportStructureRows}
+                        rows={
+                          countryTable === "table3"
+                            ? productionStructureRows
+                            : countryTable === "table4"
+                              ? consumptionStructureRows
+                              : exportStructureRows
+                        }
                         selectedCommodity={selectedCommodity}
-                        selectedDataField={selectedDataField}
+                        selectedDataField={countryTable === "table5" ? selectedDataField : "emissions"}
                         selectedEmissionsUnit={selectedEmissionsUnit}
                         selectedYear={selectedYear}
                         commodityLabelMap={ENGLISH_TO_CHINESE}
+                        title={
+                          countryTable === "table3"
+                            ? "生产结构"
+                            : countryTable === "table4"
+                              ? "消费结构"
+                              : "出口结构"
+                        }
+                        quantityLabel="出口量"
                       />
                     ) : null}
 
-                    {!isExportStructurePanel && detailRows.length > 0 && (
+                    {!isStructurePiePanel && detailRows.length > 0 && (
                       <div className="grid grid-cols-1 gap-2">
                         {detailRows.map((row, i) => {
                           const { Icon, color } = getFieldMeta(row.label);
@@ -2197,7 +2250,7 @@ export default function TradeMap() {
           </div>
         </div>
 
-        <TradeStatistics selectedCountry={selectedCountry} />
+        <TradeStatistics selectedCountry={selectedCountry} countryTable={countryTable} />
       </div>
     </section>
   );
