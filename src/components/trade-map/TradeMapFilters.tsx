@@ -73,6 +73,8 @@ interface TradeMapFiltersProps {
   commodityOptions: Array<{ value: string; label: string; category?: string }>;
   selectedDataField: 'emissions' | 'quantity';
   setSelectedDataField: (field: 'emissions' | 'quantity') => void;
+  selectedEmissionsUnit: 'ton' | 'kg';
+  setSelectedEmissionsUnit: (unit: 'ton' | 'kg') => void;
   countryTable: TableKey;
   setCountryTable: (table: TableKey) => void;
 }
@@ -91,6 +93,8 @@ export default function TradeMapFilters({
   commodityOptions,
   selectedDataField,
   setSelectedDataField,
+  selectedEmissionsUnit,
+  setSelectedEmissionsUnit,
   countryTable,
   setCountryTable,
 }: TradeMapFiltersProps) {
@@ -446,6 +450,31 @@ export default function TradeMapFilters({
         >
           <Package className="h-4 w-4" />
           <span>出口量</span>
+        </button>
+      </div>
+      )}
+
+      {countryTable === 'table5' && selectedDataField === 'emissions' && (
+      <div className="flex items-center gap-1 rounded-xl bg-gray-100 p-1">
+        <button
+          onClick={() => setSelectedEmissionsUnit('ton')}
+          className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-all ${
+            selectedEmissionsUnit === 'ton'
+              ? 'bg-white text-[#0080ff] shadow-sm'
+              : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          吨
+        </button>
+        <button
+          onClick={() => setSelectedEmissionsUnit('kg')}
+          className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-all ${
+            selectedEmissionsUnit === 'kg'
+              ? 'bg-white text-[#0080ff] shadow-sm'
+              : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          千克
         </button>
       </div>
       )}

@@ -22,6 +22,7 @@ interface TradeMapExportStructurePanelProps {
   rows: ExportStructureRow[];
   selectedCommodity: string;
   selectedDataField: 'emissions' | 'quantity';
+  selectedEmissionsUnit: 'ton' | 'kg';
   selectedYear: number;
   commodityLabelMap: Record<string, string>;
 }
@@ -38,10 +39,17 @@ function formatMetricValue(value: number, field: 'emissions' | 'quantity') {
   return field === 'emissions' ? `${base} kg CO2e` : `${base} t`;
 }
 
+function formatEmissionsValue(value: number, unit: 'ton' | 'kg') {
+  const normalized = unit === 'ton' ? value / 1000 : value;
+  const base = compactValue(normalized);
+  return `${base} ${unit === 'ton' ? '吨' : '千克'}`;
+}
+
 export default function TradeMapExportStructurePanel({
   rows,
   selectedCommodity,
   selectedDataField,
+  selectedEmissionsUnit,
   selectedYear,
   commodityLabelMap,
 }: TradeMapExportStructurePanelProps) {
@@ -90,7 +98,7 @@ export default function TradeMapExportStructurePanel({
           data: { emissions: number; quantity: number };
         }) => {
           return `<div style="font-weight:700;margin-bottom:4px">${params.name}</div>
-            <div style="color:#64748b">隐含出口碳排放: <strong style="color:#0f172a">${formatMetricValue(params.data.emissions, 'emissions')}</strong></div>
+            <div style="color:#64748b">隐含出口碳排放: <strong style="color:#0f172a">${formatEmissionsValue(params.data.emissions, selectedEmissionsUnit)}</strong></div>
             <div style="color:#64748b;margin-top:2px">出口量: <strong style="color:#0f172a">${formatMetricValue(params.data.quantity, 'quantity')}</strong></div>
             <div style="color:#64748b;margin-top:2px">占比: <strong style="color:#0f172a">${params.percent}%</strong></div>`;
         },
@@ -137,7 +145,9 @@ export default function TradeMapExportStructurePanel({
           left: '24%',
           top: '44%',
           style: {
-            text: compactValue(total),
+            text: selectedDataField === 'emissions'
+              ? compactValue(selectedEmissionsUnit === 'ton' ? total / 1000 : total)
+              : compactValue(total),
             textAlign: 'center',
             fill: '#0f172a',
             fontSize: 16,
@@ -149,7 +159,9 @@ export default function TradeMapExportStructurePanel({
           left: '22%',
           top: '53%',
           style: {
-            text: selectedDataField === 'emissions' ? '总排放 (kg CO2e)' : '总出口量 (t)',
+            text: selectedDataField === 'emissions'
+              ? `总排放 (${selectedEmissionsUnit === 'ton' ? '吨' : '千克'})`
+              : '总出口量 (t)',
             textAlign: 'center',
             fill: '#94a3b8',
             fontSize: 9,
@@ -157,7 +169,7 @@ export default function TradeMapExportStructurePanel({
         },
       ],
     };
-  }, [rows, selectedDataField, commodityLabelMap, selectedCommodity]);
+  }, [rows, selectedDataField, commodityLabelMap, selectedCommodity, selectedEmissionsUnit]);
 
   if (!rows.length) {
     return (
@@ -168,20 +180,32 @@ export default function TradeMapExportStructurePanel({
   }
 
   return (
-    <div className="rounded-[28px] border border-white/80 bg-white/92 p-4 shadow-[0_14px_38px_rgba(15,23,42,0.06)]">
-      <div className="mb-4 flex items-center gap-2">
-        <div className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-        <h5 className="text-lg font-bold text-slate-950">出口结构</h5>
-        <span className="ml-auto text-xs font-medium text-slate-400">
-          {selectedYear}年 · {selectedDataField === 'emissions' ? '隐含出口碳排放' : '出口量'}
-        </span>
-      </div>
+    <div className="group relative overflow-hidden rounded-[28px] border border-white/70 bg-white/75 shadow-[0_18px_45px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all duration-500 hover:shadow-[0_25px_60px_-12px_rgba(15,23,42,0.12),0_8px_24px_rgba(15,23,42,0.06)] hover:border-white/90">
+      {/* 装饰性渐变光晕 */}
+      <div className="absolute -top-24 -right-24 h-48 w-48 rounded-full bg-gradient-to-br from-amber-100/30 to-orange-100/20 blur-3xl transition-all duration-700 group-hover:scale-110 group-hover:from-amber-200/35"></div>
+      <div className="absolute -bottom-20 -left-20 h-40 w-40 rounded-full bg-gradient-to-tr from-cyan-100/25 to-blue-100/20 blur-2xl transition-all duration-700 group-hover:scale-125 group-hover:from-cyan-200/30"></div>
 
-      {chartOption && (
-        <div className="rounded-[24px] border border-slate-100/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(248,250,255,0.96))] p-2">
-          <ReactECharts option={chartOption} style={{ height: 360, width: '100%' }} notMerge lazyUpdate />
+      <div className="relative z-10 p-4">
+        <div className="mb-4 flex items-center gap-2">
+          <div className="relative flex h-3 w-3 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 shadow-md shadow-amber-300/30">
+            <div className="absolute h-1.5 w-1.5 rounded-full bg-white/60 animate-pulse"></div>
+          </div>
+          <h5 className="text-lg font-bold text-slate-950">出口结构</h5>
+          <span className="ml-auto text-xs font-medium text-slate-500 bg-white/50 px-3 py-1 rounded-full border border-white/60">
+            {selectedYear}年 · {selectedDataField === "emissions"
+              ? `隐含出口碳排放（${selectedEmissionsUnit === "ton" ? "吨" : "千克"}）`
+              : "出口量"}
+          </span>
         </div>
-      )}
+
+        {chartOption && (
+          <div className="relative overflow-hidden rounded-[24px] border border-slate-100/60 bg-[linear-gradient(135deg,rgba(255,255,255,0.95),rgba(248,250,252,0.9))] p-3 shadow-[0_4px_20px_rgba(15,23,42,0.05)]">
+            {/* 内部装饰光晕 */}
+            <div className="absolute top-0 right-0 h-32 w-32 bg-gradient-to-bl from-sky-50/50 to-transparent rounded-bl-[60px]"></div>
+            <ReactECharts option={chartOption} style={{ height: 360, width: "100%" }} notMerge lazyUpdate />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

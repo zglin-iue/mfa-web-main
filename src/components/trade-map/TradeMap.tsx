@@ -272,11 +272,19 @@ function getFeatureName(f: Feature<Geometry, Record<string, unknown>>) {
 }
 
 /** Render country labels with collision avoidance */
+type CountryMetricBadge = {
+  iso: string;
+  title: string;
+  value: string;
+  accentColor: string;
+};
+
 function renderCountryLabels(
   labelGroup: d3.Selection<SVGGElement, unknown, any, any>,
   projection: d3.GeoProjection,
   isoMap: Map<string, Feature<Geometry, Record<string, unknown>>>,
-  activeCountryCodes: Set<string>
+  activeCountryCodes: Set<string>,
+  selectedMetricBadge?: CountryMetricBadge | null,
 ) {
   labelGroup.selectAll("*").remove();
 
@@ -292,6 +300,7 @@ function renderCountryLabels(
   const labels: LabelInfo[] = [];
 
   activeCountryCodes.forEach(iso => {
+    if (selectedMetricBadge?.iso === iso) return;
     const f = isoMap.get(iso);
     if (!f) return;
     const centroid = projection(geoCentroid(f));
@@ -360,6 +369,69 @@ function renderCountryLabels(
       .attr("letter-spacing", "0.03em")
       .text(labelText);
   });
+
+  if (selectedMetricBadge) {
+    const feature = isoMap.get(selectedMetricBadge.iso);
+    const centroid = feature ? projection(geoCentroid(feature)) : null;
+    if (!centroid) return;
+
+    const [cx, cy] = centroid;
+    const labelInfo = COUNTRY_LABELS.find(c => c.code === selectedMetricBadge.iso);
+    const defaultOffsetX = cx > 640 ? -85 : 85;
+    const offsetX = labelInfo?.offset?.[0] ? labelInfo.offset[0] * 3 : defaultOffsetX;
+    const offsetY = labelInfo?.offset?.[1] ? labelInfo.offset[1] * 2 : -18;
+    const x = cx + offsetX;
+    const y = cy + offsetY;
+    const flag = ISO3_TO_FLAG[selectedMetricBadge.iso] || "";
+    const cardWidth = 140;
+    const cardHeight = 46;
+
+    const g = labelGroup.append("g")
+      .attr("transform", `translate(${x}, ${y})`)
+      .style("pointer-events", "none");
+
+    // 连接线
+    g.append("line")
+      .attr("x1", defaultOffsetX > 0 ? -cardWidth / 2 + 10 : cardWidth / 2 - 10)
+      .attr("y1", cardHeight / 2 - 12)
+      .attr("x2", -offsetX * 0.5)
+      .attr("y2", -offsetY * 0.5)
+      .attr("stroke", selectedMetricBadge.accentColor)
+      .attr("stroke-width", 1.3)
+      .attr("stroke-opacity", 0.55);
+
+    // 主卡片 - 简洁玻璃效果
+    g.append("rect")
+      .attr("x", -cardWidth / 2)
+      .attr("y", -cardHeight / 2)
+      .attr("width", cardWidth)
+      .attr("height", cardHeight)
+      .attr("rx", 14)
+      .attr("ry", 14)
+      .attr("fill", "rgba(255, 255, 255, 0.82)")
+      .attr("stroke", selectedMetricBadge.accentColor)
+      .attr("stroke-width", 1.3)
+      .attr("filter", "url(#ls)");
+
+    // 国家标识（左）
+    g.append("text")
+      .attr("x", -cardWidth / 2 + 12)
+      .attr("y", 4)
+      .attr("font-size", "14px")
+      .attr("font-weight", "800")
+      .attr("fill", selectedMetricBadge.accentColor)
+      .text(flag ? `${flag} ${selectedMetricBadge.iso}` : selectedMetricBadge.iso);
+
+    // 数值（右）
+    g.append("text")
+      .attr("x", cardWidth / 2 - 10)
+      .attr("y", 4)
+      .attr("text-anchor", "end")
+      .attr("font-size", "16px")
+      .attr("font-weight", "900")
+      .attr("fill", "#0f172a")
+      .text(selectedMetricBadge.value);
+  }
 }
 
 function buildIsoMap(features: Array<Feature<Geometry, Record<string, unknown>>>) {
@@ -441,6 +513,12 @@ function formatChineseQuantity(num: number) {
   if (num >= 1e8) return `${Math.round(num / 1e8)}亿`;
   if (num >= 1e4) return `${Math.round(num / 1e4)}万`;
   return `${Math.round(num)}`;
+}
+
+function formatEmissionsByUnit(num: number, unit: 'ton' | 'kg') {
+  const normalized = unit === 'ton' ? num / 1000 : num;
+  const formatted = formatChineseMass(normalized);
+  return `${formatted}${unit === 'ton' ? '吨' : '千克'}`;
 }
 
 type PanelRow = { label: string; value: string; type?: 'metric' | 'partners' };
@@ -613,6 +691,7 @@ export default function TradeMap() {
   const [tradeDirection, setTradeDirection] = useState<'export' | 'import' | 'both'>('both');
   const [selectedCommodity, setSelectedCommodity] = useState<string>('Transportation');
   const [selectedDataField, setSelectedDataField] = useState<'emissions' | 'quantity'>('emissions');
+  const [selectedEmissionsUnit, setSelectedEmissionsUnit] = useState<'ton' | 'kg'>('ton');
   const setCountryTable = useCallback((table: TableKey) => {
     setCountryTableRaw(table);
     setSelectedCommodity('all');
@@ -655,6 +734,35 @@ export default function TradeMap() {
     exportStructureDataAll,
     bilateralFlowsAll,
   } = useAluminumData();
+
+  const selectedCountryMetricBadge: CountryMetricBadge | null = (() => {
+    if (countryTable !== "table5" || !selectedCountry?.iso3) return null;
+
+    const rows = exportStructureDataAll.filter(
+      row => row.location_code === selectedCountry.iso3 && row.year === selectedYear,
+    );
+    if (!rows.length) return null;
+
+    const targetRow = selectedCommodity !== "all"
+      ? rows.find(row => row["product_id / sector"] === selectedCommodity) ?? null
+      : null;
+
+    const totalEmissions = rows.reduce((sum, row) => sum + row.embodied_exports_kgco2e, 0);
+    const totalQty = rows.reduce((sum, row) => sum + row.export_qty_eq_t, 0);
+    const badgeValue = selectedDataField === "emissions"
+      ? formatEmissionsByUnit(targetRow?.embodied_exports_kgco2e ?? totalEmissions, selectedEmissionsUnit)
+      : formatChineseQuantity(targetRow?.export_qty_eq_t ?? totalQty);
+    const title = targetRow
+      ? ENGLISH_TO_CHINESE[targetRow["product_id / sector"]] || targetRow["product_id / sector"]
+      : "全部产品/部门";
+
+    return {
+      iso: selectedCountry.iso3,
+      title,
+      value: badgeValue,
+      accentColor: selectedDataField === "emissions" ? "#0ea5e9" : "#14b8a6",
+    };
+  })();
 
   const handleCountrySearch = useCallback((code: string) => {
     if (ISO3_TO_LABEL[code]) {
@@ -1015,7 +1123,7 @@ export default function TradeMap() {
         if (selectedRow) {
           return [
             { label: "产品/部门", value: ENGLISH_TO_CHINESE[selectedRow["product_id / sector"]] || selectedRow["product_id / sector"] },
-            { label: "隐含出口碳排放", value: formatChineseMass(selectedRow.embodied_exports_kgco2e), type: 'metric' },
+            { label: "隐含出口碳排放", value: formatEmissionsByUnit(selectedRow.embodied_exports_kgco2e, selectedEmissionsUnit), type: 'metric' },
             { label: "出口量", value: formatChineseQuantity(selectedRow.export_qty_eq_t), type: 'metric' },
           ];
         }
@@ -1025,7 +1133,7 @@ export default function TradeMap() {
         if (!rows.length) return [{ label: "无数据", value: `无 ${year} 年表5数据` }];
         return [
           { label: "产品/部门", value: "全部产品/部门" },
-          { label: "隐含出口碳排放", value: formatChineseMass(totalEmissions), type: 'metric' },
+          { label: "隐含出口碳排放", value: formatEmissionsByUnit(totalEmissions, selectedEmissionsUnit), type: 'metric' },
           { label: "出口量", value: formatChineseQuantity(totalQty), type: 'metric' },
         ];
       }
@@ -1054,7 +1162,7 @@ export default function TradeMap() {
         ];
       }
     }
-  }, [selectedCountry, selectedYear, countryTable, productionDataAll, tradeDataAll, prodStructureDataAll, consStructureDataAll, exportStructureDataAll, allBilateralFlows, allBilateralFlowsAllYears, viewMode, formatChineseNumber, selectedDataField, selectedCommodity]);
+  }, [selectedCountry, selectedYear, countryTable, productionDataAll, tradeDataAll, prodStructureDataAll, consStructureDataAll, exportStructureDataAll, allBilateralFlows, allBilateralFlowsAllYears, viewMode, formatChineseNumber, selectedDataField, selectedCommodity, selectedEmissionsUnit]);
 
   // ── Update flows only (for performance - doesn't redraw map base) ──
   const updateFlowsOnly = useCallback(() => {
@@ -1243,9 +1351,9 @@ export default function TradeMap() {
       if (selectedCountry?.iso3) {
         activeCountryCodes.add(selectedCountry.iso3);
       }
-      renderCountryLabels(labelGroupRef.current, projection, isoMap, activeCountryCodes);
+      renderCountryLabels(labelGroupRef.current, projection, isoMap, activeCountryCodes, selectedCountryMetricBadge);
     }
-  }, [visibleFlows, selectedDataField, getVisibleFlowValue, selectedCountry]);
+  }, [visibleFlows, selectedDataField, getVisibleFlowValue, selectedCountry, selectedCountryMetricBadge]);
 
   // ── Draw map ──
   const drawMap = useCallback(async () => {
@@ -1506,7 +1614,7 @@ export default function TradeMap() {
       activeCountryCodes.add(selectedCountry.iso3);
     }
 
-    renderCountryLabels(labelGroup, projection, isoMap, activeCountryCodes);
+    renderCountryLabels(labelGroup, projection, isoMap, activeCountryCodes, selectedCountryMetricBadge);
 
     // Zoom
     const zoom = d3.zoom<SVGSVGElement, unknown>().scaleExtent([1, 7])
@@ -1532,7 +1640,7 @@ export default function TradeMap() {
     countriesRef.current = countries;
     mapInitializedRef.current = true;
 
-  }, [visibleFlows, selectedDataField, updateFlowsOnly, getVisibleFlowValue]);
+  }, [visibleFlows, selectedDataField, updateFlowsOnly, getVisibleFlowValue, selectedCountryMetricBadge]);
 
   useEffect(() => {
     let mounted = true;
@@ -1638,6 +1746,8 @@ export default function TradeMap() {
           commodityOptions={commodityOptions}
           selectedDataField={selectedDataField}
           setSelectedDataField={setSelectedDataField}
+          selectedEmissionsUnit={selectedEmissionsUnit}
+          setSelectedEmissionsUnit={setSelectedEmissionsUnit}
           countryTable={countryTable}
           setCountryTable={setCountryTable}
         />
@@ -1905,6 +2015,7 @@ export default function TradeMap() {
                         rows={exportStructureRows}
                         selectedCommodity={selectedCommodity}
                         selectedDataField={selectedDataField}
+                        selectedEmissionsUnit={selectedEmissionsUnit}
                         selectedYear={selectedYear}
                         commodityLabelMap={ENGLISH_TO_CHINESE}
                       />
