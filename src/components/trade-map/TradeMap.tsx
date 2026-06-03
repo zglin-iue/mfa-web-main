@@ -1425,9 +1425,9 @@ export default function TradeMap() {
     };
 
     const projection = geoNaturalEarth1()
-      .fitExtent([[width * 0.01, height * 0.02], [width * 0.99, height * 0.98]], countries);
+      .fitExtent([[width * 0.03, height * 0.08], [width * 0.97, height * 0.92]], countries);
     projection.scale(projection.scale() * 1.2);
-    projection.translate([width / 2, height / 2 + height * 0.01]);
+    projection.translate([width / 2, height / 2 + height * 0.02]);
     const pathGen = geoPath().projection(projection);
 
     viewport.append("rect").attr("width", width).attr("height", height).attr("fill", "url(#og)");
