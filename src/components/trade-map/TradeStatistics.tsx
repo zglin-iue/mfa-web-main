@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useAluminumData } from '@/components/providers/DataProvider';
 import { useTradeStore } from '@/store/useTradeStore';
 import { getSectorColor } from './sectorColors';
+import { TrendingUp, BarChart3, PieChart, Activity, Factory, ShoppingCart, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 
@@ -251,7 +252,7 @@ export function StructureYoYChart({
   return (
     <div className="rounded-2xl border border-slate-200/50 bg-white/60 p-4 backdrop-blur-md shadow-sm">
       <div className="mb-3 flex items-center gap-2">
-        <div className="h-2 w-2 rounded-full bg-violet-500" />
+        <TrendingUp className="h-4 w-4 text-violet-500" />
         <h4 className="text-sm font-bold text-slate-900">
           {title}同比变化
         </h4>
@@ -273,8 +274,69 @@ export function StructureYoYChart({
 }
 
 // ── Chart 2: Country Emissions Ranking ──────────────────────────────
+type RankingMetric = 'production' | 'consumption' | 'exports' | 'imports';
+
+const RANKING_METRICS: Record<RankingMetric, {
+  label: string;
+  tooltipLabel: string;
+  accent: string;
+  accentSoft: string;
+  colorStops: Array<{ c1: string; c2: string }>;
+  shadowColor: string;
+}> = {
+  production: {
+    label: '生产端',
+    tooltipLabel: '生产端排放',
+    accent: '#2563eb',
+    accentSoft: 'rgba(37, 99, 235, 0.16)',
+    colorStops: [
+      { c1: '#3b82f6', c2: '#60a5fa' },
+      { c1: '#60a5fa', c2: '#93c5fd' },
+      { c1: '#93c5fd', c2: '#bfdbfe' },
+    ],
+    shadowColor: 'rgba(59, 130, 246, 0.25)',
+  },
+  consumption: {
+    label: '消费端',
+    tooltipLabel: '消费端排放',
+    accent: '#059669',
+    accentSoft: 'rgba(5, 150, 105, 0.16)',
+    colorStops: [
+      { c1: '#10b981', c2: '#34d399' },
+      { c1: '#34d399', c2: '#6ee7b7' },
+      { c1: '#6ee7b7', c2: '#a7f3d0' },
+    ],
+    shadowColor: 'rgba(16, 185, 129, 0.24)',
+  },
+  exports: {
+    label: '出口',
+    tooltipLabel: '隐含出口排放',
+    accent: '#d97706',
+    accentSoft: 'rgba(217, 119, 6, 0.16)',
+    colorStops: [
+      { c1: '#f59e0b', c2: '#fbbf24' },
+      { c1: '#fbbf24', c2: '#fcd34d' },
+      { c1: '#fcd34d', c2: '#fde68a' },
+    ],
+    shadowColor: 'rgba(245, 158, 11, 0.24)',
+  },
+  imports: {
+    label: '进口',
+    tooltipLabel: '隐含进口排放',
+    accent: '#e11d48',
+    accentSoft: 'rgba(225, 29, 72, 0.16)',
+    colorStops: [
+      { c1: '#ef4444', c2: '#fb7185' },
+      { c1: '#fb7185', c2: '#fda4af' },
+      { c1: '#fda4af', c2: '#fecdd3' },
+    ],
+    shadowColor: 'rgba(239, 68, 68, 0.24)',
+  },
+};
+
 function CountryRankingChart({
   productionDataAll,
+  tradeDataAll,
   selectedYear,
   isoLabelMap,
 }: {
@@ -284,21 +346,46 @@ function CountryRankingChart({
     production_based_emissions_kgco2e: number;
     consumption_based_emissions_kgco2e: number;
   }>;
+  tradeDataAll: Array<{
+    year: number;
+    location_code: string;
+    embodied_exports_kgco2e: number;
+    embodied_imports_kgco2e: number;
+  }>;
   selectedYear: number;
   isoLabelMap: Record<string, string>;
 }) {
+  const [selectedMetric, setSelectedMetric] = useState<RankingMetric>('production');
+  const metricConfig = RANKING_METRICS[selectedMetric];
+
   const option = useMemo(() => {
-    const yearData = productionDataAll.filter((r) => r.year === selectedYear);
+    const yearData = selectedMetric === 'production' || selectedMetric === 'consumption'
+      ? productionDataAll
+          .filter((r) => r.year === selectedYear)
+          .map((r) => ({
+            location_code: r.location_code,
+            value: selectedMetric === 'production'
+              ? r.production_based_emissions_kgco2e
+              : r.consumption_based_emissions_kgco2e,
+          }))
+      : tradeDataAll
+          .filter((r) => r.year === selectedYear)
+          .map((r) => ({
+            location_code: r.location_code,
+            value: selectedMetric === 'exports'
+              ? r.embodied_exports_kgco2e
+              : r.embodied_imports_kgco2e,
+          }));
     if (!yearData.length) return null;
 
-    const globalTotal = yearData.reduce((sum, r) => sum + r.production_based_emissions_kgco2e, 0) / 1000;
+    const globalTotal = yearData.reduce((sum, r) => sum + r.value, 0) / 1000;
     const sorted = yearData
-      .filter((r) => r.production_based_emissions_kgco2e > 0)
+      .filter((r) => r.value > 0)
       .map((r) => ({
         name: isoLabelMap[r.location_code] || r.location_code,
         code: r.location_code,
-        value: r.production_based_emissions_kgco2e / 1000,
-        percent: ((r.production_based_emissions_kgco2e / 1000) / globalTotal) * 100,
+        value: r.value / 1000,
+        percent: globalTotal > 0 ? ((r.value / 1000) / globalTotal) * 100 : 0,
       }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 10);
@@ -308,17 +395,12 @@ function CountryRankingChart({
     const nameToCode = new Map(sorted.map((d) => [d.name, d.code]));
 
     const getBarColor = (index: number) => {
-      const colors = [
-        { c1: '#3b82f6', c2: '#60a5fa' }, // 1st
-        { c1: '#60a5fa', c2: '#93c5fd' }, // 2nd
-        { c1: '#93c5fd', c2: '#bfdbfe' }, // 3rd
-      ];
-      const c = colors[index] || { c1: '#cbd5e1', c2: '#e2e8f0' };
+      const c = metricConfig.colorStops[index] || { c1: '#cbd5e1', c2: '#e2e8f0' };
       return { type: 'linear', x: 0, y: 0, x2: 1, y2: 0, colorStops: [{ offset: 0, color: c.c1 }, { offset: 1, color: c.c2 }] };
     };
 
     const maxValue = sorted[0]?.value || 0;
-    const xMax = Math.ceil(maxValue * 1.12 / 1e8) * 1e8;
+    const xMax = Math.max(Math.ceil(maxValue * 1.12 / 1e8) * 1e8, maxValue * 1.12);
 
     return {
       animationDuration: 800,
@@ -337,7 +419,7 @@ function CountryRankingChart({
           const dataItem = sorted.find((d) => d.name === item.name);
           return `<div style="font-weight:700;margin-bottom:4px">${item.name}</div>
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="color:#64748b">生产端排放:</span>
+                    <span style="color:#64748b">${metricConfig.tooltipLabel}:</span>
                     <strong>${compactValue(item.value)}吨</strong>
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
@@ -377,7 +459,7 @@ function CountryRankingChart({
       },
       series: [
         {
-          name: '生产端碳排放',
+          name: `${metricConfig.label}碳排放`,
           type: 'bar',
           data: sorted.map((d, i) => ({
             value: d.value,
@@ -398,18 +480,72 @@ function CountryRankingChart({
           emphasis: {
             itemStyle: {
               shadowBlur: 8,
-              shadowColor: 'rgba(59, 130, 246, 0.25)',
+              shadowColor: metricConfig.shadowColor,
             },
           },
         },
       ],
     };
-  }, [productionDataAll, selectedYear, isoLabelMap]);
+  }, [productionDataAll, tradeDataAll, selectedYear, isoLabelMap, selectedMetric, metricConfig]);
+
+  const renderMetricButton = (metric: RankingMetric) => {
+    const config = RANKING_METRICS[metric];
+    const isActive = selectedMetric === metric;
+
+    return (
+      <button
+        key={metric}
+        type="button"
+        onClick={() => setSelectedMetric(metric)}
+        className={`group relative inline-flex h-8 min-w-[64px] items-center justify-center rounded-[10px] px-3 text-[11px] font-semibold tracking-[0.01em] transition-all duration-200 ${
+          isActive
+            ? 'text-slate-950 shadow-[0_8px_20px_rgba(15,23,42,0.08)]'
+            : 'text-slate-500 hover:bg-white/80 hover:text-slate-800'
+        }`}
+        style={isActive ? {
+          background: `linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.94))`,
+          boxShadow: `0 1px 0 rgba(255,255,255,0.9) inset, 0 0 0 1px rgba(226,232,240,0.9), 0 10px 20px -14px ${config.accentSoft}`,
+        } : undefined}
+      >
+        <span
+          className={`mr-1.5 h-1.5 w-1.5 rounded-full transition-all duration-200 ${isActive ? 'scale-100 opacity-100' : 'scale-75 opacity-55 group-hover:opacity-80'}`}
+          style={{ backgroundColor: config.accent }}
+        />
+        {config.label}
+      </button>
+    );
+  };
 
   if (!option) {
     return (
-      <div className="flex h-[320px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80">
-        <p className="text-sm font-medium text-slate-400">暂无国家排放数据</p>
+      <div className="flex h-[408px] flex-col rounded-2xl border border-slate-200/50 bg-white/60 p-4 backdrop-blur-md shadow-sm">
+      <div className="mb-3 flex items-center gap-2">
+          <div
+            className="relative flex h-4 w-4 items-center justify-center rounded-full"
+            style={{ backgroundColor: metricConfig.accentSoft }}
+          >
+            <div
+              className="absolute h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: metricConfig.accent, boxShadow: `0 0 0 3px ${metricConfig.accentSoft}` }}
+            />
+            <div className="absolute h-1 w-1 rounded-full bg-white/90" />
+          </div>
+          <h4 className="text-sm font-bold text-slate-900">国家碳排放 TOP 10</h4>
+          <span className="ml-auto text-[10px] font-medium text-slate-400">
+            {selectedYear}年 · {metricConfig.label}
+          </span>
+        </div>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-[14px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(248,250,252,0.9),rgba(241,245,249,0.88))] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+            {(['production', 'consumption'] as RankingMetric[]).map(renderMetricButton)}
+          </div>
+          <div className="inline-flex rounded-[14px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(248,250,252,0.9),rgba(241,245,249,0.88))] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+            {(['exports', 'imports'] as RankingMetric[]).map(renderMetricButton)}
+          </div>
+        </div>
+        <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80">
+          <p className="text-sm font-medium text-slate-400">暂无{metricConfig.label}排放数据</p>
+        </div>
       </div>
     );
   }
@@ -417,11 +553,25 @@ function CountryRankingChart({
   return (
     <div className="rounded-2xl border border-slate-200/50 bg-white/60 p-4 backdrop-blur-md shadow-sm">
       <div className="mb-3 flex items-center gap-2">
-        <div className="h-2 w-2 rounded-full bg-blue-500" />
+        <BarChart3 
+          className="h-4 w-4"
+          style={{ 
+            color: metricConfig.accent, 
+            filter: `drop-shadow(0 0 4px ${metricConfig.accentSoft})`
+          }} 
+        />
         <h4 className="text-sm font-bold text-slate-900">国家碳排放 TOP 10</h4>
         <span className="ml-auto text-[10px] font-medium text-slate-400">
-          {selectedYear}年 · 生产端
+          {selectedYear}年 · {metricConfig.label}
         </span>
+      </div>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-[14px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(248,250,252,0.9),rgba(241,245,249,0.88))] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+          {(['production', 'consumption'] as RankingMetric[]).map(renderMetricButton)}
+        </div>
+        <div className="inline-flex rounded-[14px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(248,250,252,0.9),rgba(241,245,249,0.88))] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+          {(['exports', 'imports'] as RankingMetric[]).map(renderMetricButton)}
+        </div>
       </div>
       <ReactECharts option={option} style={{ height: 320, width: '100%' }} notMerge lazyUpdate />
     </div>
@@ -592,7 +742,7 @@ function SectorEmissionsChart({
   return (
     <div className="rounded-2xl border border-slate-200/50 bg-white/60 p-4 backdrop-blur-md shadow-sm">
       <div className="mb-3 flex items-center gap-2">
-        <div className="h-2 w-2 rounded-full bg-emerald-500" />
+        <PieChart className="h-4 w-4 text-emerald-500" />
         <h4 className="text-sm font-bold text-slate-900">部门碳排放占比</h4>
         <span className="ml-auto text-[10px] font-medium text-slate-400">
           {selectedYear}年 · 全球
@@ -652,24 +802,28 @@ function AnnualTrendChart({
         name: '生产端',
         color: '#3b82f6',
         glow: 'rgba(59, 130, 246, 0.18)',
+        icon: Factory,
       },
       {
         key: 'consumption' as const,
         name: '消费端',
         color: '#10b981',
         glow: 'rgba(16, 185, 129, 0.16)',
+        icon: ShoppingCart,
       },
       {
         key: 'exports' as const,
         name: '出口',
         color: '#f59e0b',
         glow: 'rgba(245, 158, 11, 0.16)',
+        icon: ArrowUpRight,
       },
       {
         key: 'imports' as const,
         name: '进口',
         color: '#ef4444',
         glow: 'rgba(239, 68, 68, 0.14)',
+        icon: ArrowDownLeft,
       },
     ];
 
@@ -712,123 +866,153 @@ function AnnualTrendChart({
     const highlightedYearIndex = years.indexOf(highlightedYear);
 
     return {
-      animationDuration: 900,
+      animationDuration: 1200,
       animationEasing: 'cubicOut',
       tooltip: {
         trigger: 'axis',
         axisPointer: {
-          type: 'line',
+          type: 'cross',
           snap: true,
+          crossStyle: {
+            color: '#999',
+          },
           lineStyle: {
             color: 'rgba(148, 163, 184, 0.35)',
-            width: 1,
+            width: 1.5,
             type: 'dashed',
           },
         },
-        backgroundColor: 'rgba(255, 255, 255, 0.96)',
-        borderColor: 'rgba(226, 232, 240, 0.8)',
+        backgroundColor: 'rgba(255, 255, 255, 0.98)',
+        borderColor: 'rgba(226, 232, 240, 1)',
         borderWidth: 1,
-        padding: [14, 16],
-        shadowColor: 'rgba(15, 23, 42, 0.08)',
-        shadowBlur: 18,
+        padding: [16, 20],
+        shadowColor: 'rgba(15, 23, 42, 0.15)',
+        shadowBlur: 20,
+        shadowOffsetY: 4,
         textStyle: { color: '#1e293b', fontSize: 13 },
         formatter: (params: Array<{ seriesName: string; value: number; color: string; axisValue: number }>) => {
           const year = params[0]?.axisValue || '';
           const lines = params
             .map(
               (item) =>
-                `<div style="display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:8px">
-                  <span style="display:inline-flex;align-items:center;gap:7px;color:#64748b;font-weight:600">
-                    <span style="width:8px;height:8px;border-radius:999px;background:${item.color};display:inline-block;box-shadow:0 0 0 4px rgba(255,255,255,0.65)"></span>
+                `<div style="display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:8px">
+                  <span style="display:inline-flex;align-items:center;gap:8px;color:#475569;font-weight:700">
+                    <span style="width:10px;height:10px;border-radius:999px;background:${item.color};display:inline-block;box-shadow:0 0 0 5px rgba(255,255,255,0.7),0 0 8px ${item.color}40"></span>
                     ${item.seriesName}
                   </span>
-                  <strong style="color:#0f172a;font-family:monospace">${compactValue(item.value)}吨</strong>
+                  <strong style="color:#0f172a;font-family:system-ui;font-size:14px">${compactValue(item.value)}吨</strong>
                 </div>`,
             )
             .join('');
 
-          return `<div style="min-width:190px">
-            <div style="font-size:12px;font-weight:700;color:#0f172a;border-bottom:1px solid #f1f5f9;padding-bottom:6px;margin-bottom:2px">${year} 年</div>
+          return `<div style="min-width:220px">
+            <div style="font-size:13px;font-weight:800;color:#0f172a;border-bottom:2px solid #f1f5f9;padding-bottom:8px;margin-bottom:4px">📅 ${year} 年</div>
             ${lines}
           </div>`;
         },
       },
-      legend: { show: false },
-      grid: { left: 16, right: 88, top: 22, bottom: 22, containLabel: true },
+      legend: {
+        show: true,
+        top: 0,
+        right: 0,
+        icon: 'circle',
+        itemWidth: 12,
+        itemHeight: 12,
+        itemGap: 20,
+        textStyle: {
+          color: '#475569',
+          fontSize: 13,
+          fontWeight: 600,
+        },
+      },
+      grid: {
+        left: '3%',
+        right: '3%',
+        top: '15%',
+        bottom: '8%',
+        containLabel: true,
+      },
       xAxis: {
         type: 'category',
         boundaryGap: false,
         data: years,
-        axisLine: { lineStyle: { color: 'rgba(203, 213, 225, 0.65)', width: 1 } },
+        axisLine: {
+          lineStyle: {
+            color: '#cbd5e1',
+            width: 1,
+          },
+        },
         axisTick: { show: false },
-        axisLabel: { color: '#64748b', fontSize: 11, margin: 12 },
+        axisLabel: {
+          color: '#64748b',
+          fontSize: 12,
+          fontWeight: 500,
+          margin: 12,
+        },
         splitLine: {
-          show: true,
-          lineStyle: { color: 'rgba(241, 245, 249, 0.5)' },
+          show: false,
         },
       },
       yAxis: {
         type: 'value',
         axisLine: { show: false },
         axisTick: { show: false },
-        splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed', opacity: 0.85 } },
+        splitLine: {
+          lineStyle: {
+            color: '#f1f5f9',
+            type: 'dashed',
+            opacity: 0.7,
+          },
+        },
         axisLabel: {
           color: '#94a3b8',
           fontSize: 11,
+          fontWeight: 500,
           formatter: (value: number) => compactValue(value),
         },
       },
       series: series.map((item) => ({
         name: item.name,
         type: 'line',
-        smooth: 0.38,
+        smooth: true,
         z: item.isPrimary ? 4 : 3,
         data: item.values,
         lineStyle: {
           color: item.color,
-          width: item.isPrimary ? 3.6 : 3,
-          opacity: item.isPrimary ? 0.96 : 0.88,
-          shadowBlur: item.isPrimary ? 10 : 0,
+          width: item.isPrimary ? 4 : 3,
+          opacity: item.isPrimary ? 1 : 0.85,
+          shadowBlur: item.isPrimary ? 15 : 8,
           shadowColor: item.glow,
         },
         itemStyle: {
           color: item.color,
           borderColor: '#ffffff',
-          borderWidth: 1.5,
+          borderWidth: 2,
+          shadowBlur: 8,
+          shadowColor: item.glow,
         },
         symbol: 'circle',
-        symbolSize: 7,
+        symbolSize: item.isPrimary ? 10 : 8,
         showSymbol: false,
         emphasis: {
           focus: 'series',
           scale: true,
           itemStyle: {
-            shadowBlur: 18,
+            shadowBlur: 25,
             shadowColor: item.glow,
+            borderWidth: 3,
           },
-        },
-        endLabel: {
-          show: true,
-          formatter: `${item.name}  `,
-          color: item.color,
-          fontSize: 11,
-          fontWeight: 700,
-          align: 'left',
-          distance: 10,
-        },
-        labelLayout: {
-          moveOverlap: 'shiftY',
         },
         markPoint: highlightedData
           ? {
               symbol: 'circle',
-              symbolSize: item.isPrimary ? 12 : 10,
+              symbolSize: item.isPrimary ? 14 : 12,
               silent: true,
               itemStyle: {
                 color: item.color,
                 borderColor: '#ffffff',
-                borderWidth: 2,
-                shadowBlur: 14,
+                borderWidth: 3,
+                shadowBlur: 20,
                 shadowColor: item.glow,
               },
               data: [
@@ -838,27 +1022,16 @@ function AnnualTrendChart({
               ],
             }
           : undefined,
-        areaStyle: item.isPrimary
-          ? {
-              color: {
-                type: 'linear',
-                x: 0, y: 0, x2: 0, y2: 1,
-                colorStops: [
-                  { offset: 0, color: item.glow },
-                  { offset: 1, color: 'rgba(255,255,255,0)' },
-                ],
-              },
-            }
-          : {
-              color: {
-                type: 'linear',
-                x: 0, y: 0, x2: 0, y2: 1,
-                colorStops: [
-                  { offset: 0, color: item.glow.replace('0.16', '0.08').replace('0.14', '0.08').replace('0.18', '0.08') },
-                  { offset: 1, color: 'rgba(255,255,255,0)' },
-                ],
-              },
-            },
+        areaStyle: {
+          color: {
+            type: 'linear',
+            x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: item.isPrimary ? item.glow : item.glow.replace('0.16', '0.09').replace('0.14', '0.09').replace('0.18', '0.09') },
+              { offset: 1, color: 'rgba(255,255,255,0)' },
+            ],
+          },
+        },
       })),
     };
   }, [trendData]);
@@ -874,56 +1047,52 @@ function AnnualTrendChart({
   const { latestYear, peakSeries, series } = trendData;
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-slate-200/60 bg-[radial-gradient(circle_at_top_left,rgba(186,230,253,0.16),transparent_26%),linear-gradient(180deg,rgba(255,255,255,0.92),rgba(248,250,252,0.96))] p-4 shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-md">
-      <div className="mb-4 flex items-start gap-3">
-        <div className="mt-0.5 h-3 w-3 rounded-full bg-gradient-to-br from-cyan-400 to-sky-500 shadow-[0_0_0_5px_rgba(34,211,238,0.12)]" />
+    <div className="overflow-hidden rounded-[28px] border border-slate-200/60 bg-[radial-gradient(circle_at_top_left,rgba(186,230,253,0.16),transparent_26%),linear-gradient(180deg,rgba(255,255,255,0.92),rgba(248,250,252,0.96))] p-6 shadow-[0_16px_50px_rgba(15,23,42,0.07)] backdrop-blur-md">
+      <div className="mb-6 flex items-start gap-3">
+        <Activity className="h-6 w-6 text-cyan-500" />
         <div className="min-w-0">
-          <h4 className="text-sm font-bold text-slate-900">年度碳排放趋势</h4>
-          <p className="mt-1 text-[11px] font-medium text-slate-400">
+          <h4 className="text-lg font-bold text-slate-900">年度碳排放趋势</h4>
+          <p className="mt-1 text-sm font-medium text-slate-400">
             全球总览 · 生产端 / 消费端 / 出口 / 进口
           </p>
         </div>
-        <div className="ml-auto hidden rounded-full border border-white/70 bg-white/70 px-3 py-1 text-[10px] font-semibold text-slate-500 shadow-sm md:block">
-          最新年份 {latestYear}
-        </div>
       </div>
 
-      <div className="mb-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
-        {series.map((item) => (
-          <div
-            key={item.name}
-            className="rounded-2xl border border-white/80 bg-white/75 px-3 py-2.5 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: item.color, boxShadow: `0 0 0 4px ${item.glow}` }}
-              />
-              <span className="text-[11px] font-semibold text-slate-500">{item.name}</span>
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        {series.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.name}
+              className="group rounded-2xl border border-white/80 bg-white/75 px-4 py-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+            >
+              <div className="flex items-center gap-3">
+                <div 
+                  className="flex h-9 w-9 items-center justify-center rounded-xl"
+                  style={{ 
+                    backgroundColor: item.glow.replace('0.18', '0.2').replace('0.16', '0.2').replace('0.14', '0.2'),
+                    color: item.color 
+                  }}
+                >
+                  <Icon className="h-5 w-5" />
+                </div>
+                <span className="text-sm font-semibold text-slate-600">{item.name}</span>
+              </div>
+              <div className="mt-4 flex items-end justify-between gap-3">
+                <span className="text-2xl font-black tracking-tight text-slate-950">
+                  {compactValue(item.latestValue)}吨
+                </span>
+                <span className={`text-sm font-bold ${item.delta >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                  {item.delta >= 0 ? '+' : ''}{item.delta.toFixed(1)}%
+                </span>
+              </div>
             </div>
-            <div className="mt-2 flex items-end justify-between gap-3">
-              <span className="text-lg font-black tracking-tight text-slate-950">
-                {compactValue(item.latestValue)}吨
-              </span>
-              <span className={`text-[11px] font-bold ${item.delta >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
-                {item.delta >= 0 ? '+' : ''}{item.delta.toFixed(1)}%
-              </span>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-        <span className="rounded-full border border-slate-200 bg-white/80 px-3 py-1 font-medium">
-          峰值序列：<span className="font-bold text-slate-800">{peakSeries.name}</span>
-        </span>
-        <span className="rounded-full border border-slate-200 bg-white/80 px-3 py-1 font-medium">
-          最新值：<span className="font-bold text-slate-800">{compactValue(peakSeries.latestValue)}吨</span>
-        </span>
-      </div>
-
-      <div className="rounded-[24px] border border-white/80 bg-white/65 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
-        <ReactECharts option={option} style={{ height: 350, width: '100%' }} notMerge lazyUpdate />
+      <div className="rounded-[24px] border border-white/80 bg-white/65 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+        <ReactECharts option={option} style={{ height: 400, width: '100%' }} notMerge lazyUpdate />
       </div>
     </div>
   );
@@ -1334,6 +1503,7 @@ export default function TradeStatistics({ selectedCountry = null, countryTable =
         />
         <CountryRankingChart
           productionDataAll={productionDataAll}
+          tradeDataAll={tradeDataAll}
           selectedYear={selectedYear}
           isoLabelMap={isoLabelMap}
         />

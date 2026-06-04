@@ -1232,8 +1232,8 @@ export default function TradeMap() {
         ).slice(0, 3);
         
         return [
-          { label: selectedDataField === 'emissions' ? "出口隐含碳排放" : "出口量", value: selectedDataField === 'emissions' ? formatChineseMass(expTotal) : formatChineseQuantity(expTotal), type: 'metric' },
-          { label: selectedDataField === 'emissions' ? "进口隐含碳排放" : "进口量", value: selectedDataField === 'emissions' ? formatChineseMass(impTotal) : formatChineseQuantity(impTotal), type: 'metric' },
+          { label: selectedDataField === 'emissions' ? "出口隐含碳排放" : "出口量", value: selectedDataField === 'emissions' ? formatEmissionsByUnitCompact(expTotal, 'ton') : formatChineseQuantity(expTotal), type: 'metric' },
+          { label: selectedDataField === 'emissions' ? "进口隐含碳排放" : "进口量", value: selectedDataField === 'emissions' ? formatEmissionsByUnitCompact(impTotal, 'ton') : formatChineseQuantity(impTotal), type: 'metric' },
           { label: "贸易伙伴数", value: JSON.stringify({ exportCount: asExp.length, importCount: asImp.length, exportPartners: expPartners, importPartners: impPartners, selectedDataField }), type: 'partners' },
         ];
       }
@@ -2204,7 +2204,7 @@ export default function TradeMap() {
                                         <span className="text-[14px] font-semibold text-gray-800 leading-tight">{countryName}</span>
                                         <span className="ml-auto shrink-0 font-mono text-[12px] font-bold tabular-nums text-gray-700">
                                           {partnerData.selectedDataField === 'emissions' 
-                                            ? formatChineseMass(partner.totalEmissions) 
+                                            ? formatEmissionsByUnitCompact(partner.totalEmissions, 'ton') 
                                             : formatChineseQuantity(partner.totalQty)}
                                         </span>
                                       </div>
@@ -2245,7 +2245,7 @@ export default function TradeMap() {
                                         <span className="text-[14px] font-semibold text-gray-800 leading-tight">{countryName}</span>
                                         <span className="ml-auto shrink-0 font-mono text-[12px] font-bold tabular-nums text-gray-700">
                                           {partnerData.selectedDataField === 'emissions' 
-                                            ? formatChineseMass(partner.totalEmissions) 
+                                            ? formatEmissionsByUnitCompact(partner.totalEmissions, 'ton') 
                                             : formatChineseQuantity(partner.totalQty)}
                                         </span>
                                       </div>
