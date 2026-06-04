@@ -6,7 +6,7 @@ import { geoNaturalEarth1, geoPath, geoCentroid, geoGraticule } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import {
   CalendarIcon, ChevronDown, Globe2, Minus, Move, Plus,
-  TrendingUp, TrendingDown, ArrowUpDown, Package, BarChart3, Share2, Factory, ShoppingCart, Truck
+  TrendingUp, TrendingDown, ArrowUpDown, Package, Factory, ShoppingCart, Truck
 } from "lucide-react";
 import { useTradeStore } from "@/store/useTradeStore";
 import { useAluminumData } from "@/components/providers/DataProvider";
@@ -95,8 +95,6 @@ const ENGLISH_TO_CHINESE: Record<string, string> = {
 };
 
 const TABLE_OPTIONS = [
-  { value: "table1", label: "生产消费端碳排放", icon: BarChart3 },
-  { value: "table2", label: "贸易端碳排放", icon: Share2 },
   { value: "table3", label: "生产结构", icon: Factory },
   { value: "table4", label: "消费结构", icon: ShoppingCart },
   { value: "table5", label: "出口结构", icon: TrendingUp },
@@ -1053,15 +1051,6 @@ export default function TradeMap() {
         const chineseName = ENGLISH_TO_CHINESE[value] || value;
         options.push({ value, label: chineseName });
       });
-    } else if (countryTable === "table1" || countryTable === "table2") {
-      Object.entries({
-        AL_BAUXITE: '铝土矿',
-        AL_ALUMINA: '氧化铝',
-        AL_PRIMARY: '原铝',
-        AL_SECONDARY: '再生铝',
-      }).forEach(([value, label]) => {
-        options.push({ value, label });
-      });
     }
 
     return options;
@@ -1181,28 +1170,6 @@ export default function TradeMap() {
     const year = selectedYear;
 
     switch (countryTable) {
-      case "table1": {
-        const rows = productionDataAll.filter(r => r.location_code === iso && r.year === year);
-        if (!rows.length) return [{ label: "无数据", value: `无 ${year} 年表1数据` }];
-        const r = rows[0];
-        return [
-          { label: "年份", value: String(r.year) },
-          { label: "生产端碳排放", value: formatChineseMass(r.production_based_emissions_kgco2e) },
-          { label: "消费端碳排放", value: formatChineseMass(r.consumption_based_emissions_kgco2e) },
-        ];
-      }
-      case "table2": {
-        const rows = tradeDataAll.filter(r => r.location_code === iso && r.year === year);
-        if (!rows.length) return [{ label: "无数据", value: `无 ${year} 年表2数据` }];
-        const r = rows[0];
-        return [
-          { label: "年份", value: String(r.year) },
-          { label: "地区", value: ISO3_TO_LABEL[iso] || iso },
-          { label: "出口隐含碳排放", value: formatChineseMass(r.embodied_exports_kgco2e) },
-          { label: "进口隐含碳排放", value: formatChineseMass(r.embodied_imports_kgco2e) },
-          { label: "净隐含出口", value: formatChineseMass(r.net_embodied_exports_kgco2e) },
-        ];
-      }
       case "table3": {
         let rows = prodStructureDataAll.filter(r => r.location_code === iso && r.year === year);
         if (selectedCommodity !== 'all') rows = rows.filter(r => r.product_id === selectedCommodity);
@@ -1270,6 +1237,8 @@ export default function TradeMap() {
           { label: "贸易伙伴数", value: JSON.stringify({ exportCount: asExp.length, importCount: asImp.length, exportPartners: expPartners, importPartners: impPartners, selectedDataField }), type: 'partners' },
         ];
       }
+      default:
+        return [{ label: "无数据", value: "当前表暂不支持展示" }];
     }
   }, [selectedCountry, selectedYear, countryTable, productionDataAll, tradeDataAll, prodStructureDataAll, consStructureDataAll, exportStructureDataAll, allBilateralFlows, allBilateralFlowsAllYears, viewMode, formatChineseNumber, selectedDataField, selectedCommodity, selectedEmissionsUnit]);
 

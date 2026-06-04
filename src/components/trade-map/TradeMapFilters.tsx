@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { ChevronDown, Search, X, ArrowRightLeft, TrendingUp, TrendingDown, Calendar, Package, BarChart3, Share2, Factory, ShoppingCart, Truck } from 'lucide-react';
+import { ChevronDown, Search, X, ArrowRightLeft, TrendingUp, TrendingDown, Calendar, Package, BarChart3, Factory, ShoppingCart, Truck } from 'lucide-react';
 import { ISO3_TO_LABEL } from './TradeMap';
 
 const ENGLISH_TO_CHINESE: Record<string, string> = {
@@ -36,11 +36,9 @@ const TRADE_DIRECTIONS = [
 
 type TradeDirection = typeof TRADE_DIRECTIONS[number]['value'];
 
-type TableKey = 'table1' | 'table2' | 'table3' | 'table4' | 'table5' | 'table6';
+type TableKey = 'table3' | 'table4' | 'table5' | 'table6';
 
 const TABLE_OPTIONS = [
-  { value: "table1", label: "生产消费端碳排放", icon: BarChart3 },
-  { value: "table2", label: "贸易端碳排放", icon: Share2 },
   { value: "table3", label: "生产结构", icon: Factory },
   { value: "table4", label: "消费结构", icon: ShoppingCart },
   { value: "table5", label: "出口结构", icon: TrendingUp },

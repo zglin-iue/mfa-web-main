@@ -1069,7 +1069,7 @@ function BilateralFlowChart({
 // ── Main Component ──────────────────────────────────────────────────
 interface TradeStatisticsProps {
   selectedCountry?: { iso3: string; name: string } | null;
-  countryTable?: 'table1' | 'table2' | 'table3' | 'table4' | 'table5' | 'table6';
+  countryTable?: 'table3' | 'table4' | 'table5' | 'table6';
 }
 
 export default function TradeStatistics({ selectedCountry = null, countryTable = 'table5' }: TradeStatisticsProps) {
