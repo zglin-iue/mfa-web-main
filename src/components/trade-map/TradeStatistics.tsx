@@ -291,18 +291,34 @@ function CountryRankingChart({
     const yearData = productionDataAll.filter((r) => r.year === selectedYear);
     if (!yearData.length) return null;
 
-    const globalTotal = yearData.reduce((sum, r) => sum + r.production_based_emissions_kgco2e, 0);
+    const globalTotal = yearData.reduce((sum, r) => sum + r.production_based_emissions_kgco2e, 0) / 1000;
     const sorted = yearData
+      .filter((r) => r.production_based_emissions_kgco2e > 0)
       .map((r) => ({
         name: isoLabelMap[r.location_code] || r.location_code,
         code: r.location_code,
-        value: r.production_based_emissions_kgco2e,
-        percent: ((r.production_based_emissions_kgco2e / globalTotal) * 100),
+        value: r.production_based_emissions_kgco2e / 1000,
+        percent: ((r.production_based_emissions_kgco2e / 1000) / globalTotal) * 100,
       }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 10);
 
-    const topCountry = sorted[0];
+    if (!sorted.length) return null;
+
+    const nameToCode = new Map(sorted.map((d) => [d.name, d.code]));
+
+    const getBarColor = (index: number) => {
+      const colors = [
+        { c1: '#3b82f6', c2: '#60a5fa' }, // 1st
+        { c1: '#60a5fa', c2: '#93c5fd' }, // 2nd
+        { c1: '#93c5fd', c2: '#bfdbfe' }, // 3rd
+      ];
+      const c = colors[index] || { c1: '#cbd5e1', c2: '#e2e8f0' };
+      return { type: 'linear', x: 0, y: 0, x2: 1, y2: 0, colorStops: [{ offset: 0, color: c.c1 }, { offset: 1, color: c.c2 }] };
+    };
+
+    const maxValue = sorted[0]?.value || 0;
+    const xMax = Math.ceil(maxValue * 1.12 / 1e8) * 1e8;
 
     return {
       animationDuration: 800,
@@ -322,7 +338,7 @@ function CountryRankingChart({
           return `<div style="font-weight:700;margin-bottom:4px">${item.name}</div>
                   <div style="display:flex;align-items:center;gap:8px">
                     <span style="color:#64748b">生产端排放:</span>
-                    <strong>${compactValue(item.value)} kg CO₂e</strong>
+                    <strong>${compactValue(item.value)}吨</strong>
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
                     <span style="color:#64748b">全球占比:</span>
@@ -330,9 +346,10 @@ function CountryRankingChart({
                   </div>`;
         },
       },
-      grid: { left: 16, right: 80, top: 16, bottom: 16, containLabel: true },
+      grid: { left: 16, right: 16, top: 12, bottom: 12, containLabel: true },
       xAxis: {
         type: 'value',
+        max: xMax,
         axisLine: { show: false },
         axisTick: { show: false },
         splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
@@ -351,6 +368,11 @@ function CountryRankingChart({
           color: '#475569',
           fontSize: 11,
           fontWeight: 500,
+          formatter: (name: string) => {
+            const code = nameToCode.get(name) || '';
+            const flag = ISO3_TO_FLAG[code] || '';
+            return flag ? `${flag} ${name}` : name;
+          },
         },
       },
       series: [
@@ -360,53 +382,27 @@ function CountryRankingChart({
           data: sorted.map((d, i) => ({
             value: d.value,
             itemStyle: {
-              color: i === 0
-                ? { type: 'linear', x: 0, y: 0, x2: 1, y2: 0, colorStops: [{ offset: 0, color: '#3b82f6' }, { offset: 1, color: '#60a5fa' }] }
-                : { type: 'linear', x: 0, y: 0, x2: 1, y2: 0, colorStops: [{ offset: 0, color: '#cbd5e1' }, { offset: 1, color: '#e2e8f0' }] },
+              color: getBarColor(i),
               borderRadius: [0, 6, 6, 0],
             },
           })).reverse(),
-          barWidth: 16,
+          barWidth: 18,
           label: {
             show: true,
             position: 'right',
-            formatter: (params: { value: number }) => compactValue(params.value),
+            formatter: (params: { value: number }) => `${compactValue(params.value)}吨`,
             color: '#64748b',
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 500,
+          },
+          emphasis: {
+            itemStyle: {
+              shadowBlur: 8,
+              shadowColor: 'rgba(59, 130, 246, 0.25)',
+            },
           },
         },
       ],
-      graphic: topCountry
-        ? [
-            {
-              type: 'group',
-              right: 20,
-              top: 10,
-              children: [
-                {
-                  type: 'text',
-                  style: {
-                    text: `${topCountry.name}`,
-                    fill: '#1e293b',
-                    fontSize: 14,
-                    fontWeight: 'bold',
-                  },
-                },
-                {
-                  type: 'text',
-                  top: 20,
-                  style: {
-                    text: `全球占比 ${topCountry.percent.toFixed(2)}%`,
-                    fill: '#3b82f6',
-                    fontSize: 12,
-                    fontWeight: 600,
-                  },
-                },
-              ],
-            },
-          ]
-        : [],
     };
   }, [productionDataAll, selectedYear, isoLabelMap]);
 
@@ -1246,6 +1242,11 @@ export default function TradeStatistics({ selectedCountry = null, countryTable =
       DZA: '阿尔及利亚',
       TUN: '突尼斯',
       LBY: '利比亚',
+      // Regional aggregates
+      ROW: '世界其他地区',
+      MEA: '中东及非洲',
+      EUA: '欧盟地区',
+      ROA: '亚洲其他地区',
 
     };
     Object.assign(map, commonNames);
