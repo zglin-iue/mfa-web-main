@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useRef, useEffect, useCallback, useState } from "react";
+import "./podium-styles.css";
 import * as d3 from "d3";
 import { geoNaturalEarth1, geoPath, geoCentroid, geoGraticule } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import {
-  CalendarIcon, ChevronDown, Globe2, Minus, Move, Plus,
-  TrendingUp, TrendingDown, ArrowUpDown, Package, Factory, ShoppingCart, Truck
+  BarChart3, CalendarIcon, ChevronDown, Globe2, Minus, Move, Plus,
+  TrendingUp, TrendingDown, ArrowUpDown, Package, Factory, ShoppingCart, Truck, Share2
 } from "lucide-react";
 import { useTradeStore } from "@/store/useTradeStore";
 import { useAluminumData } from "@/components/providers/DataProvider";
@@ -67,6 +68,97 @@ const CircularProgress = ({
     </div>
   );
 };
+
+interface PodiumItemData {
+  rank: number;
+  country: string;
+  flag: string;
+  value: string;
+  unit: string;
+  percent: number;
+}
+
+interface TradePartnerPodiumProps {
+  exportData: PodiumItemData[];
+  importData: PodiumItemData[];
+  showExport: boolean;
+  showImport: boolean;
+}
+
+function PodiumItem({ item, position }: { item: PodiumItemData; position: "first" | "second" | "third" }) {
+  return (
+    <div className={`podium-item ${position}`}>
+      <div className={`rank-label rank-${item.rank}`}>{item.rank}</div>
+      <div className="flag" aria-hidden="true">{item.flag}</div>
+      <div className="country">{item.country}</div>
+      <div className="mini-bar" aria-label={`${item.country} 占比 ${item.percent}%`}>
+        <div
+          className={`mini-bar-fill rank-${item.rank}`}
+          style={{ width: `${Math.min(item.percent, 100)}%` }}
+        />
+      </div>
+      <div className="value">
+        {Math.round(parseFloat(item.value))}
+        <span>{item.unit}</span>
+      </div>
+      <div className="percent">{Math.round(item.percent)}%</div>
+    </div>
+  );
+}
+
+function TradePartnerPodium({ exportData, importData, showExport, showImport }: TradePartnerPodiumProps) {
+  const [type, setType] = useState(showExport ? "export" : "import");
+  const data = type === "export" ? exportData : importData;
+
+  const sortedData = useMemo(() => {
+    return [...data].sort((a, b) => a.rank - b.rank);
+  }, [data]);
+
+  const positionMap = ["first", "second", "third"] as const;
+
+  return (
+    <section className="podium-card" aria-label="贸易伙伴排名">
+      <div className="podium-header">
+        <div>
+          <div className="podium-kicker">贸易伙伴</div>
+        </div>
+
+        <div className="podium-tabs" role="tablist" aria-label="贸易方向切换">
+          {showExport && (
+            <button
+              type="button"
+              className={type === "export" ? "active" : ""}
+              onClick={() => setType("export")}
+            >
+              出口
+            </button>
+          )}
+          {showImport && (
+            <button
+              type="button"
+              className={type === "import" ? "active" : ""}
+              onClick={() => setType("import")}
+            >
+              进口
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="podium-body">
+        {sortedData.map((item, index) => (
+          <PodiumItem
+            key={item.countryCode}
+            item={item}
+            position={positionMap[index]}
+          />
+        ))}
+      </div>
+
+      <div className="podium-base" />
+    </section>
+  );
+}
 
 // ── Table options for country panel ──────────────────────────────────
 
@@ -563,6 +655,26 @@ function formatEmissionsByUnitCompact(num: number, unit: 'ton' | 'kg') {
 }
 
 type PanelRow = { label: string; value: string; type?: 'metric' | 'partners' };
+
+type PartnerPanelItem = {
+  countryCode: string;
+  countryName: string;
+  value: number;
+  percentage: number;
+};
+
+type PartnerPanelData = {
+  tradeDirection: 'export' | 'import' | 'both';
+  selectedDataField: 'emissions' | 'quantity';
+  viewMode: 'single' | 'all';
+  selectedCommodity: string;
+  selectedCommodityLabel: string;
+  metricLabel: string;
+  exportCount: number;
+  importCount: number;
+  exportPartners: PartnerPanelItem[];
+  importPartners: PartnerPanelItem[];
+};
 
 // ── Aggregated flow for map rendering ────────────────────────────────
 
@@ -1215,32 +1327,88 @@ export default function TradeMap() {
       }
       case "table6": {
         const activeData = viewMode === 'all' ? allBilateralFlowsAllYears : allBilateralFlows;
+        const getScopedFlowValue = (flow: AggFlow) => {
+          if (selectedCommodity !== 'all') {
+            return flow.getActiveProductValue(selectedCommodity);
+          }
+          return selectedDataField === 'emissions' ? flow.totalEmissions : flow.totalQty;
+        };
         const asExp = activeData.filter(f => f.exporter === iso);
         const asImp = activeData.filter(f => f.importer === iso);
-        if (!asExp.length && !asImp.length)
+        const tradeRows = viewMode === 'all'
+          ? tradeDataAll.filter(r => r.location_code === iso)
+          : tradeDataAll.filter(r => r.location_code === iso && r.year === year);
+
+        if (selectedDataField === 'emissions' && !tradeRows.length) {
+          return [{ label: "无数据", value: `无 ${activeYear} 年表2数据` }];
+        }
+
+        if (selectedDataField === 'quantity' && !asExp.length && !asImp.length) {
           return [{ label: "无数据", value: `无 ${activeYear} 年表6数据` }];
-        const expTotal = asExp.reduce((s, f) => s + (selectedDataField === 'emissions' ? f.totalEmissions : f.totalQty), 0);
-        const impTotal = asImp.reduce((s, f) => s + (selectedDataField === 'emissions' ? f.totalEmissions : f.totalQty), 0);
-        
-        const expPartners = asExp.sort((a, b) => 
-          (selectedDataField === 'emissions' ? b.totalEmissions : b.totalQty) - 
-          (selectedDataField === 'emissions' ? a.totalEmissions : a.totalQty)
-        ).slice(0, 3);
-        const impPartners = asImp.sort((a, b) => 
-          (selectedDataField === 'emissions' ? b.totalEmissions : b.totalQty) - 
-          (selectedDataField === 'emissions' ? a.totalEmissions : a.totalQty)
-        ).slice(0, 3);
+        }
+
+        const expTotal = selectedDataField === 'emissions'
+          ? tradeRows.reduce((s, r) => s + r.embodied_exports_kgco2e, 0)
+          : asExp.reduce((s, f) => s + f.totalQty, 0);
+        const impTotal = selectedDataField === 'emissions'
+          ? tradeRows.reduce((s, r) => s + r.embodied_imports_kgco2e, 0)
+          : asImp.reduce((s, f) => s + f.totalQty, 0);
+
+        const toPartnerItems = (
+          flows: AggFlow[],
+          partnerKey: 'exporter' | 'importer',
+        ): PartnerPanelItem[] => {
+          const ranked = flows
+            .map((flow) => ({
+              flow,
+              value: getScopedFlowValue(flow),
+            }))
+            .filter((item) => item.value > 0)
+            .sort((a, b) => b.value - a.value);
+          const totalValue = ranked.reduce((sum, item) => sum + item.value, 0);
+
+          return ranked.slice(0, 3).map(({ flow, value }) => {
+            const countryCode = flow[partnerKey];
+            return {
+              countryCode,
+              countryName: ISO3_TO_LABEL[countryCode] || countryCode,
+              value,
+              percentage: totalValue > 0 ? (value / totalValue) * 100 : 0,
+            };
+          });
+        };
+
+        const expPartners = toPartnerItems(asExp, 'importer');
+        const impPartners = toPartnerItems(asImp, 'exporter');
+        const selectedCommodityLabel = selectedCommodity === 'all'
+          ? '全部产品'
+          : ENGLISH_TO_CHINESE[selectedCommodity] || selectedCommodity;
         
         return [
-          { label: selectedDataField === 'emissions' ? "出口隐含碳排放" : "出口量", value: selectedDataField === 'emissions' ? formatEmissionsByUnitCompact(expTotal, 'ton') : formatChineseQuantity(expTotal), type: 'metric' },
-          { label: selectedDataField === 'emissions' ? "进口隐含碳排放" : "进口量", value: selectedDataField === 'emissions' ? formatEmissionsByUnitCompact(impTotal, 'ton') : formatChineseQuantity(impTotal), type: 'metric' },
-          { label: "贸易伙伴数", value: JSON.stringify({ exportCount: asExp.length, importCount: asImp.length, exportPartners: expPartners, importPartners: impPartners, selectedDataField }), type: 'partners' },
+          { label: selectedDataField === 'emissions' ? "出口碳排放" : "出口量", value: selectedDataField === 'emissions' ? formatEmissionsByUnitCompact(expTotal, 'ton') : formatChineseQuantity(expTotal), type: 'metric' },
+          { label: selectedDataField === 'emissions' ? "进口碳排放" : "进口量", value: selectedDataField === 'emissions' ? formatEmissionsByUnitCompact(impTotal, 'ton') : formatChineseQuantity(impTotal), type: 'metric' },
+          {
+            label: "贸易伙伴数",
+            value: JSON.stringify({
+              tradeDirection,
+              selectedDataField,
+              viewMode,
+              selectedCommodity,
+              selectedCommodityLabel,
+              metricLabel: selectedDataField === 'emissions' ? '碳排放' : '出口量',
+              exportCount: expPartners.length,
+              importCount: impPartners.length,
+              exportPartners: expPartners,
+              importPartners: impPartners,
+            } satisfies PartnerPanelData),
+            type: 'partners',
+          },
         ];
       }
       default:
         return [{ label: "无数据", value: "当前表暂不支持展示" }];
     }
-  }, [selectedCountry, selectedYear, countryTable, productionDataAll, tradeDataAll, prodStructureDataAll, consStructureDataAll, exportStructureDataAll, allBilateralFlows, allBilateralFlowsAllYears, viewMode, formatChineseNumber, selectedDataField, selectedCommodity, selectedEmissionsUnit]);
+  }, [selectedCountry, selectedYear, countryTable, productionDataAll, tradeDataAll, prodStructureDataAll, consStructureDataAll, exportStructureDataAll, allBilateralFlows, allBilateralFlowsAllYears, viewMode, formatChineseNumber, selectedDataField, selectedCommodity, selectedEmissionsUnit, tradeDirection]);
 
   // ── Update flows only (for performance - doesn't redraw map base) ──
   const updateFlowsOnly = useCallback(() => {
@@ -2156,114 +2324,46 @@ export default function TradeMap() {
 
                 {partnerRows.map((row, i) => {
                   try {
-                    const partnerData = JSON.parse(row.value);
+                    const partnerData = JSON.parse(row.value) as PartnerPanelData;
+                    const showExport = partnerData.tradeDirection === 'both' || partnerData.tradeDirection === 'export';
+                    const showImport = partnerData.tradeDirection === 'both' || partnerData.tradeDirection === 'import';
+                    
+                    const formatPartnerMetric = (value: number) => {
+                      if (partnerData.selectedDataField === 'emissions') {
+                        // 将数值转换为万吨格式
+                        const normalized = value / 1000; // 从公斤转换为吨
+                        const inTenThousand = normalized / 10000;
+                        return inTenThousand.toFixed(1);
+                      }
+                      return formatChineseQuantity(value);
+                    };
+
+                    const exportData = partnerData.exportPartners.map((item, idx) => ({
+                      rank: idx + 1,
+                      country: item.countryName,
+                      flag: ISO3_TO_FLAG[item.countryCode] || '🌐',
+                      value: formatPartnerMetric(item.value),
+                      unit: partnerData.selectedDataField === 'emissions' ? '万吨' : '',
+                      percent: item.percentage,
+                    }));
+
+                    const importData = partnerData.importPartners.map((item, idx) => ({
+                      rank: idx + 1,
+                      country: item.countryName,
+                      flag: ISO3_TO_FLAG[item.countryCode] || '🌐',
+                      value: formatPartnerMetric(item.value),
+                      unit: partnerData.selectedDataField === 'emissions' ? '万吨' : '',
+                      percent: item.percentage,
+                    }));
+
                     return (
-                      <div key={i} className="group relative overflow-hidden rounded-[28px] border border-white/60 bg-gradient-to-br from-white/[0.95] via-white/[0.92] to-slate-50/[0.88] shadow-[0_20px_50px_-12px_rgba(15,23,42,0.08),0_8px_24px_rgba(15,23,42,0.04)] backdrop-blur-xl transition-all duration-500 hover:shadow-[0_25px_60px_-12px_rgba(15,23,42,0.12),0_10px_30px_rgba(15,23,42,0.06)] hover:border-white/80">
-                        
-                        <div className="absolute -top-20 -right-20 h-40 w-40 rounded-full bg-gradient-to-br from-sky-100/20 to-blue-100/15 blur-3xl transition-all duration-700 group-hover:scale-110 group-hover:from-sky-200/25"></div>
-                        <div className="absolute -bottom-16 -left-16 h-32 w-32 rounded-full bg-gradient-to-tr from-sky-100/20 to-cyan-100/15 blur-2xl transition-all duration-700 group-hover:scale-125 group-hover:from-sky-200/25"></div>
-
-                        <div className="relative z-10 p-5">
-                          <div className="mb-4 flex items-center gap-3">
-                            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-300 to-blue-400 shadow-md shadow-sky-300/20 transition-transform duration-300 group-hover:scale-105 group-hover:shadow-sky-400/30">
-                              <Share2 className="h-5 w-5 text-white" />
-                              <div className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white animate-pulse"></div>
-                            </div>
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2">
-                                <h3 className="text-xl font-bold tracking-tight text-gray-900">贸易伙伴</h3>
-                                <span className="inline-flex items-center justify-center rounded-full bg-[#0080ff]/10 px-2 py-0.5 font-mono text-sm font-bold text-[#0080ff]">{partnerData.exportCount + partnerData.importCount}</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-4">
-                            
-                            <div className="rounded-2xl border border-gray-100 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(247,250,255,0.92))] p-4 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
-                              <div className="flex items-center gap-3">
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-                                  <TrendingUp className="h-5 w-5" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-sm font-medium text-gray-500">出口</p>
-                                  <p className="mt-1 whitespace-nowrap text-[0.98rem] font-bold leading-tight text-gray-950 tabular-nums">{partnerData.exportCount}</p>
-                                </div>
-                              </div>
-
-                              <div className="mt-3 space-y-2">
-                                {partnerData.exportPartners.slice(0, 3).map((partner: AggFlow, idx: number) => {
-                                  const countryName = ISO3_TO_LABEL[partner.importer] || partner.importer;
-                                  const partnerValue = partnerData.selectedDataField === 'emissions' ? partner.totalEmissions : partner.totalQty;
-                                  const totalValue = partnerData.selectedDataField === 'emissions' 
-                                    ? partnerData.exportPartners.reduce((s, p) => s + p.totalEmissions, 0)
-                                    : partnerData.exportPartners.reduce((s, p) => s + p.totalQty, 0);
-                                  const pct = totalValue > 0 ? (partnerValue / totalValue) * 100 : 0;
-                                  return (
-                                    <div key={idx} className="rounded-xl bg-white/80 px-3 py-2 shadow-sm">
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-[14px] font-semibold text-gray-800 leading-tight">{countryName}</span>
-                                        <span className="ml-auto shrink-0 font-mono text-[12px] font-bold tabular-nums text-gray-700">
-                                          {partnerData.selectedDataField === 'emissions' 
-                                            ? formatEmissionsByUnitCompact(partner.totalEmissions, 'ton') 
-                                            : formatChineseQuantity(partner.totalQty)}
-                                        </span>
-                                      </div>
-                                      <div className="mt-1.5 flex items-center gap-2">
-                                        <div className="h-1.5 flex-1 rounded-full bg-gray-100 overflow-hidden">
-                                          <div className="h-full rounded-full bg-gradient-to-r from-pink-400 via-violet-500 to-cyan-500 transition-all duration-500" style={{ width: `${pct}%` }} />
-                                        </div>
-                                        <span className="shrink-0 tabular-nums text-[11px] font-black text-gray-600 tracking-wide">{pct.toFixed(1)}%</span>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                            <div className="rounded-2xl border border-gray-100 bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(247,250,255,0.92))] p-4 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
-                              <div className="flex items-center gap-3">
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-                                  <TrendingDown className="h-5 w-5" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-sm font-medium text-gray-500">进口</p>
-                                  <p className="mt-1 whitespace-nowrap text-[0.98rem] font-bold leading-tight text-gray-950 tabular-nums">{partnerData.importCount}</p>
-                                </div>
-                              </div>
-
-                              <div className="mt-3 space-y-2">
-                                {partnerData.importPartners.slice(0, 3).map((partner: AggFlow, idx: number) => {
-                                  const countryName = ISO3_TO_LABEL[partner.exporter] || partner.exporter;
-                                  const partnerValue = partnerData.selectedDataField === 'emissions' ? partner.totalEmissions : partner.totalQty;
-                                  const totalValue = partnerData.selectedDataField === 'emissions' 
-                                    ? partnerData.importPartners.reduce((s, p) => s + p.totalEmissions, 0)
-                                    : partnerData.importPartners.reduce((s, p) => s + p.totalQty, 0);
-                                  const pct = totalValue > 0 ? (partnerValue / totalValue) * 100 : 0;
-                                  return (
-                                    <div key={idx} className="rounded-xl bg-white/80 px-3 py-2 shadow-sm">
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-[14px] font-semibold text-gray-800 leading-tight">{countryName}</span>
-                                        <span className="ml-auto shrink-0 font-mono text-[12px] font-bold tabular-nums text-gray-700">
-                                          {partnerData.selectedDataField === 'emissions' 
-                                            ? formatEmissionsByUnitCompact(partner.totalEmissions, 'ton') 
-                                            : formatChineseQuantity(partner.totalQty)}
-                                        </span>
-                                      </div>
-                                      <div className="mt-1.5 flex items-center gap-2">
-                                        <div className="h-1.5 flex-1 rounded-full bg-gray-100 overflow-hidden">
-                                          <div className="h-full rounded-full bg-gradient-to-r from-pink-400 via-violet-500 to-cyan-500 transition-all duration-500" style={{ width: `${pct}%` }} />
-                                        </div>
-                                        <span className="shrink-0 tabular-nums text-[11px] font-black text-gray-600 tracking-wide">{pct.toFixed(1)}%</span>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                          </div>
-                        </div>
-                      </div>
+                      <TradePartnerPodium 
+                        key={i}
+                        exportData={exportData}
+                        importData={importData}
+                        showExport={showExport}
+                        showImport={showImport}
+                      />
                     );
                   } catch {
                     return null;

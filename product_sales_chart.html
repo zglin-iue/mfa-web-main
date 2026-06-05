@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>产品销量统计</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #fff;
+      padding: 32px 24px 24px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .chart-title {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 500;
+      color: #2c2c2a;
+      margin-bottom: 12px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #888;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .legend-line {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .legend-line-bar {
+      width: 18px;
+      height: 2px;
+      background: #c9a0a8;
+      border-radius: 2px;
+    }
+    .legend-line-dot {
+      width: 6px;
+      height: 6px;
+      background: #c9a0a8;
+      border-radius: 50%;
+      margin-left: -4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chart-title">产品销量统计</div>
+
+  <div class="chart-wrap">
+    <canvas id="salesChart"
+      role="img"
+      aria-label="产品销量统计组合图，1至6月产品A、B销量及利润率趋势">
+      产品A销量: 1200,1350,1100,1500,1420,1680；
+      产品B销量: 800,920,1050,1100,1250,1380；
+      利润率: 22.5%,24.8%,16.2%,26.5%,19.8%,29.3%
+    </canvas>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <span class="legend-box" style="background: linear-gradient(to top, rgba(160,220,210,0.3), rgba(100,195,185,0.9));"></span>
+      产品A销量
+    </div>
+    <div class="legend-item">
+      <span class="legend-box" style="background: linear-gradient(to top, rgba(250,200,200,0.3), rgba(230,130,140,0.85));"></span>
+      产品B销量
+    </div>
+    <div class="legend-item legend-line">
+      <span class="legend-line-bar"></span>
+      <span class="legend-line-dot"></span>
+      <span style="margin-left: 5px;">利润率(%)</span>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script>
+    const months  = ['1月','2月','3月','4月','5月','6月'];
+    const salesA  = [1200, 1350, 1100, 1500, 1420, 1680];
+    const salesB  = [800,  920,  1050, 1100, 1250, 1380];
+    const profit  = [22.5, 24.8, 16.2, 26.5, 19.8, 29.3];
+
+    /* 利润率映射到右轴坐标系（80~120范围内显示） */
+    const profitIndex = profit.map(v => 85 + (v / 30) * 30);
+
+    const canv = document.getElementById('salesChart');
+    const gCtx = canv.getContext('2d');
+
+    /* 渐变色 */
+    const gradA = gCtx.createLinearGradient(0, 0, 0, 300);
+    gradA.addColorStop(0,   'rgba(100,200,190,0.92)');
+    gradA.addColorStop(0.5, 'rgba(140,215,205,0.65)');
+    gradA.addColorStop(1,   'rgba(180,235,228,0.20)');
+
+    const gradB = gCtx.createLinearGradient(0, 0, 0, 300);
+    gradB.addColorStop(0,   'rgba(225,120,135,0.88)');
+    gradB.addColorStop(0.5, 'rgba(238,165,172,0.60)');
+    gradB.addColorStop(1,   'rgba(252,215,218,0.18)');
+
+    new Chart(canv, {
+      data: {
+        labels: months,
+        datasets: [
+          {
+            type: 'bar',
+            label: '产品A销量',
+            data: salesA,
+            backgroundColor: gradA,
+            borderWidth: 0,
+            borderRadius: 4,
+            yAxisID: 'yLeft',
+            order: 2,
+            barPercentage: 0.58,
+            categoryPercentage: 0.72
+          },
+          {
+            type: 'bar',
+            label: '产品B销量',
+            data: salesB,
+            backgroundColor: gradB,
+            borderWidth: 0,
+            borderRadius: 4,
+            yAxisID: 'yLeft',
+            order: 2,
+            barPercentage: 0.58,
+            categoryPercentage: 0.72
+          },
+          {
+            type: 'line',
+            label: '利润率(%)',
+            data: profitIndex,
+            borderColor: '#c9a0a8',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            pointRadius: 4.5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#c9a0a8',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            fill: false,
+            tension: 0.42,
+            yAxisID: 'yRight',
+            order: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 36, right: 14, bottom: 0, left: 6 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#fff',
+            titleColor: '#2c2c2a',
+            bodyColor: '#5f5e5a',
+            borderColor: 'rgba(0,0,0,0.09)',
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
+              label: ctx => {
+                if (ctx.datasetIndex === 2) return ` 利润率: ${profit[ctx.dataIndex]}%`;
+                return ` ${ctx.dataset.label}: ${ctx.parsed.y}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(0,0,0,0.05)', drawTicks: false },
+            ticks: { color: '#999', font: { size: 12 }, padding: 8, autoSkip: false },
+            border: { color: 'rgba(0,0,0,0.12)' }
+          },
+          yLeft: {
+            position: 'left',
+            min: 0,
+            max: 2100,
+            grid: { color: 'rgba(0,0,0,0.05)', drawTicks: false },
+            ticks: { color: '#999', font: { size: 11 }, padding: 6, stepSize: 500 },
+            border: { color: 'transparent' }
+          },
+          yRight: {
+            position: 'right',
+            min: 80,
+            max: 120,
+            grid: { drawOnChartArea: false, drawTicks: false },
+            ticks: { display: false },
+            border: { color: 'transparent' }
+          }
+        }
+      },
+      plugins: [{
+        id: 'floatLabels',
+        afterDraw(chart) {
+          const { ctx, scales: { yLeft, yRight, x } } = chart;
+          const step = x.getPixelForValue(1) - x.getPixelForValue(0);
+          ctx.save();
+
+          /* 产品A标签（柱左侧偏移） */
+          salesA.forEach((v, i) => {
+            const xPos = x.getPixelForValue(i) - step * 0.155;
+            const yPos = yLeft.getPixelForValue(v) - 9;
+            ctx.textAlign = 'center';
+            ctx.font = '11.5px sans-serif';
+            ctx.fillStyle = '#3aada0';
+            ctx.fillText(v, xPos, yPos);
+          });
+
+          /* 产品B标签（柱右侧偏移） */
+          salesB.forEach((v, i) => {
+            const xPos = x.getPixelForValue(i) + step * 0.155;
+            const yPos = yLeft.getPixelForValue(v) - 9;
+            ctx.textAlign = 'center';
+            ctx.font = '11.5px sans-serif';
+            ctx.fillStyle = '#d46070';
+            ctx.fillText(v, xPos, yPos);
+          });
+
+          /* 利润率标签（折线点上方） */
+          profit.forEach((v, i) => {
+            const xPos = x.getPixelForValue(i);
+            const yPos = yRight.getPixelForValue(profitIndex[i]) - 12;
+            ctx.textAlign = 'center';
+            ctx.font = '11.5px sans-serif';
+            ctx.fillStyle = '#b07880';
+            ctx.fillText(v.toFixed(2) + '%', xPos, yPos);
+          });
+
+          ctx.restore();
+        }
+      }]
+    });
+  </script>
+</body>
+</html>
