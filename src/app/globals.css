@@ -256,3 +256,82 @@ h1, h2, h3, h4, h5, h6 {
   contain: layout style paint;
   transform: translateZ(0);
 }
+
+/* ═══ Download Tool Form Styles ═══ */
+
+.form-input-field {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  background: white;
+  color: #1e293b;
+  transition: all 0.2s ease;
+  outline: none;
+}
+.form-input-field:focus {
+  border-color: #0080ff;
+  box-shadow: 0 0 0 3px rgba(0, 128, 255, 0.12);
+}
+.form-input-field:disabled {
+  background: #f8fafc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.dark .form-input-field {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+.dark .form-input-field:focus {
+  border-color: #0080ff;
+  box-shadow: 0 0 0 3px rgba(0, 128, 255, 0.15);
+}
+.dark .form-input-field:disabled {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.form-textarea-field {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  line-height: 1.6;
+  background: white;
+  color: #1e293b;
+  transition: all 0.2s ease;
+  outline: none;
+}
+.form-textarea-field:focus {
+  border-color: #0080ff;
+  box-shadow: 0 0 0 3px rgba(0, 128, 255, 0.12);
+}
+.form-textarea-field:disabled {
+  background: #f8fafc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.dark .form-textarea-field {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+.dark .form-textarea-field:focus {
+  border-color: #0080ff;
+  box-shadow: 0 0 0 3px rgba(0, 128, 255, 0.15);
+}
+.dark .form-textarea-field:disabled {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Animate-in utility */
+@keyframes slide-in-fade {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation: slide-in-fade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
