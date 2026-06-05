@@ -910,7 +910,7 @@ function AnnualTrendChart({
                     <span style="width:10px;height:10px;border-radius:3px;background:${item.color};display:inline-block"></span>
                     ${item.seriesName}
                   </span>
-                  <strong style="color:#0f172a;font-family:system-ui;font-size:14px">${compactValue(Number(item.value || 0))}吨</strong>
+                  <strong style="color:#0f172a;font-family:system-ui;font-size:14px">${compactValue(Number(item.value || 0))}</strong>
                 </div>`,
             )
             .join('');
@@ -993,7 +993,6 @@ function AnnualTrendChart({
         },
         {
           type: 'value',
-          name: '同比',
           nameTextStyle: {
             color: '#b48b94',
             fontSize: 11,
