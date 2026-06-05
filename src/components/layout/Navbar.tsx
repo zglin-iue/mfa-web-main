@@ -21,10 +21,10 @@ const navItems = [
   { href: '/', label: '总览', icon: Globe },
   { href: '/globe', label: '3D 地球', icon: Globe },
   { href: '/trade-map', label: '贸易地图', icon: Map },
-  { href: '/dashboard', label: '数据面板', icon: LayoutDashboard },
+  { href: '/download', label: '数据清洗', icon: Download },
   { href: '/world-data-panel', label: '世界数据面板', icon: Database },
   { href: '/orion-dashboard', label: 'Orion', icon: BarChart3 },
-  { href: '/download', label: '数据下载', icon: Download },
+  { href: '/dashboard', label: '数据面板', icon: LayoutDashboard },
 ];
 
 export default function Navbar() {
