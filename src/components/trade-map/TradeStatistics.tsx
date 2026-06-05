@@ -1087,11 +1087,11 @@ function AnnualTrendChart({
 
   const { latestYear, series } = trendData;
   const activeSeries = series.filter((item) => activeMetricKeys.includes(item.key));
-  const viewOptions: Array<{ key: TrendViewKey; label: string; Icon: typeof Factory }> = [
-    { key: 'production', label: '生产端', Icon: Factory },
-    { key: 'consumption', label: '消费端', Icon: ShoppingCart },
-    { key: 'exports', label: '出口', Icon: ArrowUpRight },
-    { key: 'imports', label: '进口', Icon: ArrowDownLeft },
+  const viewOptions: Array<{ key: TrendViewKey; label: string; Icon: typeof Factory; accent: string; accentSoft: string }> = [
+    { key: 'production', label: '生产端', Icon: Factory, accent: '#2563eb', accentSoft: 'rgba(37, 99, 235, 0.16)' },
+    { key: 'consumption', label: '消费端', Icon: ShoppingCart, accent: '#059669', accentSoft: 'rgba(5, 150, 105, 0.16)' },
+    { key: 'exports', label: '出口', Icon: ArrowUpRight, accent: '#d97706', accentSoft: 'rgba(217, 119, 6, 0.16)' },
+    { key: 'imports', label: '进口', Icon: ArrowDownLeft, accent: '#e11d48', accentSoft: 'rgba(225, 29, 72, 0.16)' },
   ];
 
   return (
@@ -1102,35 +1102,64 @@ function AnnualTrendChart({
         </div>
         <div className="min-w-0 flex-1">
           <h4 className="text-lg font-bold text-slate-900">年度碳排放趋势</h4>
-          <p className="mt-1 text-sm font-medium text-slate-500">
-            柱状为年度排放量，曲线为同比变化率，当前展示 {activeSeries.map((item) => item.name).join('、')}
-          </p>
-        </div>
-        <div className="rounded-full border border-slate-200/70 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 shadow-sm">
-          全球汇总 · 更新至 {latestYear} 年
         </div>
       </div>
 
-      <div className="mb-5 flex flex-wrap gap-2">
-        {viewOptions.map(({ key, label, Icon }) => {
-          const selected = activeView === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setActiveView(key)}
-              className={`group inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-bold transition-all duration-200 ${
-                selected
-                  ? 'border-slate-300 bg-slate-100 text-slate-900 shadow-[0_4px_12px_rgba(15,23,42,0.08)]'
-                  : 'border-slate-200 bg-white text-slate-600 shadow-sm hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950'
-              }`}
-              aria-pressed={selected}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{label}</span>
-            </button>
-          );
-        })}
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-[14px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(248,250,252,0.9),rgba(241,245,249,0.88))] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+          {viewOptions.slice(0, 2).map(({ key, label, Icon, accent, accentSoft }) => {
+            const selected = activeView === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setActiveView(key)}
+                className={`group relative inline-flex h-8 min-w-[64px] items-center justify-center rounded-[10px] px-3 text-[11px] font-semibold tracking-[0.01em] transition-all duration-200 ${
+                  selected
+                    ? 'text-slate-950'
+                    : 'text-slate-500 hover:bg-white/80 hover:text-slate-800'
+                }`}
+                style={selected ? {
+                  background: 'linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.94))',
+                  boxShadow: `0 1px 0 rgba(255,255,255,0.9) inset, 0 0 0 1px rgba(226,232,240,0.9), 0 10px 20px -14px ${accentSoft}`,
+                } : undefined}
+              >
+                <Icon
+                  className={`mr-1.5 h-3.5 w-3.5 transition-all duration-200 ${selected ? 'scale-100 opacity-100' : 'scale-85 opacity-60 group-hover:opacity-90'}`}
+                  style={{ color: accent }}
+                />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="inline-flex rounded-[14px] border border-slate-200/90 bg-[linear-gradient(180deg,rgba(248,250,252,0.9),rgba(241,245,249,0.88))] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+          {viewOptions.slice(2, 4).map(({ key, label, Icon, accent, accentSoft }) => {
+            const selected = activeView === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setActiveView(key)}
+                className={`group relative inline-flex h-8 min-w-[64px] items-center justify-center rounded-[10px] px-3 text-[11px] font-semibold tracking-[0.01em] transition-all duration-200 ${
+                  selected
+                    ? 'text-slate-950'
+                    : 'text-slate-500 hover:bg-white/80 hover:text-slate-800'
+                }`}
+                style={selected ? {
+                  background: 'linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.94))',
+                  boxShadow: `0 1px 0 rgba(255,255,255,0.9) inset, 0 0 0 1px rgba(226,232,240,0.9), 0 10px 20px -14px ${accentSoft}`,
+                } : undefined}
+              >
+                <Icon
+                  className={`mr-1.5 h-3.5 w-3.5 transition-all duration-200 ${selected ? 'scale-100 opacity-100' : 'scale-85 opacity-60 group-hover:opacity-90'}`}
+                  style={{ color: accent }}
+                />
+                {label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="rounded-[20px] border border-slate-100 bg-white p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
