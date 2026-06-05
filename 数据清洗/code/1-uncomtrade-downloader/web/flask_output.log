@@ -1,0 +1,4 @@
+Starting Comtrade Web Downloader...
+Open http://localhost:8080 in your browser
+ * Serving Flask app 'download_web'
+ * Debug mode: off

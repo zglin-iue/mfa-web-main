@@ -1,0 +1,197 @@
+﻿Country,M49,ISO2,ISO3
+Afghanistan,4,AF,AFG
+Angola,24,AO,AGO
+Albania,8,AL,ALB
+Andorra,20,AD,AND
+United Arab Emirates,784,AE,ARE
+Argentina,32,AR,ARG
+Armenia,51,AM,ARM
+Antigua and Barbuda,28,AG,ATG
+Australia,36,AU,AUS
+Austria,40,AT,AUT
+Azerbaijan,31,AZ,AZE
+Burundi,108,BI,BDI
+Belgium,56,BE,BEL
+Benin,204,BJ,BEN
+Burkina Faso,854,BF,BFA
+Bangladesh,50,BD,BGD
+Bulgaria,100,BG,BGR
+Bahrain,48,BH,BHR
+Bahamas,44,BS,BHS
+Bosnia and Herzegovina,70,BA,BIH
+Belarus,112,BY,BLR
+Belize,84,BZ,BLZ
+Bolivia,68,BO,BOL
+Brazil,76,BR,BRA
+Barbados,52,BB,BRB
+Brunei,96,BN,BRN
+Bhutan,64,BT,BTN
+Botswana,72,BW,BWA
+Central African Republic,140,CF,CAF
+Canada,124,CA,CAN
+Switzerland,757,CH,CHE
+Chile,152,CL,CHL
+China,156,CN,CHN
+Cote d'Ivoire,384,CI,CIV
+Cameroon,120,CM,CMR
+Democratic Republic of the Congo,180,CD,COD
+Congo,178,CG,COG
+Colombia,170,CO,COL
+Comoros,174,KM,COM
+Cabo Verde,132,CV,CPV
+Costa Rica,188,CR,CRI
+Cuba,192,CU,CUB
+Cyprus,196,CY,CYP
+Czechia,203,CZ,CZE
+Germany,276,DE,DEU
+Djibouti,262,DJ,DJI
+Dominica,212,DM,DMA
+Denmark,208,DK,DNK
+Dominican Republic,214,DO,DOM
+Algeria,12,DZ,DZA
+Ecuador,218,EC,ECU
+Egypt,818,EG,EGY
+Eritrea,232,ER,ERI
+Spain,724,ES,ESP
+Estonia,233,EE,EST
+Ethiopia,231,ET,ETH
+Finland,246,FI,FIN
+Fiji,242,FJ,FJI
+France,251,FR,FRA
+Micronesia (Federated States of),583,FM,FSM
+Gabon,266,GA,GAB
+United Kingdom,826,GB,GBR
+Georgia,268,GE,GEO
+Ghana,288,GH,GHA
+Guinea,324,GN,GIN
+Gambia,270,GM,GMB
+Guinea-Bissau,624,GW,GNB
+Equatorial Guinea,226,GQ,GNQ
+Greece,300,GR,GRC
+Grenada,308,GD,GRD
+Guatemala,320,GT,GTM
+Guyana,328,GY,GUY
+"China, Hong Kong Special Administrative Region",344,HK,HKG
+Honduras,340,HN,HND
+Croatia,191,HR,HRV
+Haiti,332,HT,HTI
+Hungary,348,HU,HUN
+Indonesia,360,ID,IDN
+India,699,IN,IND
+Ireland,372,IE,IRL
+Iran,364,IR,IRN
+Iraq,368,IQ,IRQ
+Iceland,352,IS,ISL
+Israel,376,IL,ISR
+Italy,380,IT,ITA
+Jamaica,388,JM,JAM
+Jordan,400,JO,JOR
+Japan,392,JP,JPN
+Kazakhstan,398,KZ,KAZ
+Kenya,404,KE,KEN
+Kyrgyzstan,417,KG,KGZ
+Cambodia,116,KH,KHM
+Kiribati,296,KI,KIR
+Saint Kitts and Nevis,659,KN,KNA
+South Korea,410,KR,KOR
+Kuwait,414,KW,KWT
+Lao People's Democratic Republic,418,LA,LAO
+Lebanon,422,LB,LBN
+Liberia,430,LR,LBR
+Libya,434,LY,LBY
+Saint Lucia,662,LC,LCA
+Sri Lanka,144,LK,LKA
+Lesotho,426,LS,LSO
+Lithuania,440,LT,LTU
+Luxembourg,442,LU,LUX
+Latvia,428,LV,LVA
+"China, Macao Special Administrative Region",446,MO,MAC
+Morocco,504,MA,MAR
+Monaco,492,MC,MCO
+Republic of Moldova,498,MD,MDA
+Madagascar,450,MG,MDG
+Maldives,462,MV,MDV
+Mexico,484,MX,MEX
+Marshell Islands,584,MH,MHL
+North Macedonia,807,MK,MKD
+Mali,466,ML,MLI
+Malta,470,MT,MLT
+Myanmar,104,MM,MMR
+Montenegro,499,ME,MNE
+Mongolia,496,MN,MNG
+Mozambique,508,MZ,MOZ
+Mauritania,478,MR,MRT
+Mauritius,480,MU,MUS
+Malawi,454,MW,MWI
+Malaysia,458,MY,MYS
+Namibia,516,,NAM
+Niger,562,NE,NER
+Nigeria,566,NG,NGA
+Nicaragua,558,NI,NIC
+Netherlands (Kingdom of the),528,NL,NLD
+Norway,579,NO,NOR
+Nepal,524,NP,NPL
+Nauru,520,NR,NRU
+New Zealand,554,NZ,NZL
+Oman,512,OM,OMN
+Pakistan,586,PK,PAK
+Panama,591,PA,PAN
+Peru,604,PE,PER
+Philippines,608,PH,PHL
+Palau,585,PW,PLW
+Papua New Guinea,598,PG,PNG
+Poland,616,PL,POL
+Democratic People's Republic of Korea,408,KP,PRK
+Portugal,620,PT,PRT
+Paraguay,600,PY,PRY
+State of Palestine,275,PS,PSE
+Qatar,634,QA,QAT
+Romania,642,RO,ROU
+Russian Federation,643,RU,RUS
+Rwanda,646,RW,RWA
+Saudi Arabia,682,SA,SAU
+Sudan,729,SD,SDN
+Senegal,686,SN,SEN
+Singapore,702,SG,SGP
+Solomon Islands,90,SB,SLB
+Sierra Leone,694,SL,SLE
+El Salvador,222,SV,SLV
+San Marino,674,SM,SMR
+Somalia,706,SO,SOM
+Serbia,688,RS,SRB
+South Sudan,728,SS,SSD
+Sao Tome and Principe,678,ST,STP
+Suriname,740,SR,SUR
+Slovakia,703,SK,SVK
+Slovenia,705,SI,SVN
+Sweden,752,SE,SWE
+Eswatini,748,SZ,SWZ
+Seychelles,690,SC,SYC
+Syrian Arab Republic,760,SY,SYR
+Chad,148,TD,TCD
+Togo,768,TG,TGO
+Thailand,764,TH,THA
+Tajikistan,762,TJ,TJK
+Turkmenistan,795,TM,TKM
+Timor-Leste,626,TL,TLS
+Tonga,776,TO,TON
+Trinidad and Tobago,780,TT,TTO
+Tunisia,788,TN,TUN
+Turkey,792,TR,TUR
+Tuvalu,798,TV,TUV
+United Republic of Tanzania,834,TZ,TZA
+Uganda,800,UG,UGA
+Ukraine,804,UA,UKR
+Uruguay,858,UY,URY
+United States,842,US,USA
+Uzbekistan,860,UZ,UZB
+Holy See,336,VA,VAT
+Saint Vincent and the Grenadines,670,VC,VCT
+Venezuela,862,VE,VEN
+Viet Nam,704,VN,VNM
+Vanuatu,548,VU,VUT
+Samoa,882,WS,WSM
+Yemen,887,YE,YEM
+South Africa,710,ZA,ZAF
+Zambia,894,ZM,ZMB
+Zimbabwe,716,ZW,ZWE
