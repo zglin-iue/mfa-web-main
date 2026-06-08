@@ -7,6 +7,7 @@ import {
   Globe,
   Calendar,
   HardDrive,
+  FolderOpen,
   Play,
   Server,
   Database,
@@ -138,6 +139,31 @@ export default function DownloadPage() {
     setLaunching(false);
   };
 
+  /* ── 选择输出目录 ── */
+  const [selectingDir, setSelectingDir] = useState(false);
+
+  const handleSelectDirectory = async () => {
+    setSelectingDir(true);
+    try {
+      const res = await fetch('/api/download/select-dir');
+      const data = await res.json();
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+      if (data.cancelled) {
+        return; // 用户取消了选择
+      }
+      if (data.path) {
+        setOutputDir(data.path);
+      }
+    } catch {
+      alert('打开目录选择器失败，请手动输入路径');
+    } finally {
+      setSelectingDir(false);
+    }
+  };
+
   /* ── 上传 CSV ── */
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -258,16 +284,8 @@ export default function DownloadPage() {
       <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/80 via-white to-white dark:from-[#0a1628] dark:via-[#0F172A] dark:to-[#0F172A]">
         <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_-20%,rgba(0,128,255,0.08),transparent),radial-gradient(40%_30%_at_80%_40%,rgba(139,0,255,0.06),transparent)] pointer-events-none" />
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 text-sm font-medium text-[#0080ff] mb-6">
-            <Download className="w-3.5 h-3.5" />
-            数据清洗工具
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            UN Comtrade 数据<span className="gradient-text">清洗下载器</span>
-          </h1>
-          <p className="text-base sm:text-lg text-gray-500 dark:text-gray-400 max-w-2xl mb-8 leading-relaxed">
-            一个高性能并行化的联合国 Comtrade 数据库数据下载工具。可按商品编码、国家和年份筛选下载双边贸易数据，并自动处理和标准化。
-          </p>
+
+
 
           <div className="flex flex-wrap gap-3">
             <button
@@ -285,28 +303,13 @@ export default function DownloadPage() {
               ) : (
                 <Play className="w-4 h-4" />
               )}
-              {toolOpen ? '收起工具面板' : '启动清洗工具'}
+              {toolOpen ? '收起工具面板' : '启动下载工具'}
             </button>
           </div>
         </div>
       </section>
 
-      {/* ═══ Stats ═══ */}
-      <section className="px-4 sm:px-6 -mt-4 relative z-10 mb-8">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
-          {features.map((f) => (
-            <div key={f.label} className="glow-card p-4 text-center">
-              <div className="flex justify-center mb-2">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${f.color}15` }}>
-                  <f.icon className="w-5 h-5" style={{ color: f.color }} />
-                </div>
-              </div>
-              <div className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-0.5">{f.label}</div>
-              <div className="text-sm font-bold text-gray-900 dark:text-white">{f.value}</div>
-            </div>
-          ))}
-        </div>
-      </section>
+
 
       {/* ═══ 内嵌工具面板 ═══ */}
       {toolOpen && (
@@ -384,14 +387,29 @@ export default function DownloadPage() {
                       icon={<HardDrive className="w-4 h-4" />}
                       color="#F59E0B"
                     >
-                      <input
-                        type="text"
-                        value={outputDir}
-                        onChange={(e) => setOutputDir(e.target.value)}
-                        placeholder=""
-                        disabled={running}
-                        className="form-input-field"
-                      />
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={outputDir}
+                          onChange={(e) => setOutputDir(e.target.value)}
+                          placeholder="点击右侧按钮选择目录..."
+                          disabled={running}
+                          className="form-input-field flex-1"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleSelectDirectory}
+                          disabled={running || selectingDir}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2332] text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/5 active:scale-[0.97] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {selectingDir ? (
+                            <div className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+                          ) : (
+                            <FolderOpen className="w-4 h-4 text-amber-500" />
+                          )}
+                          {selectingDir ? '选择中...' : '浏览'}
+                        </button>
+                      </div>
                     </FormField>
                   </div>
 
