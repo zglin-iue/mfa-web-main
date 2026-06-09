@@ -10,7 +10,7 @@ from pathlib import Path
 # ============================================================
 
 # 项目根目录: code/ 的上级目录
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # 脚本目录
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -19,10 +19,10 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_INPUT_DIR = PROJECT_ROOT / "output" / "1-download" / "sort_by_cmdCode"
 
 # 输出目录: 统一保存至 map 子目录
-DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "tempmap"
+DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "map"
 
 # 目标 cmdCode 列表文件
-DEFAULT_TARGET_FILE = PROJECT_ROOT / "code" / "配置文件" / "temp_cmdCode.csv"
+DEFAULT_TARGET_FILE = PROJECT_ROOT / "配置文件" / "all_unique_cmdCode.csv"
 
 
 # ============================================================
@@ -50,15 +50,6 @@ NA_UNIT_SENTINEL = -9999
 
 # CSV 分块读取大小
 DEFAULT_CHUNKSIZE = 500_000
-
-# 默认 SUV 查询年份范围
-DEFAULT_PERIOD_YEARS = range(2005, 2025)
-
-# 默认主输出文件名
-DEFAULT_MAPPING_FILENAME = "cmdCode_qtyUnitCode_mapping.csv"
-
-# SUV API 调用后的等待时间（秒）
-API_RATE_LIMIT_SECONDS = 0.3
 
 
 # ============================================================

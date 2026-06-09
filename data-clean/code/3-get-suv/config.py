@@ -13,12 +13,12 @@ DEFAULT_MAPPING_CSV = (
     PROJECT_ROOT
     / "code"
     / "2-cmdCode-qtyUnitCode"
-    / "tempmap"
+    / "map"
     / "cmdCode_qtyUnitCode_mapping.csv"
 )
-DEFAULT_CMDCODE_CSV = PROJECT_ROOT / "code" / "配置文件" / "temp_cmdCode.csv"
+DEFAULT_CMDCODE_CSV = PROJECT_ROOT / "code" / "配置文件" / "all_unique_cmdCode.csv"
 
-DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "tempsuv-map"
+DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "suv-map"
 DEFAULT_OUTPUT_FILENAME = "suv_summary.csv"
 DEFAULT_FAILED_LOG_FILENAME = "failed_cmdCodes_log.csv"
 

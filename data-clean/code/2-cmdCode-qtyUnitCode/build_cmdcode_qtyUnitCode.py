@@ -684,6 +684,8 @@ def main() -> int:
                         help="UN Comtrade API subscription key for SUV verification. "
                              "When provided, each candidate qtyUnitCode is verified by "
                              "calling comtradeapicall.getSUV() to confirm it returns data.")
+    parser.add_argument("--incremental", action="store_true",
+                        help="增量模式：跳过已有映射的 cmdCode，仅处理新增项")
     args = parser.parse_args()
 
     target_file = args.target_file or DEFAULT_TARGET_FILE
@@ -691,6 +693,32 @@ def main() -> int:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     target_codes = load_target_codes(target_file)
     print(f'已加载 {len(target_codes)} 个目标 cmdCode')
+
+    # ── 增量模式：加载已有映射，跳过已处理的 cmdCode ──
+    existing_rows: list[dict[str, Any]] = []
+    existing_codes: set[str] = set()
+    output_file = args.output_dir / DEFAULT_MAPPING_FILENAME
+
+    if args.incremental and output_file.exists():
+        with output_file.open("r", encoding="utf-8-sig") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                existing_rows.append(row)
+                code = row.get("cmdCode", "").strip()
+                if code:
+                    existing_codes.add(code)
+        print(f'[增量模式] 已有 {len(existing_codes)} 个 cmdCode 映射，将跳过')
+
+    # 从目标集合中移除已映射的 cmdCode
+    new_target_codes = target_codes - existing_codes
+    skipped = len(target_codes) - len(new_target_codes)
+    if skipped > 0:
+        print(f'[增量模式] 跳过 {skipped} 个已映射 cmdCode，剩余 {len(new_target_codes)} 个待处理')
+    target_codes = new_target_codes
+
+    if not target_codes:
+        print('[增量模式] 所有 cmdCode 均已有映射，无需处理')
+        return 0
 
     unit_by_code, hs_by_code, code_by_abbr = build_reference_maps(
         args.output_dir, args.refresh_official
@@ -732,13 +760,15 @@ def main() -> int:
 
     # write_csv(args.output_dir / "target_cmdCodes_from_demand_lists.csv", target_rows)
     output_file = args.output_dir / DEFAULT_MAPPING_FILENAME
-    write_csv(output_file, global_rows)
+    # 合并已有行和新行
+    merged_rows = existing_rows + global_rows
+    write_csv(output_file, merged_rows)
     # write_csv(args.output_dir / "cmdCode_year_qtyUnitCode_mapping.csv", year_rows)
     # write_csv(args.output_dir / "cmdCode_qtyUnitCode_observed_forms.csv", observed_form_rows)
     # write_csv(args.output_dir / "cmdCode_official_fallback_rows.csv", fallback_rows)
 
     print(f"\n主表已保存至: {output_file.resolve()}")
-    print(f"共处理 {len(global_rows)} 个 cmdCode，扫描 {total_rows:,} 行记录")
+    print(f"本批次新增 {len(global_rows)} 个 cmdCode，合计 {len(merged_rows)} 个，扫描 {total_rows:,} 行记录")
 
     # ── SUV API 验证失败记录日志 ──
     if suv_failed_records and args.api_key and HAS_COMTRADE_API:

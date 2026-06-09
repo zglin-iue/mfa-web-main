@@ -73,6 +73,25 @@ detailed_progress = {
     'year': None
 }
 
+def resolve_download_output_dir(selected_path: str) -> str:
+    raw_path = (selected_path or '').strip()
+    if not raw_path:
+        return OUTPUT_DIR
+
+    normalized = os.path.abspath(os.path.expanduser(raw_path))
+    parts = os.path.normpath(normalized).split(os.sep)
+    last = parts[-1] if parts else ''
+    prev = parts[-2] if len(parts) >= 2 else ''
+
+    if last == 'sort_by_cmdCode' and prev == '1-download':
+        return os.path.dirname(normalized)
+    if last == '1-download' and prev == 'output':
+        return normalized
+    if last == 'output':
+        return os.path.join(normalized, '1-download')
+    return os.path.join(normalized, 'output', '1-download')
+
+
 def parse_year_input(year_input: str) -> List[int]:
     """Parse year input string to list of years"""
     years = []
@@ -544,8 +563,7 @@ def start_download():
         countries = set([c.strip() for c in country_input.split(',') if c.strip()])
     
     # Create output directory if not exists
-    if not output_dir:
-        output_dir = OUTPUT_DIR
+    output_dir = resolve_download_output_dir(output_dir)
     
     os.makedirs(output_dir, exist_ok=True)
     with state_lock:

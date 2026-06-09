@@ -107,6 +107,7 @@ def build_suv_summary(
     out_path: Optional[str] = None,
     period: Optional[str] = None,
     api_key: Optional[str] = None,
+    incremental: bool = False,
 ) -> str:
     """
     批量获取 UN Comtrade SUV 数据并生成 suv_summary.csv。
@@ -115,6 +116,7 @@ def build_suv_summary(
       out_path: 输出 CSV 路径；默认写入当前目录下 suv-map/suv_summary.csv。
       period: Comtrade period 参数；默认使用 config.py 中的年份范围。
       api_key: API Key；默认使用 config.py 中的 DEFAULT_API_KEY。
+      incremental: 增量模式 — 跳过已有 SUV 数据的 cmdCode，仅获取新增项。
 
     返回：
       生成的 suv_summary.csv 路径。
@@ -141,6 +143,27 @@ def build_suv_summary(
         out_dir = out_path_obj.parent
 
     out_path = str(out_path_obj)
+
+    # ── 增量模式：加载已有 SUV 数据，跳过已处理的 cmdCode ──
+    existing_df: Optional[pd.DataFrame] = None
+    existing_codes: set[str] = set()
+
+    if incremental and out_path_obj.exists():
+        existing_df = pd.read_csv(out_path_obj, encoding="utf-8-sig")
+        if "source_cmdCode" in existing_df.columns:
+            existing_codes = set(existing_df["source_cmdCode"].dropna().astype(str).str.strip())
+        print(f"[增量模式] 已有 {len(existing_codes)} 个 cmdCode 的 SUV 数据，将跳过")
+
+    # 从待处理列表中移除已有的 cmdCode
+    original_count = len(cmd_codes)
+    cmd_codes = [c for c in cmd_codes if str(c) not in existing_codes]
+    skipped = original_count - len(cmd_codes)
+    if skipped > 0:
+        print(f"[增量模式] 跳过 {skipped} 个已有 SUV 的 cmdCode，剩余 {len(cmd_codes)} 个待获取")
+
+    if not cmd_codes:
+        print("[增量模式] 所有 cmdCode 均已有 SUV 数据，无需获取")
+        return out_path
 
     all_rows = []
     failed_codes: list[dict[str, Any]] = []
@@ -183,9 +206,17 @@ def build_suv_summary(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if all_rows:
-        result = pd.concat(all_rows, ignore_index=True)
+        new_result = pd.concat(all_rows, ignore_index=True)
+        # 合并已有数据和新数据
+        if existing_df is not None:
+            result = pd.concat([existing_df, new_result], ignore_index=True)
+        else:
+            result = new_result
         result.to_csv(out_path_obj, index=False, encoding="utf-8-sig")
-        print(f"\n完成! 共 {len(result)} 条记录, 保存至:\n  {out_path}")
+        print(f"\n完成! 新增 {len(new_result)} 条，合计 {len(result)} 条记录, 保存至:\n  {out_path}")
+    elif existing_df is not None:
+        # 没有新数据但有已有数据（增量模式全部跳过的情况已提前返回，此处为安全兜底）
+        print("\n未获取到新数据，保留已有映射文件。")
     else:
         print("\n未获取到任何数据。")
         raise RuntimeError("未获取到任何 SUV 数据，suv_summary.csv 未生成。")
@@ -205,4 +236,9 @@ def build_suv_summary(
 
 
 if __name__ == "__main__":
-    build_suv_summary()
+    import argparse
+    parser = argparse.ArgumentParser(description="批量获取 UN Comtrade SUV 数据")
+    parser.add_argument("--incremental", action="store_true",
+                        help="增量模式：跳过已有 SUV 数据的 cmdCode，仅获取新增项")
+    args = parser.parse_args()
+    build_suv_summary(incremental=args.incremental)

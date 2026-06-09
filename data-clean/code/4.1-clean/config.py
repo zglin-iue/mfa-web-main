@@ -1,5 +1,6 @@
 """配置模块 - 数据清洗脚本的路径、API 与规则参数。"""
 
+import os
 from pathlib import Path
 
 # =========================================================================
@@ -9,18 +10,21 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent.parent
 
-DATA_DIR = PROJECT_ROOT / "output" / "1-download" / "sort_by_cmdCode"
-OUTPUT_DIR = PROJECT_ROOT / "output" / "4-clean"
+# 支持通过环境变量 DATA_CLEAN_OUTPUT_ROOT 覆盖 output 目录
+_OUTPUT_ROOT = Path(os.environ.get("DATA_CLEAN_OUTPUT_ROOT", str(PROJECT_ROOT / "output")))
+
+DATA_DIR = _OUTPUT_ROOT / "1-download" / "sort_by_cmdCode"
+OUTPUT_DIR = _OUTPUT_ROOT / "4-clean"
 RELIABILITY_CACHE_FILE = SCRIPT_DIR / "country_reliability.csv"
 
-SUV_FILE = PROJECT_ROOT / "code" / "3-get-suv" / "tempsuv-map" / "suv_summary.csv"
+SUV_FILE = PROJECT_ROOT / "code" / "3-get-suv" / "suv-map" / "suv_summary.csv"
 GET_SUV_SCRIPT = PROJECT_ROOT / "code" / "3-get-suv" / "getSUV_functional.py"
 CONVERSION_DIR = PROJECT_ROOT / "code" / "6-hs-conversion" / "conversion_weights"
 QTY_UNIT_MAPPING_FILE = (
     PROJECT_ROOT
     / "code"
     / "2-cmdCode-qtyUnitCode"
-    / "tempmap"
+    / "map"
     / "cmdCode_qtyUnitCode_mapping.csv"
 )
 
