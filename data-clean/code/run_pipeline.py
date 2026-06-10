@@ -45,7 +45,8 @@ PIPELINE_STEPS: list[dict[str, Any]] = [
         "id": 2,
         "name": "建立单位价值映射 (SUV)",
         "script": "3-get-suv/getSUV_functional.py",
-        "arg_template": ["--incremental"],
+        "arg_template": ["--input-dir", "{output_root}/1-download/sort_by_cmdCode",
+                         "--incremental"],
         "env_var": False,
     },
     {

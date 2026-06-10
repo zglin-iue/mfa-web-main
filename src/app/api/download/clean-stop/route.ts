@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { readFileSync, existsSync, unlinkSync } from 'fs';
+import { readFileSync, existsSync, unlinkSync, writeFileSync } from 'fs';
 
 const PID_FILE = '/tmp/data-clean-pipeline.pid';
+const STATUS_FILE = '/tmp/data-clean-pipeline-status.json';
 
 export async function POST() {
   try {
@@ -16,6 +17,23 @@ export async function POST() {
         }
       }
       try { unlinkSync(PID_FILE); } catch {}
+    }
+
+    // 将状态文件标记为 stopped，使前端轮询能立即检测到已停止
+    const stoppedStatus = {
+      status: 'stopped',
+      current_step: 0,
+      total_steps: 0,
+      step_name: '',
+      progress: 0,
+      message: '已停止',
+      output_root: '',
+      error: null,
+    };
+    try {
+      writeFileSync(STATUS_FILE, JSON.stringify(stoppedStatus), 'utf-8');
+    } catch {
+      // 忽略写入失败
     }
 
     return NextResponse.json({ ok: true });

@@ -336,6 +336,9 @@ h1, h2, h3, h4, h5, h6 {
   transition: all 0.2s ease;
   outline: none;
 }
+.form-input-field::placeholder {
+  color: #6b7280;
+}
 .form-input-field:focus {
   border-color: #0080ff;
   box-shadow: 0 0 0 3px rgba(0, 128, 255, 0.12);
@@ -350,6 +353,9 @@ h1, h2, h3, h4, h5, h6 {
   border-color: rgba(255, 255, 255, 0.08);
   color: #e2e8f0;
 }
+.dark .form-input-field::placeholder {
+  color: #9ca3af;
+}
 .dark .form-input-field:focus {
   border-color: #0080ff;
   box-shadow: 0 0 0 3px rgba(0, 128, 255, 0.15);
@@ -357,6 +363,7 @@ h1, h2, h3, h4, h5, h6 {
 .dark .form-input-field:disabled {
   background: rgba(255, 255, 255, 0.02);
 }
+
 
 .form-textarea-field {
   width: 100%;

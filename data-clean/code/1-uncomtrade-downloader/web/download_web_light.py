@@ -108,7 +108,9 @@ def parse_cmd_code_input(cmd_input: str) -> List[str]:
     codes = []
     if not cmd_input:
         return codes
-    for code in cmd_input.split(','):
+
+    # 支持逗号、分号、空格、制表符和换行分隔，兼容手动逐行输入。
+    for code in re.split(r'[\s,;，；]+', cmd_input):
         code = code.strip()
         if code:
             if code.endswith('.0'):
@@ -308,7 +310,11 @@ def download_worker(
             add_log(f'国家筛选后: {len(valid_iso3)} 个国家')
 
         cmd_list = sorted(hs_set)
-        cmd_chunks = chunk_list(cmd_list, 20)
+
+        # 少量编码时逐个查询，前端进度可以更直观地显示为 x/N；
+        # 大批量时仍保留 20 个一组，避免请求数暴增。
+        cmd_chunk_size = 1 if len(cmd_list) <= 5 else 20
+        cmd_chunks = chunk_list(cmd_list, cmd_chunk_size)
         year_chunks = chunk_list(years, 5)
         total_queries = len(year_chunks) * len(cmd_chunks)
         query_count = 0
@@ -316,6 +322,11 @@ def download_worker(
 
         with state_lock:
             download_progress['queries_total'] = total_queries
+
+        if cmd_chunk_size == 1:
+            add_log('小批量模式：按单个 cmdCode 逐个查询，下载进度将按编码数量推进')
+        else:
+            add_log(f'批量模式：每次查询合并 {cmd_chunk_size} 个 cmdCode')
 
         os.makedirs(output_dir, exist_ok=True)
 

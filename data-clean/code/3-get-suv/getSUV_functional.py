@@ -1,9 +1,11 @@
 """批量获取 UN Comtrade SUV (Standard Unit Values) 数据。
 
-从 all_unique_cmdCode.csv 读取所有 cmdCode，
-根据 cmdCode_qtyUnitCode_mapping.csv 中的 recommended_qtyUnitCode 和 observed_units_json
-确定每个 cmdCode 的 qtyUnitCode 优先级，按优先级尝试获取 SUV 数据，
-每个 cmdCode 一次性请求 2005-2025 全部年份，最终汇总输出 CSV 至 suv-map 目录。
+默认从 all_unique_cmdCode.csv 读取所有 cmdCode；也支持从按 cmdCode
+分类的输入目录中直接读取文件名作为 cmdCode。
+根据 cmdCode_qtyUnitCode_mapping.csv 中的 recommended_qtyUnitCode 和
+observed_units_json 确定每个 cmdCode 的 qtyUnitCode 优先级，按优先级
+尝试获取 SUV 数据，每个 cmdCode 一次性请求 2005-2025 全部年份，
+最终汇总输出 CSV 至 suv-map 目录。
 
 本文件同时支持两种用法：
 1. 作为脚本直接运行：python getSUV_functional.py
@@ -41,7 +43,7 @@ def _normalize_cmd_code_token(value: Any) -> str:
     return text.zfill(6) if text.isdigit() and len(text) <= 6 else text
 
 
-def check_required_files() -> bool:
+def check_required_files(input_dir: Optional[Path] = None) -> bool:
     missing = []
     if not DEFAULT_MAPPING_CSV.exists():
         missing.append(
@@ -49,7 +51,7 @@ def check_required_files() -> bool:
             f"    路径: {DEFAULT_MAPPING_CSV}\n"
             f"    用途: 存储每个 cmdCode 的推荐计量单位和历史计量单位数据"
         )
-    if not DEFAULT_CMDCODE_CSV.exists():
+    if input_dir is None and not DEFAULT_CMDCODE_CSV.exists():
         missing.append(
             f"  - all_unique_cmdCode.csv\n"
             f"    路径: {DEFAULT_CMDCODE_CSV}\n"
@@ -64,6 +66,37 @@ def check_required_files() -> bool:
         print("=" * 60)
         return False
     return True
+
+
+def load_cmd_codes(input_dir: Optional[Path] = None) -> list[str]:
+    if input_dir is not None:
+        if not input_dir.exists():
+            raise FileNotFoundError(f"输入目录不存在: {input_dir}")
+
+        cmd_codes = sorted(
+            {
+                normalized
+                for fp in input_dir.glob("*.csv")
+                if not fp.name.startswith("._")
+                for normalized in [_normalize_cmd_code_token(fp.stem)]
+                if normalized
+            }
+        )
+        if not cmd_codes:
+            raise FileNotFoundError(f"输入目录中未找到可用的 cmdCode CSV 文件: {input_dir}")
+        print(f"从输入目录提取 {len(cmd_codes)} 个唯一 cmdCode")
+        print(f"输入目录: {input_dir}")
+        return cmd_codes
+
+    df_cmd = pd.read_csv(DEFAULT_CMDCODE_CSV)
+    return sorted(
+        {
+            normalized
+            for value in df_cmd["cmdCode"].dropna().unique()
+            for normalized in [_normalize_cmd_code_token(value)]
+            if normalized
+        }
+    )
 
 
 def load_cmdcode_priorities() -> dict[str, list[int]]:
@@ -118,6 +151,7 @@ def build_suv_summary(
     period: Optional[str] = None,
     api_key: Optional[str] = None,
     incremental: bool = False,
+    input_dir: Optional[str] = None,
 ) -> str:
     """
     批量获取 UN Comtrade SUV 数据并生成 suv_summary.csv。
@@ -127,23 +161,19 @@ def build_suv_summary(
       period: Comtrade period 参数；默认使用 config.py 中的年份范围。
       api_key: API Key；默认使用 config.py 中的 DEFAULT_API_KEY。
       incremental: 增量模式 — 跳过已有 SUV 数据的 cmdCode，仅获取新增项。
+      input_dir: 可选；按 cmdCode 分类的目录，优先从目录文件名提取 cmdCode。
 
     返回：
       生成的 suv_summary.csv 路径。
     """
-    if not check_required_files():
+    input_dir_path = Path(input_dir).resolve() if input_dir else None
+
+    if not check_required_files(input_dir=input_dir_path):
         raise FileNotFoundError("缺少 getSUV_functional.py 运行所需配置文件，无法生成 SUV 表。")
 
-    df_cmd = pd.read_csv(DEFAULT_CMDCODE_CSV)
-    cmd_codes = sorted(df_cmd["cmdCode"].dropna().unique())
+    cmd_codes = load_cmd_codes(input_dir=input_dir_path)
     print(f"共提取 {len(cmd_codes)} 个唯一 cmdCode")
     print(f"代码列表: {cmd_codes[:20]}{'...' if len(cmd_codes) > 20 else ''}")
-
-    cmd_priorities = load_cmdcode_priorities()
-    print(f"\n已加载 {len(cmd_priorities)} 个 cmdCode 的 qtyUnitCode 优先级配置")
-
-    period_arg = period or ",".join(str(y) for y in DEFAULT_PERIOD_YEARS)
-    subscription_key = api_key or DEFAULT_API_KEY
 
     if out_path is None:
         out_dir = DEFAULT_OUTPUT_DIR
@@ -161,13 +191,25 @@ def build_suv_summary(
     if incremental and out_path_obj.exists():
         existing_df = pd.read_csv(out_path_obj, encoding="utf-8-sig", dtype=str)
         if "source_cmdCode" in existing_df.columns:
-            # 归一化: 去除浮点后缀 ".0" 并补齐 6 位
             existing_codes = {
                 _normalize_cmd_code_token(c)
                 for c in existing_df["source_cmdCode"].dropna().astype(str).str.strip()
                 if c
             }
         print(f"[增量模式] 已有 {len(existing_codes)} 个 cmdCode 的 SUV 数据，将跳过")
+
+        # 快速检测：如果所有 cmdCode 都已有数据，立即返回，跳过耗时的优先级加载
+        required_codes = {_normalize_cmd_code_token(str(c)) for c in cmd_codes}
+        if required_codes.issubset(existing_codes):
+            print("[增量模式] 所有 cmdCode 均已有 SUV 数据，无需获取，跳过优先级加载")
+            return out_path
+
+    # 仅在有 cmdCode 需要获取时才加载优先级（耗时操作）
+    cmd_priorities = load_cmdcode_priorities()
+    print(f"\n已加载 {len(cmd_priorities)} 个 cmdCode 的 qtyUnitCode 优先级配置")
+
+    period_arg = period or ",".join(str(y) for y in DEFAULT_PERIOD_YEARS)
+    subscription_key = api_key or DEFAULT_API_KEY
 
     # 从待处理列表中移除已有的 cmdCode（用归一化后的字符串比较）
     original_count = len(cmd_codes)
@@ -253,7 +295,12 @@ def build_suv_summary(
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="批量获取 UN Comtrade SUV 数据")
+    parser.add_argument("--input-dir", type=Path,
+                        help="按 cmdCode 分类的输入目录；若提供，则从目录文件名提取 cmdCode")
     parser.add_argument("--incremental", action="store_true",
                         help="增量模式：跳过已有 SUV 数据的 cmdCode，仅获取新增项")
     args = parser.parse_args()
-    build_suv_summary(incremental=args.incremental)
+    build_suv_summary(
+        incremental=args.incremental,
+        input_dir=str(args.input_dir) if args.input_dir else None,
+    )

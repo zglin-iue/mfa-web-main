@@ -1,3 +1,30 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:39c85c2a365bbf9007aa14b44ad405a35d1ea92804d6551287950d2b36d88495
-size 749
+{
+  "name": "orion-world-statistics-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "d3-geo": "latest",
+    "framer-motion": "latest",
+    "lucide-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "topojson-client": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "world-atlas": "latest"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "latest",
+    "@types/geojson": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/topojson-client": "latest"
+  }
+}

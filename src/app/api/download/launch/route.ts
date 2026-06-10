@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { spawn } from 'child_process';
+import { execSync, spawn } from 'child_process';
 import path from 'path';
 
 const SCRIPT_PATH = path.resolve(
@@ -9,6 +9,26 @@ const SCRIPT_PATH = path.resolve(
 const FLASK_URL = 'http://127.0.0.1:8081';
 
 let processRef: ReturnType<typeof spawn> | null = null;
+
+function killProcessOnPort(port: number) {
+  try {
+    const output = execSync(`lsof -ti tcp:${port}`, {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).toString().trim();
+
+    if (!output) return;
+
+    for (const pidText of output.split('\n')) {
+      const pid = Number(pidText.trim());
+      if (!Number.isFinite(pid)) continue;
+      try {
+        process.kill(pid, 'SIGTERM');
+      } catch { /* ignore */ }
+    }
+  } catch {
+    // 端口未被占用或 lsof 不可用时忽略
+  }
+}
 
 export async function POST() {
   // 如果已有进程在运行，先杀掉再重启（确保代码变更生效）
@@ -20,6 +40,10 @@ export async function POST() {
     // 等待端口释放
     await new Promise((r) => setTimeout(r, 500));
   }
+
+  // 兜底清理 8081 上的旧 Flask 进程，避免页面继续连到旧版本后端。
+  killProcessOnPort(8081);
+  await new Promise((r) => setTimeout(r, 300));
 
   try {
     processRef = spawn('python3', [SCRIPT_PATH], {
