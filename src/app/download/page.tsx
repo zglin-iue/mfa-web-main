@@ -44,6 +44,7 @@ export default function DownloadPage() {
   const [cmdCodes, setCmdCodes] = useState('');
   const [countries, setCountries] = useState('');
   const [outputDir, setOutputDir] = useState('');
+  const [uploadingCountries, setUploadingCountries] = useState(false);
 
   /* ── 运行状态 ── */
   const [running, setRunning] = useState(false);
@@ -125,6 +126,59 @@ export default function DownloadPage() {
     }
     setUploading(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  /* ── 上传国家代码 CSV ── */
+  const handleCountryCodeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCountries(true);
+    try {
+      // 前端解析CSV文件
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const text = event.target?.result as string;
+        // 解析CSV内容，支持各种格式
+        const lines = text.split('\n').filter(line => line.trim());
+        const countryCodes: string[] = [];
+        
+        lines.forEach(line => {
+          // 处理CSV行，支持逗号、制表符分隔
+          const parts = line.split(/[,\t]/).map(part => part.trim());
+          // 提取国家代码（通常是3位字母代码）
+          parts.forEach(part => {
+            if (/^[A-Z]{3}$/.test(part)) {
+              countryCodes.push(part);
+            } else if (/^[A-Z]{2}$/.test(part)) {
+              // 2位代码转换为3位（简化处理）
+              const mapping: {[key: string]: string} = {
+                'CN': 'CHN', 'US': 'USA', 'JP': 'JPN', 'GB': 'GBR',
+                'DE': 'DEU', 'FR': 'FRA', 'IT': 'ITA', 'ES': 'ESP'
+              };
+              if (mapping[part]) {
+                countryCodes.push(mapping[part]);
+              }
+            }
+          });
+        });
+        
+        if (countryCodes.length > 0) {
+          const uniqueCodes = [...new Set(countryCodes)];
+          const codeString = uniqueCodes.join(', ');
+          setCountries((prev) => (prev ? prev + ', ' + codeString : codeString));
+          alert(`成功解析 ${uniqueCodes.length} 个国家代码`);
+        } else {
+          alert('未找到有效的国家代码');
+        }
+      };
+      reader.readAsText(file);
+    } catch {
+      alert('上传解析失败');
+    } finally {
+      setUploadingCountries(false);
+      // 重置文件输入
+      if (e.target) e.target.value = '';
+    }
   };
 
   /* ── 确保 Flask 服务已启动 ── */
@@ -527,14 +581,38 @@ export default function DownloadPage() {
                     icon={<Globe className="w-4 h-4" />}
                     color="#8b00ff"
                   >
-                    <input
-                      type="text"
-                      value={countries}
-                      onChange={(e) => setCountries(e.target.value)}
-                      placeholder="例如：CHN"
-                      disabled={running}
-                      className="form-input-field"
-                    />
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="text"
+                        value={countries}
+                        onChange={(e) => setCountries(e.target.value)}
+                        placeholder="例如：CHN"
+                        disabled={running}
+                        className="form-input-field flex-1"
+                      />
+                      <label
+                        className="group relative flex h-11 items-center justify-center gap-1.5 px-3 py-0 cursor-pointer text-center text-gray-500 dark:text-gray-400 hover:border-[#0080ff] hover:text-[#0080ff] border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2332] rounded-lg transition-all"
+                      >
+                        <input
+                          type="file"
+                          accept=".csv"
+                          onChange={handleCountryCodeUpload}
+                          disabled={running || uploadingCountries}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        {uploadingCountries ? (
+                          <>
+                            <div className="w-3.5 h-3.5 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                            <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">解析中</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 transition-colors group-hover:text-[#0080ff]" />
+                            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 transition-colors group-hover:text-[#0080ff]">上传 CSV</span>
+                          </>
+                        )}
+                      </label>
+                    </div>
                   </FormField>
 
                   <FormField
