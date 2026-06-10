@@ -474,31 +474,52 @@ export default function DownloadPage() {
                     </FormField>
                   </div>
 
-                  {/* 右列第三行：上传区，固定在商品编码下方 */}
+                  {/* 右列第三行：上传区和开始下载按钮 */}
                   <div className="lg:col-start-2 lg:row-start-3 pt-[1.875rem]">
-                    <label
-                      className="form-input-field group relative flex h-11 items-center justify-center gap-2 py-0 cursor-pointer text-center text-gray-500 dark:text-gray-400 hover:border-[#0080ff] hover:text-[#0080ff]"
-                    >
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".csv"
-                        onChange={handleUpload}
-                        disabled={running || uploading}
-                        className="absolute inset-0 opacity-0 cursor-pointer"
-                      />
-                      {uploading ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                          <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">解析中...</span>
-                        </>
+                    <div className="flex items-center gap-3">
+                      <label
+                        className="form-input-field group relative flex h-11 flex-1 items-center justify-center gap-2 py-0 cursor-pointer text-center text-gray-500 dark:text-gray-400 hover:border-[#0080ff] hover:text-[#0080ff]"
+                      >
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept=".csv"
+                          onChange={handleUpload}
+                          disabled={running || uploading}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        {uploading ? (
+                          <>
+                            <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                            <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">解析中...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="w-4 h-4 text-gray-500 dark:text-gray-400 transition-colors group-hover:text-[#0080ff]" />
+                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400 transition-colors group-hover:text-[#0080ff]">点击上传 HSCode</span>
+                          </>
+                        )}
+                      </label>
+                      
+                      {/* 开始下载按钮 */}
+                      {!running ? (
+                        <button
+                          onClick={handleStart}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-gray-300/70 dark:border-white/15 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-gray-900/20"
+                        >
+                          <Play className="w-4 h-4" />
+                          开始下载
+                        </button>
                       ) : (
-                        <>
-                          <Upload className="w-4 h-4 text-gray-500 dark:text-gray-400 transition-colors group-hover:text-[#0080ff]" />
-                          <span className="text-sm font-medium text-gray-500 dark:text-gray-400 transition-colors group-hover:text-[#0080ff]">点击上传 CSV 文件自动填入编码</span>
-                        </>
+                        <button
+                          onClick={handleStop}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-red-300/60 dark:border-red-400/30 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-red-500 hover:text-white hover:border-red-500 active:scale-[0.96] transition-all cursor-pointer shadow-sm"
+                        >
+                          <Square className="w-3.5 h-3.5" />
+                          停止
+                        </button>
                       )}
-                    </label>
+                    </div>
                   </div>
 
                   <FormField
@@ -549,27 +570,7 @@ export default function DownloadPage() {
                   </FormField>
                 </div>
 
-                {/* 操作按钮行 */}
-                <div className="flex items-center justify-end gap-3 mb-6">
-                  {!running ? (
-                    <button
-                      onClick={handleStart}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-gray-300/70 dark:border-white/15 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-gray-900/20"
-                    >
-                      <Play className="w-4 h-4" />
-                      开始下载
-                    </button>
-                  ) : (
-                    <button
-                      onClick={handleStop}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-red-300/60 dark:border-red-400/30 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-red-500 hover:text-white hover:border-red-500 active:scale-[0.96] transition-all cursor-pointer shadow-sm"
-                    >
-                      <Square className="w-3.5 h-3.5" />
-                      停止
-                    </button>
-                  )}
 
-                </div>
 
                 {/* ═══ 进度区域 ═══ */}
                 {(running || isDone || isError || isStopped) && (
@@ -711,48 +712,48 @@ export default function DownloadPage() {
                       </span>
                       清洗目录
                     </label>
-                    <label
-                      className="form-input-field group relative flex h-11 items-center justify-center gap-2 py-0 cursor-pointer text-center text-gray-500 dark:text-gray-400 hover:border-[#0080ff] hover:text-[#0080ff]"
-                    >
-                      <input
-                        type="text"
-                        value={cleanOutputDir}
-                        onChange={(e) => setCleanOutputDir(e.target.value)}
-                        placeholder={outputDir || '点击选择'}
-                        disabled={cleanRunning}
-                        onClick={handleCleanSelectDir}
-                        readOnly
-                        className="absolute inset-0 opacity-0 cursor-pointer"
-                      />
-                      {cleanSelectingDir ? (
-                        <> 
-                          <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                          <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">选择中...</span>
-                        </>
-                      ) : cleanOutputDir || outputDir ? (
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">{cleanOutputDir || outputDir}</span>
-                      ) : (
-                        <span className="text-sm font-medium text-gray-500 dark:text-gray-400 transition-colors group-hover:text-[#0080ff]">点击选择</span>
+                    
+                    {/* 目录选择和开始按钮同一行 */}
+                    <div className="flex items-center gap-3">
+                      <label
+                        className="form-input-field group relative flex h-11 flex-1 items-center justify-center gap-2 py-0 cursor-pointer text-center text-gray-500 dark:text-gray-400 hover:border-[#0080ff] hover:text-[#0080ff]"
+                      >
+                        <input
+                          type="text"
+                          value={cleanOutputDir}
+                          onChange={(e) => setCleanOutputDir(e.target.value)}
+                          placeholder={outputDir || '点击选择'}
+                          disabled={cleanRunning}
+                          onClick={handleCleanSelectDir}
+                          readOnly
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                        />
+                        {cleanSelectingDir ? (
+                          <> 
+                            <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                            <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">选择中...</span>
+                          </>
+                        ) : cleanOutputDir || outputDir ? (
+                          <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">{cleanOutputDir || outputDir}</span>
+                        ) : (
+                          <span className="text-sm font-medium text-gray-500 dark:text-gray-400 transition-colors group-hover:text-[#0080ff]">点击选择</span>
+                        )}
+                      </label>
+                      
+                      {/* 开始清洗按钮 */}
+                      {cleanProgress.status === 'idle' && (
+                        <button
+                          onClick={handleCleanStart}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-gray-300/70 dark:border-white/15 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-gray-900/20"
+                        >
+                          <Play className="w-4 h-4" />
+                          开始清洗
+                        </button>
                       )}
-                    </label>
-
-                </div>
-
-                {/* ═══ 空闲状态：开始按钮 ═══ */}
-                {cleanProgress.status === 'idle' && (
-                  <div className="flex items-center justify-end gap-3 mb-6">
-                    <button
-                      onClick={handleCleanStart}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-gray-300/70 dark:border-white/15 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-gray-900/20"
-                    >
-                      <Play className="w-4 h-4" />
-                      开始清洗
-                    </button>
+                    </div>
                   </div>
-                )}
 
-
-
+                {/* ═══ 非空闲状态：进度显示 ═══ */}
                 {(cleanRunning || cleanProgress.status === 'completed' || cleanProgress.status === 'error' || cleanProgress.status === 'stopped') && cleanProgress.status !== 'idle' && (
                   <div className="mt-6 space-y-6">
                     <style>{`
