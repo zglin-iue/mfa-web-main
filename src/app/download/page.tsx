@@ -2,104 +2,22 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
-  Download,
-  FileSpreadsheet,
   Globe,
   Calendar,
   HardDrive,
   FolderOpen,
   Play,
-  Server,
   Database,
-  ArrowRight,
   CheckCircle2,
-  Settings,
   FileJson,
   Upload,
-  X,
   Square,
   Terminal,
   AlertCircle,
-  Sparkles,
-  Shield,
   Pause,
   RotateCcw,
-  Zap,
+  Loader2,
 } from 'lucide-react';
-
-/* ── 数据定义 ─────────────────────────────────────── */
-
-const steps = [
-  {
-    icon: Database,
-    title: '建立数量单位映射',
-    description: '为每个商品编码建立 qtyUnitCode 映射表，解决原始数据中单位代码缺失的问题。',
-    color: '#22C55E',
-  },
-  {
-    icon: Settings,
-    title: '建立单位价值映射',
-    description: '计算每个商品编码的标准单位价值(suv)，用于异常值检测、修复和缺失值预测。',
-    color: '#F59E0B',
-  },
-  {
-    icon: Sparkles,
-    title: '数据清洗',
-    description: '使用镜像法和 suv 法检测原始数据中的异常值和缺失值，进行初步数据清理。',
-    color: '#EC4899',
-  },
-  {
-    icon: Server,
-    title: '分层回退插补',
-    description: '基于分层回退比值估算的多级 donor pool 插补方法，解决剩余的 0 值和空值字段。',
-    color: '#14B8A6',
-  },
-  {
-    icon: RotateCcw,
-    title: '清理再进出口',
-    description: '清洗和处理 re-import 和 re-export 数据，确保贸易数据的一致性。',
-    color: '#3B82F6',
-  },
-  {
-    icon: FileJson,
-    title: 'HS版本转换',
-    description: '将不同版本的 HS 商品编码转换为统一版本，便于跨期数据比较和分析。',
-    color: '#8B5CF6',
-  },
-  {
-    icon: Shield,
-    title: '双边贸易一致化',
-    description: '解决双边贸易数据不一致问题，使用镜像法协调不同国家报告的同一贸易流数据。',
-    color: '#059669',
-  },
-];
-
-const features = [
-  {
-    label: '数据来源',
-    value: 'UN Comtrade Bulk API',
-    icon: Database,
-    color: '#0080ff',
-  },
-  {
-    label: '覆盖期间',
-    value: '2005 — 2025',
-    icon: Calendar,
-    color: '#8b00ff',
-  },
-  {
-    label: '商品类型',
-    value: '铝 & 塑料',
-    icon: FileJson,
-    color: '#22C55E',
-  },
-  {
-    label: '并行能力',
-    value: '25 年 × 16 文件',
-    icon: Settings,
-    color: '#F59E0B',
-  },
-];
 
 function resolveOutputRoot(input: string) {
   const raw = input.trim().replace(/\/+$/, '');
@@ -119,10 +37,9 @@ function resolveOutputRoot(input: string) {
 
 /* ── 主页面 ──────────────────────────────────────── */
 
-export default function DownloadPage() {
-  const [toolOpen, setToolOpen] = useState(false);
-  const [launching, setLaunching] = useState(false);
+const STEP_NAMES = ['建立单位表', '建立单价表', '镜像法与单价法修复', '比值插补', '处理 reflow', 'HS 转换', '处理双边贸易不一致', '转换为 Export 视角', '按编码分类'];
 
+export default function DownloadPage() {
   /* ── 表单状态 ── */
   const [yearRange, setYearRange] = useState('');
   const [cmdCodes, setCmdCodes] = useState('');
@@ -144,7 +61,6 @@ export default function DownloadPage() {
   /* ══════════════════════════════════════════════════════
      数据清洗相关状态
      ══════════════════════════════════════════════════════ */
-  const [cleanPanelOpen, setCleanPanelOpen] = useState(false);
   const [cleanOutputDir, setCleanOutputDir] = useState('');
   // 实际使用的清洗输出目录：优先手动指定，否则复用下载面板的 outputDir
   const effectiveCleanOutputDir = cleanOutputDir || outputDir;
@@ -155,32 +71,12 @@ export default function DownloadPage() {
     step_name: '', progress: 0, message: '', output_root: '',
     error: null as string | null,
   });
-  const [cleanLogs, setCleanLogs] = useState<{ timestamp: string; message: string }[]>([]);
-  const cleanLogEndRef = useRef<HTMLDivElement>(null);
+  const [cleanLogs, setCleanLogs] = useState<Record<number, { timestamp: string; message: string }[]>>({});
+  const [selectedLogStep, setSelectedLogStep] = useState<number>(0); // 0 = 全部/当前
+  const cleanLogContainerRef = useRef<HTMLDivElement | null>(null);
   const cleanPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const cleanLogPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastCleanLogCount = useRef(0);
-
-  /* ── 启动 Flask 服务 ── */
-  const handleLaunch = async () => {
-    if (toolOpen) {
-      setToolOpen(false);
-      return;
-    }
-    setLaunching(true);
-    try {
-      const res = await fetch('/api/download/launch', { method: 'POST' });
-      const data = await res.json();
-      if (data.success) {
-        setToolOpen(true);
-      } else {
-        alert('启动失败: ' + (data.error || '未知错误'));
-      }
-    } catch {
-      alert('请求启动服务失败');
-    }
-    setLaunching(false);
-  };
 
   /* ── 选择输出目录 ── */
   const [selectingDir, setSelectingDir] = useState(false);
@@ -230,6 +126,25 @@ export default function DownloadPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  /* ── 确保 Flask 服务已启动 ── */
+  const ensureServiceRunning = async () => {
+    const FLASK_URL = 'http://127.0.0.1:8081';
+    // 先检查服务是否已就绪
+    for (let i = 0; i < 3; i++) {
+      try {
+        const res = await fetch(FLASK_URL);
+        if (res.ok) return; // 服务已就绪
+      } catch { /* not ready */ }
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    // 服务未运行，启动它
+    const res = await fetch('/api/download/launch', { method: 'POST' });
+    const data = await res.json();
+    if (!data.success) {
+      throw new Error(data.error || '启动服务失败');
+    }
+  };
+
   /* ── 开始下载 ── */
   const handleStart = async () => {
     if (!yearRange.trim() || !cmdCodes.trim()) {
@@ -243,6 +158,16 @@ export default function DownloadPage() {
     const normalizedOutputRoot = resolveOutputRoot(outputDir);
     if (normalizedOutputRoot && normalizedOutputRoot !== outputDir) {
       setOutputDir(normalizedOutputRoot);
+    }
+
+    // 确保 Flask 服务已启动
+    try {
+      await ensureServiceRunning();
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : '未知错误';
+      alert('启动服务失败: ' + message);
+      setRunning(false);
+      return;
     }
 
     const params = new URLSearchParams({
@@ -337,6 +262,29 @@ export default function DownloadPage() {
     }
   };
 
+  const [isStopping, setIsStopping] = useState(false);
+  const [cleanStartTime, setCleanStartTime] = useState<number | null>(null);
+  const [elapsedTime, setElapsedTime] = useState(0);
+
+  // 运行时计时器
+  useEffect(() => {
+    if (cleanRunning) {
+      if (!cleanStartTime) setCleanStartTime(Date.now());
+      const timer = setInterval(() => {
+        setElapsedTime(Math.floor((Date.now() - (cleanStartTime || Date.now())) / 1000));
+      }, 1000);
+      return () => clearInterval(timer);
+    } else {
+      setCleanStartTime(null);
+      setElapsedTime(0);
+    }
+  }, [cleanRunning, cleanStartTime]);
+
+  // 估算剩余时间
+  const estimatedRemaining = cleanProgress.progress > 5
+    ? Math.max(0, Math.round(elapsedTime * (100 - cleanProgress.progress) / cleanProgress.progress))
+    : '--';
+
   /* ── 数据清洗：开始运行 ── */
   const handleCleanStart = async () => {
     const normalizedOutputRoot = resolveOutputRoot(effectiveCleanOutputDir);
@@ -350,7 +298,8 @@ export default function DownloadPage() {
       setOutputDir(normalizedOutputRoot);
     }
     setCleanRunning(true);
-    setCleanLogs([]);
+    setCleanLogs({});
+    setSelectedLogStep(0);
     lastCleanLogCount.current = 0;
 
     try {
@@ -374,7 +323,21 @@ export default function DownloadPage() {
 
   /* ── 数据清洗：停止 ── */
   const handleCleanStop = async () => {
-    await fetch('/api/download/clean-stop', { method: 'POST' });
+    setIsStopping(true);
+    setCleanProgress(prev => ({ ...prev, message: '正在发送停止信号...' }));
+    try {
+      const res = await fetch('/api/download/clean-stop', { method: 'POST' });
+      const data = await res.json();
+      if (data.ok) {
+        setCleanProgress(prev => ({ ...prev, message: '停止信号已发送，等待进程退出...' }));
+      } else {
+        setCleanProgress(prev => ({ ...prev, message: data.error || '停止请求失败' }));
+      }
+    } catch {
+      setCleanProgress(prev => ({ ...prev, message: '网络错误：无法连接到后端' }));
+    } finally {
+      setTimeout(() => setIsStopping(false), 1500);
+    }
   };
 
   /* ── 数据清洗：重置 ── */
@@ -384,7 +347,8 @@ export default function DownloadPage() {
       step_name: '', progress: 0, message: '', output_root: '',
       error: null,
     });
-    setCleanLogs([]);
+    setCleanLogs({});
+    setSelectedLogStep(0);
     lastCleanLogCount.current = 0;
   };
 
@@ -408,8 +372,17 @@ export default function DownloadPage() {
         const res = await fetch('/api/download/clean-logs');
         const data: { timestamp: string; message: string }[] = await res.json();
         if (data.length > lastCleanLogCount.current) {
-          setCleanLogs(data.slice(lastCleanLogCount.current));
+          const newLogs = data.slice(lastCleanLogCount.current);
           lastCleanLogCount.current = data.length;
+          // 按当前步骤分桶存入
+          setCleanProgress(prev => {
+            const step = prev.current_step || 1;
+            setCleanLogs(prevLogs => ({
+              ...prevLogs,
+              [step]: [...(prevLogs[step] || []), ...newLogs],
+            }));
+            return prev;
+          });
         }
       } catch {/* ignore */}
     }, 800);
@@ -423,10 +396,17 @@ export default function DownloadPage() {
   }, []);
 
   useEffect(() => {
-    if (cleanLogEndRef.current) {
-      cleanLogEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    const el = cleanLogContainerRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [cleanLogs, selectedLogStep]);
+
+  // 运行时自动跟随当前步骤 Tab
+  useEffect(() => {
+    if (cleanRunning && cleanProgress.current_step > 0) {
+      setSelectedLogStep(0); // 切到"当前"视图
     }
-  }, [cleanLogs]);
+  }, [cleanProgress.current_step, cleanRunning]);
 
   const pct = progress.queries_total > 0 ? Math.round((progress.queries_completed / progress.queries_total) * 100) : 0;
   const isDone = progress.status === 'completed';
@@ -438,149 +418,38 @@ export default function DownloadPage() {
       {/* ═══ Hero ═══ */}
       <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/80 via-white to-white dark:from-[#0a1628] dark:via-[#0F172A] dark:to-[#0F172A]">
         <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_-20%,rgba(0,128,255,0.08),transparent),radial-gradient(40%_30%_at_80%_40%,rgba(139,0,255,0.06),transparent)] pointer-events-none" />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-
-
-
-          <div className="flex flex-wrap gap-3">
-            <button
-              onClick={handleLaunch}
-              className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white text-base font-semibold transition-all cursor-pointer ${
-                toolOpen
-                  ? 'bg-gradient-to-r from-gray-600 to-gray-700 hover:opacity-90'
-                  : 'bg-gradient-to-r from-[#0080ff] to-[#8b00ff] hover:opacity-90'
-              }`}
-            >
-              {launching ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : toolOpen ? (
-                <X className="w-4 h-4" />
-              ) : (
-                <Play className="w-4 h-4" />
-              )}
-              {toolOpen ? '收起工具面板' : '启动下载工具'}
-            </button>
-
-            <button
-              onClick={() => setCleanPanelOpen(!cleanPanelOpen)}
-              className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white text-base font-semibold transition-all cursor-pointer ${
-                cleanPanelOpen
-                  ? 'bg-gradient-to-r from-gray-600 to-gray-700 hover:opacity-90'
-                  : 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90'
-              }`}
-            >
-              <Zap className="w-4 h-4" />
-              {cleanPanelOpen ? '收起清洗面板' : '开始数据清洗'}
-            </button>
-          </div>
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         </div>
       </section>
 
 
 
       {/* ═══ 内嵌工具面板 ═══ */}
-      {toolOpen && (
-        <section className="px-4 sm:px-6 pb-8 animate-in fade-in slide-in-from-top-4 duration-500">
+      <section className="px-4 sm:px-6 pb-8 animate-in fade-in slide-in-from-top-4 duration-500">
           <div className="max-w-5xl mx-auto">
             {/* 面板头部装饰条 */}
-            <div className="relative overflow-hidden rounded-2xl border border-blue-200/60 dark:border-blue-800/30 bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-xl shadow-2xl shadow-blue-500/5">
-              {/* 顶部渐变条 */}
-              <div className="h-1.5 bg-gradient-to-r from-[#0080ff] via-[#8b00ff] to-[#EC4899]" />
-
+            <div className="relative">
               <div className="p-6 sm:p-8">
-                {/* 标题栏 */}
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0080ff] to-[#8b00ff] flex items-center justify-center shadow-lg shadow-blue-500/25">
-                    <Terminal className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-bold text-gray-900 dark:text-white">数据清洗工作台</h2>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">配置参数 · 启动任务 · 实时监控</p>
-                  </div>
-                  <div className="ml-auto flex items-center gap-2">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
-                      running ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                      isDone ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                      isError ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                      isStopped ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                      'bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-400'
-                    }`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${running ? 'animate-pulse bg-green-500' : isDone ? 'bg-blue-500' : isError ? 'bg-red-500' : isStopped ? 'bg-yellow-500' : 'bg-gray-400'}`} />
-                      {running ? '运行中' : isDone ? '已完成' : isError ? '出错' : isStopped ? '已停止' : '待命中'}
-                    </span>
-                  </div>
-                </div>
-
                 {/* 表单区域 - 两列布局 */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div className="grid grid-cols-1 gap-x-6 gap-y-5 mb-6 lg:grid-cols-2 items-start">
                   {/* 左列：年份 & 国家 */}
-                  <div className="space-y-5">
-                    {/* 年份范围 */}
-                    <FormField
-                      label="年份范围"
-                      icon={<Calendar className="w-4 h-4" />}
-                      color="#22C55E"
-                    >
-                      <input
-                        type="text"
-                        value={yearRange}
-                        onChange={(e) => setYearRange(e.target.value)}
-                        placeholder="例如：2026 或 2023-2026"
-                        disabled={running}
-                        className="form-input-field"
-                      />
-                    </FormField>
+                  <FormField
+                    label="年份范围"
+                    icon={<Calendar className="w-4 h-4" />}
+                    color="#22C55E"
+                  >
+                    <input
+                      type="text"
+                      value={yearRange}
+                      onChange={(e) => setYearRange(e.target.value)}
+                      placeholder="例如：2026 或 2023-2026"
+                      disabled={running}
+                      className="form-input-field"
+                    />
+                  </FormField>
 
-                    {/* 国家筛选 */}
-                    <FormField
-                      label="国家 ISO3 代码（可选）"
-                      icon={<Globe className="w-4 h-4" />}
-                      color="#8b00ff"
-                    >
-                      <input
-                        type="text"
-                        value={countries}
-                        onChange={(e) => setCountries(e.target.value)}
-                        placeholder="例如：CHN"
-                        disabled={running}
-                        className="form-input-field"
-                      />
-                    </FormField>
-
-                    {/* 输出目录 */}
-                    <FormField
-                      label="输出目录"
-                      icon={<HardDrive className="w-4 h-4" />}
-                      color="#F59E0B"
-                    >
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={outputDir}
-                          onChange={(e) => setOutputDir(e.target.value)}
-                          placeholder="点击右侧按钮选择目录..."
-                          disabled={running}
-                          className="form-input-field flex-1"
-                        />
-                        <button
-                          type="button"
-                          onClick={handleSelectDirectory}
-                          disabled={running || selectingDir}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2332] text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/5 active:scale-[0.97] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {selectingDir ? (
-                            <div className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <FolderOpen className="w-4 h-4 text-amber-500" />
-                          )}
-                          {selectingDir ? '选择中...' : '浏览'}
-                        </button>
-                      </div>
-                    </FormField>
-                  </div>
-
-                  {/* 右列：cmdCode（重点字段，占更大空间） */}
-                  <div className="space-y-5">
+                  {/* 右列第一、二行：cmdCode */}
+                  <div className="lg:row-span-2">
                     <FormField
                       label="HS 商品编码 (cmdCode)"
                       icon={<FileJson className="w-4 h-4" />}
@@ -592,64 +461,103 @@ export default function DownloadPage() {
                         onChange={(e) => setCmdCodes(e.target.value)}
                         placeholder={"例如：\n391520\n391530"}
                         disabled={running}
-                        rows={7}
-                        className="form-textarea-field resize-none"
+                        rows={4}
+                        className="form-textarea-field resize-none h-[132px] sm:h-[132px] lg:h-[134px]"
                       />
-
-                      {/* 上传区 */}
-                      <div className="mt-3">
-                        <label
-                          className={`group relative flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed transition-all cursor-pointer ${
-                            uploading
-                              ? 'border-blue-300 bg-blue-50/50 dark:border-blue-700 dark:bg-blue-900/10'
-                              : 'border-gray-200 dark:border-gray-700 hover:border-blue-400 hover:bg-blue-50/30 dark:hover:border-blue-600 dark:hover:bg-blue-900/10'
-                          }`}
-                        >
-                          <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept=".csv"
-                            onChange={handleUpload}
-                            disabled={running || uploading}
-                            className="absolute inset-0 opacity-0 cursor-pointer"
-                          />
-                          {uploading ? (
-                            <>
-                              <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                              <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">解析中...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Upload className="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors" />
-                              <span className="text-sm text-gray-500 dark:text-gray-400 group-hover:text-blue-500 transition-colors font-medium">
-                                点击上传 CSV 文件自动填入编码
-                              </span>
-                              <Sparkles className="w-3.5 h-3.5 text-amber-400 hidden sm:block" />
-                            </>
-                          )}
-                        </label>
-                      </div>
                     </FormField>
                   </div>
+
+                  {/* 右列第三行：上传区，固定在商品编码下方 */}
+                  <div className="lg:col-start-2 lg:row-start-3 pt-[1.875rem]">
+                    <label
+                      className="form-input-field group relative flex h-11 items-center justify-center gap-2 py-0 cursor-pointer text-center text-gray-500 dark:text-gray-400 hover:border-[#0080ff] hover:text-[#0080ff]"
+                    >
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".csv"
+                        onChange={handleUpload}
+                        disabled={running || uploading}
+                        className="absolute inset-0 opacity-0 cursor-pointer"
+                      />
+                      {uploading ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                          <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">解析中...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-4 h-4 transition-colors" />
+                          <span className="text-sm font-medium">点击上传 CSV 文件自动填入编码</span>
+                        </>
+                      )}
+                    </label>
+                  </div>
+
+                  <FormField
+                    label="国家 ISO3 代码（可选）"
+                    icon={<Globe className="w-4 h-4" />}
+                    color="#8b00ff"
+                  >
+                    <input
+                      type="text"
+                      value={countries}
+                      onChange={(e) => setCountries(e.target.value)}
+                      placeholder="例如：CHN"
+                      disabled={running}
+                      className="form-input-field"
+                    />
+                  </FormField>
+
+                  <FormField
+                    label="输出目录"
+                    icon={<HardDrive className="w-4 h-4" />}
+                    color="#F59E0B"
+                    className="lg:col-start-1 lg:row-start-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={outputDir}
+                        onChange={(e) => setOutputDir(e.target.value)}
+                        placeholder="点击右侧按钮选择目录..."
+                        disabled={running}
+                        className="form-input-field flex-1"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleSelectDirectory}
+                        disabled={running || selectingDir}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2332] text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/5 active:scale-[0.97] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {selectingDir ? (
+                          <div className="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          <FolderOpen className="w-4 h-4 text-amber-500" />
+                        )}
+                        {selectingDir ? '选择中...' : '浏览'}
+                      </button>
+                    </div>
+                  </FormField>
                 </div>
 
                 {/* 操作按钮行 */}
-                <div className="flex items-center gap-3 mb-6">
+                <div className="flex items-center justify-end gap-3 mb-6">
                   {!running ? (
                     <button
                       onClick={handleStart}
-                      className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-[#0080ff] to-[#8b00ff] text-white text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shadow-lg shadow-blue-500/20"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-gray-300/70 dark:border-white/15 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-gray-900/20"
                     >
                       <Play className="w-4 h-4" />
-                      开始查询下载
+                      开始下载
                     </button>
                   ) : (
                     <button
                       onClick={handleStop}
-                      className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shadow-lg shadow-red-500/20"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-red-300/60 dark:border-red-400/30 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-red-500 hover:text-white hover:border-red-500 active:scale-[0.96] transition-all cursor-pointer shadow-sm"
                     >
                       <Square className="w-3.5 h-3.5" />
-                      停止任务
+                      停止
                     </button>
                   )}
 
@@ -689,26 +597,26 @@ export default function DownloadPage() {
                     </div>
 
                     {/* 状态信息 */}
-                    <div className="flex items-center gap-2 text-sm">
-                      {isDone && <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0" />}
-                      {isError && <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />}
-                      {isStopped && <Pause className="w-4 h-4 text-yellow-500 shrink-0" />}
-                      {running && <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin shrink-0" />}
-                      <span className={
-                        isDone ? 'text-blue-600 dark:text-blue-400 font-medium' :
-                        isError ? 'text-red-500 font-medium' :
-                        isStopped ? 'text-yellow-600 dark:text-yellow-400 font-medium' :
-                        'text-gray-600 dark:text-gray-300'
-                      }>
-                        {progress.message || (running ? '正在初始化...' : '')}
-                      </span>
-                    </div>
+                    {(running || isError || isStopped) && (
+                      <div className="flex items-center gap-2 text-sm">
+                        {isError && <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />}
+                        {isStopped && <Pause className="w-4 h-4 text-yellow-500 shrink-0" />}
+                        {running && <div className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin shrink-0" />}
+                        <span className={
+                          isError ? 'text-red-500 font-medium' :
+                          isStopped ? 'text-yellow-600 dark:text-yellow-400 font-medium' :
+                          'text-gray-600 dark:text-gray-300'
+                        }>
+                          {progress.message || (running ? '正在初始化...' : '')}
+                        </span>
+                      </div>
+                    )}
 
                     {/* 统计卡片 */}
                     <div className="grid grid-cols-3 gap-3 pt-2">
                       <StatCard
                         icon={<Database className="w-3.5 h-3.5" />}
-                        label="查询进度"
+                        label="下载进度"
                         value={`${progress.queries_completed}/${progress.queries_total}`}
                         color="#0080ff"
                       />
@@ -732,7 +640,7 @@ export default function DownloadPage() {
                         {progress.error}
                       </div>
                     )}
-                  </div>
+                    </div>
                 )}
 
                 {/* ═══ 日志终端 ═══ */}
@@ -741,14 +649,7 @@ export default function DownloadPage() {
                     {/* 日志头 */}
                     <div className="flex items-center justify-between px-4 py-2.5 bg-gray-100/80 dark:bg-[#1a2332] border-b border-gray-200/60 dark:border-gray-700/30">
                       <div className="flex items-center gap-2">
-                        <Terminal className="w-3.5 h-3.5 text-gray-400" />
                         <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">实时日志</span>
-                        {running && (
-                          <span className="flex items-center gap-1 text-[10px] text-green-500 font-medium">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                            LIVE
-                          </span>
-                        )}
                       </div>
                       <span className="text-[10px] text-gray-400 tabular-nums">{logs.length} 条</span>
                     </div>
@@ -772,56 +673,22 @@ export default function DownloadPage() {
             </div>
           </div>
         </section>
-      )}
 
       {/* ═══ Pipeline Steps（收起时显示） ═══ */}
 
       {/* ═══ 数据清洗面板 ═══ */}
-      {cleanPanelOpen && (
-        <section className="px-4 sm:px-6 pb-8 animate-in fade-in slide-in-from-top-4 duration-500">
+      <section className="px-4 sm:px-6 pb-8 animate-in fade-in slide-in-from-top-4 duration-500">
           <div className="max-w-5xl mx-auto">
-            <div className="relative overflow-hidden rounded-2xl border border-emerald-200/60 dark:border-emerald-800/30 bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-xl shadow-2xl shadow-emerald-500/5">
-              {/* 顶部渐变条 */}
-              <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
-
+            <div className="relative">
               <div className="p-6 sm:p-8">
-                {/* 标题栏 */}
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25">
-                    <Zap className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-bold text-gray-900 dark:text-white">数据清洗流水线</h2>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">选择输出目录 · 逐步运行 · 实时监控</p>
-                  </div>
-                  <div className="ml-auto flex items-center gap-2">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
-                      cleanRunning ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                      cleanProgress.status === 'completed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
-                      cleanProgress.status === 'error' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-                      cleanProgress.status === 'stopped' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                      'bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-400'
-                    }`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${cleanRunning ? 'animate-pulse bg-green-500' : cleanProgress.status === 'completed' ? 'bg-emerald-500' : cleanProgress.status === 'error' ? 'bg-red-500' : cleanProgress.status === 'stopped' ? 'bg-yellow-500' : 'bg-gray-400'}`} />
-                      {cleanRunning ? '运行中' : cleanProgress.status === 'completed' ? '已完成' : cleanProgress.status === 'error' ? '出错' : cleanProgress.status === 'stopped' ? '已停止' : '待命中'}
-                    </span>
-                  </div>
-                </div>
-
                 {/* 输出目录选择 */}
                 <div className="space-y-1.5 mb-6">
-                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
-                    <span className="flex items-center justify-center w-5 h-5 rounded-md text-white text-[10px] bg-emerald-500">
-                      <HardDrive className="w-4 h-4" />
-                    </span>
-                    Output 输出目录
-                  </label>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
                       value={cleanOutputDir}
                       onChange={(e) => setCleanOutputDir(e.target.value)}
-                      placeholder={outputDir || '选择或复用 output 根目录位置...'}
+                      placeholder={outputDir || '输出目录'}
                       disabled={cleanRunning}
                       className="form-input-field flex-1"
                     />
@@ -832,296 +699,223 @@ export default function DownloadPage() {
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2332] text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/5 active:scale-[0.97] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {cleanSelectingDir ? (
-                        <div className="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
+                        <div className="w-4 h-4 border-2 border-sky-400 border-t-transparent rounded-full animate-spin" />
                       ) : (
-                        <FolderOpen className="w-4 h-4 text-emerald-500" />
+                        <FolderOpen className="w-4 h-4 text-sky-500" />
                       )}
                       {cleanSelectingDir ? '选择中...' : '浏览'}
                     </button>
                   </div>
-                  <p className="text-[11px] text-gray-400 dark:text-gray-500 pl-7">
-                    {cleanOutputDir
-                      ? `将使用: ${cleanOutputDir}`
-                      : outputDir
-                        ? `将复用下载面板的输出目录: ${outputDir}`
-                        : '请先在下载面板选择输出目录，或在此手动指定（会自动创建配套子目录）'}
-                  </p>
+
                 </div>
 
-                {/* 步骤概览 */}
-                <div className="mb-6">
-                  <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3">清洗步骤</h3>
-                  <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                    {[
-                      { id: 1, name: '单位映射', color: '#F59E0B' },
-                      { id: 2, name: 'SUV映射', color: '#EC4899' },
-                      { id: 3, name: '数据清洗', color: '#14B8A6' },
-                      { id: 4, name: '比值插补', color: '#3B82F6' },
-                      { id: 5, name: '再进出口', color: '#8B5CF6' },
-                      { id: 6, name: 'HS转换', color: '#059669' },
-                      { id: 7, name: '双边一致', color: '#0EA5E9' },
-                      { id: 8, name: 'Export视角', color: '#D946EF' },
-                    ].map((step) => {
-                      const isCurrent = cleanRunning && cleanProgress.current_step === step.id;
-                      const isDone = (cleanProgress.status === 'completed') || (cleanProgress.current_step > step.id);
-                      const isError = cleanProgress.status === 'error' && cleanProgress.current_step === step.id;
-                      return (
-                        <div
-                          key={step.id}
-                          className={`flex flex-col items-center gap-1 p-2 rounded-lg text-center transition-all ${
-                            isCurrent ? 'ring-2 ring-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' :
-                            isDone ? 'bg-gray-50 dark:bg-white/5' :
-                            isError ? 'ring-2 ring-red-400 bg-red-50 dark:bg-red-900/20' :
-                            'bg-gray-50/50 dark:bg-white/[0.02]'
-                          }`}
-                        >
-                          <span className="text-[10px] font-bold" style={{ color: step.color }}>
-                            {isDone ? '✓' : isError ? '✘' : step.id}
-                          </span>
-                          <span className={`text-[10px] leading-tight ${isCurrent ? 'font-bold text-emerald-700 dark:text-emerald-300' : isDone ? 'text-gray-400' : isError ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'}`}>
-                            {step.name}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 操作按钮行 */}
-                <div className="flex items-center gap-3 mb-6">
-                  {!cleanRunning ? (
+                {/* ═══ 空闲状态：开始按钮 ═══ */}
+                {cleanProgress.status === 'idle' && (
+                  <div className="flex items-center justify-end gap-3 mb-6">
                     <button
                       onClick={handleCleanStart}
-                      className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shadow-lg shadow-emerald-500/20"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-gray-300/70 dark:border-white/15 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-gray-900/20"
                     >
                       <Play className="w-4 h-4" />
-                      开始数据清洗
+                      开始清洗
                     </button>
-                  ) : (
-                    <button
-                      onClick={handleCleanStop}
-                      className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shadow-lg shadow-red-500/20"
-                    >
-                      <Square className="w-3.5 h-3.5" />
-                      停止清洗
-                    </button>
-                  )}
+                  </div>
+                )}
 
-                  {(cleanProgress.status === 'completed' || cleanProgress.status === 'error' || cleanProgress.status === 'stopped') && (
-                    <button
-                      onClick={handleCleanReset}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/5 transition-all cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      重置
-                    </button>
-                  )}
-                </div>
+                {(((cleanRunning || cleanProgress.status === 'completed' || cleanProgress.status === 'error' || cleanProgress.status === 'stopped') && cleanProgress.status !== 'idle') || Object.keys(cleanLogs).length > 0) && (
+                  <div className="mt-6">
+                    <style>{`
+                      @keyframes glow-pulse {
+                        0%, 100% { box-shadow: 0 0 20px rgba(16,185,129,0.15), 0 0 40px rgba(16,185,129,0.08); }
+                        50% { box-shadow: 0 0 28px rgba(16,185,129,0.28), 0 0 55px rgba(16,185,129,0.14); }
+                      }
+                      @keyframes shimmer-slide {
+                        0% { background-position: -200% 0; }
+                        100% { background-position: 200% 0; }
+                      }
+                      @keyframes dot-bounce {
+                        0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+                        40% { opacity: 1; transform: scale(1); }
+                      }
+                    `}</style>
 
-                {/* ═══ 进度区域 ═══ */}
-                {(cleanRunning || cleanProgress.status === 'completed' || cleanProgress.status === 'error' || cleanProgress.status === 'stopped') && cleanProgress.status !== 'idle' && (
-                  <div className="rounded-xl bg-gradient-to-br from-slate-50 to-gray-50 dark:from-[#1a2332] dark:to-[#151d28] border border-gray-200/60 dark:border-gray-700/30 p-5 space-y-4">
-                    {/* 进度条 */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-gray-500 dark:text-gray-400">清洗进度</span>
-                        <span className={`font-bold tabular-nums ${
-                          cleanProgress.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' :
-                          cleanProgress.status === 'error' ? 'text-red-500' :
-                          cleanProgress.status === 'stopped' ? 'text-yellow-500' :
-                          'text-emerald-500'
-                        }`}>
-                          {cleanProgress.progress}%
-                        </span>
-                      </div>
-                      <div className="h-2.5 bg-gray-200/80 dark:bg-gray-700/50 rounded-full overflow-hidden">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                      {(cleanRunning || cleanProgress.status === 'completed' || cleanProgress.status === 'error' || cleanProgress.status === 'stopped') && cleanProgress.status !== 'idle' && (
                         <div
-                          className={`h-full rounded-full transition-all duration-700 ease-out ${
-                            cleanProgress.status === 'completed' ? 'bg-gradient-to-r from-emerald-500 to-teal-400' :
-                            cleanProgress.status === 'error' ? 'bg-gradient-to-r from-red-500 to-red-400' :
-                            cleanProgress.status === 'stopped' ? 'bg-gradient-to-r from-yellow-500 to-amber-400' :
-                            'bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500'
-                          }`}
-                          style={{ width: `${cleanProgress.progress}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* 状态信息 */}
-                    <div className="flex items-center gap-2 text-sm">
-                      {cleanProgress.status === 'completed' && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
-                      {cleanProgress.status === 'error' && <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />}
-                      {cleanProgress.status === 'stopped' && <Pause className="w-4 h-4 text-yellow-500 shrink-0" />}
-                      {cleanRunning && <div className="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin shrink-0" />}
-                      <span className={
-                        cleanProgress.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400 font-medium' :
-                        cleanProgress.status === 'error' ? 'text-red-500 font-medium' :
-                        cleanProgress.status === 'stopped' ? 'text-yellow-600 dark:text-yellow-400 font-medium' :
-                        'text-gray-600 dark:text-gray-300'
-                      }>
-                        {cleanProgress.message || (cleanRunning ? '正在初始化...' : '')}
-                      </span>
-                    </div>
-
-                    {/* 统计卡片 */}
-                    <div className="grid grid-cols-3 gap-3 pt-2">
-                      <StatCard
-                        icon={<Database className="w-3.5 h-3.5" />}
-                        label="当前步骤"
-                        value={`${cleanProgress.current_step}/${cleanProgress.total_steps}`}
-                        color="#10B981"
-                      />
-                      <StatCard
-                        icon={<Settings className="w-3.5 h-3.5" />}
-                        label="步骤名称"
-                        value={cleanProgress.step_name || '-'}
-                        color="#14B8A6"
-                      />
-                      <StatCard
-                        icon={<HardDrive className="w-3.5 h-3.5" />}
-                        label="状态"
-                        value={cleanRunning ? '运行中' : cleanProgress.status === 'completed' ? '完成' : cleanProgress.status === 'error' ? '异常' : cleanProgress.status === 'stopped' ? '已停止' : '-'}
-                        color={cleanProgress.status === 'completed' ? '#22C55E' : cleanProgress.status === 'error' ? '#EF4444' : cleanProgress.status === 'stopped' ? '#F59E0B' : '#64748b'}
-                      />
-                    </div>
-
-                    {/* 错误信息 */}
-                    {cleanProgress.status === 'error' && cleanProgress.error && (
-                      <div className="rounded-lg bg-red-50 dark:bg-red-900/10 border border-red-200/60 dark:border-red-800/20 p-3 text-xs text-red-600 dark:text-red-400">
-                        {cleanProgress.error}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* ═══ 清洗日志终端 ═══ */}
-                {(cleanRunning || cleanLogs.length > 0) && (
-                  <div className="mt-6 rounded-xl overflow-hidden border border-gray-200/60 dark:border-gray-700/30">
-                    {/* 日志头 */}
-                    <div className="flex items-center justify-between px-4 py-2.5 bg-gray-100/80 dark:bg-[#1a2332] border-b border-gray-200/60 dark:border-gray-700/30">
-                      <div className="flex items-center gap-2">
-                        <Terminal className="w-3.5 h-3.5 text-gray-400" />
-                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">清洗日志</span>
-                        {cleanRunning && (
-                          <span className="flex items-center gap-1 text-[10px] text-emerald-500 font-medium">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            LIVE
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[10px] text-gray-400 tabular-nums">{cleanLogs.length} 条</span>
-                    </div>
-                    {/* 日志内容 */}
-                    <div className="bg-[#0d1117] p-4 h-64 overflow-y-auto font-mono text-xs leading-relaxed scroll-smooth">
-                      {cleanLogs.length === 0 ? (
-                        <div className="text-gray-500 italic">等待日志输出...</div>
-                      ) : (
-                        cleanLogs.map((log, i) => (
-                          <div key={i} className="flex gap-2 text-gray-300">
-                            <span className="text-emerald-600/70 shrink-0 select-none">[{log.timestamp}]</span>
-                            <span className={`break-all ${log.message.includes('✘') || log.message.includes('失败') ? 'text-red-400' : log.message.includes('✔') || log.message.includes('完成') ? 'text-emerald-400' : 'text-gray-200'}`}>{log.message}</span>
-                          </div>
-                        ))
-                      )}
-                      <div ref={cleanLogEndRef} />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-      {!toolOpen && (
-        <section className="px-4 sm:px-6 pb-8">
-          <div className="max-w-5xl mx-auto">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-blue-200 dark:via-blue-800 to-transparent" />
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">清洗流程</h2>
-              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-blue-200 dark:via-blue-800 to-transparent" />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {steps.map((step, idx) => (
-                <div key={step.title} className="glow-card p-5 hover:border-[#0080ff]/30 transition-all">
-                  <div className="flex items-start gap-4">
-                    <div className="flex flex-col items-center">
-                      <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                        style={{ background: `${step.color}15` }}
-                      >
-                        <step.icon className="w-5 h-5" style={{ color: step.color }} />
-                      </div>
-                      {idx < steps.length - 1 && (
-                        <div className="w-px h-full min-h-[2rem] bg-gradient-to-b from-blue-200/50 to-transparent dark:from-blue-800/30 hidden md:block" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span
-                          className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
-                          style={{ background: `${step.color}15`, color: step.color }}
+                          className={`w-full rounded-3xl bg-[#0a1a16] border border-emerald-500/40 p-8 sm:p-10 h-full flex flex-col justify-center ${cleanRunning ? '' : 'shadow-[0_0_30px_rgba(16,185,129,0.12)]'}`}
+                          style={cleanRunning ? { animation: 'glow-pulse 3s ease-in-out infinite' } : undefined}
                         >
-                          第 {idx + 1} 步
-                        </span>
-                      </div>
-                      <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-1">{step.title}</h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{step.description}</p>
+                          <div className="text-center text-sm font-medium text-emerald-400/80 mb-2">
+                            {cleanRunning ? (
+                              <span className="inline-flex items-center gap-1">
+                                STEP <span className="font-bold tabular-nums">{String(cleanProgress.current_step).padStart(2, '0')}</span> / {cleanProgress.total_steps || 9}
+                                <span className="ml-2 inline-flex gap-0.5">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" style={{ animation: 'dot-bounce 1.4s ease-in-out infinite' }} />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" style={{ animation: 'dot-bounce 1.4s ease-in-out 0.2s infinite' }} />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" style={{ animation: 'dot-bounce 1.4s ease-in-out 0.4s infinite' }} />
+                                </span>
+                              </span>
+                            ) : cleanProgress.status === 'completed' ? 'Installation complete' : cleanProgress.status === 'error' ? 'Error occurred' : 'Stopped'}
+                          </div>
+
+                          <h2 className="text-3xl sm:text-4xl font-bold text-white text-center tracking-tight mb-8">
+                            {STEP_NAMES[(cleanProgress.current_step || 1) - 1] || (cleanRunning ? 'Processing...' : 'Data Clean')}
+                          </h2>
+
+                          <div className="mb-4">
+                            <div className="w-full h-3 rounded-full bg-[#1a2e28] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-400 transition-all duration-700 ease-out"
+                                style={{
+                                  width: `${cleanProgress.progress}%`,
+                                  ...(cleanRunning ? {
+                                    backgroundImage: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 40%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0.2) 60%, transparent 100%)',
+                                    backgroundSize: '200% 100%',
+                                    animation: 'shimmer-slide 2s ease-in-out infinite',
+                                  } : {}),
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between mb-8">
+                            <span className="text-base text-gray-300">Progress</span>
+                            <span className="text-xl font-semibold tabular-nums text-emerald-400">
+                              {cleanProgress.progress.toFixed(2)}%
+                            </span>
+                          </div>
+
+                          <div className="space-y-3">
+                            {cleanProgress.status === 'error' && cleanProgress.error && (
+                              <div className="rounded-xl bg-red-900/20 border border-red-500/20 p-3 text-sm text-red-300 font-mono leading-relaxed mb-3">
+                                {cleanProgress.error}
+                              </div>
+                            )}
+
+                            {(cleanProgress.status === 'completed' || cleanProgress.status === 'error' || cleanProgress.status === 'stopped') && (
+                              <button
+                                onClick={handleCleanReset}
+                                className="w-full py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 text-base font-medium active:scale-[0.98] transition-all cursor-pointer"
+                              >
+                                Reset
+                              </button>
+                            )}
+
+                            {!cleanRunning ? (
+                              <button
+                                onClick={handleCleanStart}
+                                className="w-full py-4 rounded-2xl bg-[#1a352c] hover:bg-[#234539] border border-emerald-500/30 text-white text-lg font-semibold active:scale-[0.98] transition-all cursor-pointer shadow-lg shadow-emerald-900/30"
+                              >
+                                Continue
+                              </button>
+                            ) : (
+                              <button
+                                onClick={handleCleanStop}
+                                disabled={isStopping}
+                                className="w-full py-4 rounded-2xl bg-[#1a352c] hover:bg-[#234539] border border-emerald-500/30 text-white text-lg font-semibold active:scale-[0.98] transition-all cursor-pointer shadow-lg shadow-emerald-900/30 disabled:opacity-70 disabled:cursor-wait"
+                              >
+                                {isStopping ? 'Stopping...' : 'Stop Execution'}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {(cleanRunning || Object.keys(cleanLogs).length > 0) && (
+                        <div className="w-full rounded-3xl overflow-hidden border border-emerald-500/30 bg-[#0a1a16] shadow-[0_0_30px_rgba(16,185,129,0.10)] h-full flex flex-col">
+                          <div className="flex items-center gap-1 px-4 py-3 bg-[#10231d] border-b border-emerald-500/15 overflow-x-auto shrink-0">
+                            <Terminal className="w-3.5 h-3.5 text-emerald-300/70 shrink-0 mr-1" />
+                            <button
+                              onClick={() => setSelectedLogStep(0)}
+                              className={`shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
+                                selectedLogStep === 0
+                                  ? 'bg-emerald-400/12 border border-emerald-400/15 text-emerald-100 shadow-sm'
+                                  : 'text-gray-400 hover:text-gray-200'
+                              }`}
+                            >
+                              {cleanRunning ? '当前' : '全部'}
+                              <span className="ml-1 text-[9px] opacity-60">
+                                ({Object.values(cleanLogs).flat().length})
+                              </span>
+                            </button>
+                            <span className="w-px h-4 bg-emerald-500/15 shrink-0 mx-0.5" />
+                            {(() => {
+                              const totalSteps = cleanProgress.total_steps || 8;
+                              const visibleSteps = new Set<number>();
+                              Object.keys(cleanLogs).forEach(k => visibleSteps.add(Number(k)));
+                              if (cleanRunning && cleanProgress.current_step > 0) {
+                                visibleSteps.add(cleanProgress.current_step);
+                              }
+
+                              return [...Array(totalSteps)].map((_, i) => {
+                                const stepNum = i + 1;
+                                if (!visibleSteps.has(stepNum)) return null;
+                                const stepLogs = cleanLogs[stepNum] || [];
+                                return (
+                                  <button
+                                    key={stepNum}
+                                    onClick={() => setSelectedLogStep(stepNum)}
+                                    className={`shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
+                                      selectedLogStep === stepNum
+                                        ? 'bg-emerald-400/12 border border-emerald-400/15 text-emerald-100 shadow-sm'
+                                        : 'text-gray-400 hover:text-gray-200'
+                                    } ${cleanRunning && cleanProgress.current_step === stepNum ? 'ring-1 ring-emerald-400/35' : ''}`}
+                                  >
+                                    <span className="hidden sm:inline">{STEP_NAMES[i]}</span>
+                                    <span className="sm:hidden">S{stepNum}</span>
+                                    <span className="ml-1 text-[9px] opacity-60">({stepLogs.length})</span>
+                                    {cleanRunning && cleanProgress.current_step === stepNum && (
+                                      <span className="ml-1 w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
+                                    )}
+                                  </button>
+                                );
+                              });
+                            })()}
+                          </div>
+
+                          <div
+                            ref={cleanLogContainerRef}
+                            className="bg-[#091310] p-5 flex-1 min-h-0 overflow-y-auto font-mono text-xs leading-relaxed"
+                          >
+                            {(() => {
+                              const displayLogs = selectedLogStep === 0
+                                ? (cleanRunning
+                                    ? (cleanLogs[cleanProgress.current_step] || [])
+                                    : Object.values(cleanLogs).flat())
+                                : (cleanLogs[selectedLogStep] || []);
+
+                              if (displayLogs.length === 0) {
+                                return (
+                                  <div className="text-gray-500 italic">
+                                    {selectedLogStep === 0
+                                      ? (cleanRunning ? '等待日志输出...' : '暂无日志')
+                                      : `步骤 ${selectedLogStep} 暂无日志${cleanRunning ? '，正在收集...' : ''}`}
+                                  </div>
+                                );
+                              }
+
+                              return displayLogs.map((log, i) => (
+                                <div key={`${selectedLogStep}-${i}`} className="flex gap-2 text-gray-300">
+                                  <span className="text-emerald-600/70 shrink-0 select-none">[{log.timestamp}]</span>
+                                  <span className={`break-all ${
+                                    log.message.includes('✘') || log.message.includes('失败') ? 'text-red-400' :
+                                    log.message.includes('✔') || log.message.includes('完成') ? 'text-emerald-400' :
+                                    log.message.includes('[WARN]') || log.message.includes('[警告]') ? 'text-amber-400' :
+                                    'text-gray-200'
+                                  }`}>{log.message}</span>
+                                </div>
+                              ));
+                            })()}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
-                </div>
-              ))}
+                )}
+              </div>
             </div>
           </div>
         </section>
-      )}
-
-      {/* ═══ 快速开始 ═══ */}
-      <section className="px-4 sm:px-6 pb-16">
-        <div className="max-w-5xl mx-auto">
-          <div className="glow-card p-6">
-            <div className="flex items-center gap-3 mb-6">
-              <CheckCircle2 className="w-5 h-5 text-[#22C55E]" />
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">快速开始</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">前置要求</h3>
-                <ul className="space-y-2">
-                  {[
-                    'Python 3.8+ 及所需依赖包已安装',
-                    'UN Comtrade API 订阅密钥',
-                    'HS 商品编码 CSV 文件',
-                    '可选：国家筛选 CSV',
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-sm text-gray-500 dark:text-gray-400">
-                      <ArrowRight className="w-3.5 h-3.5 text-[#0080ff] mt-0.5 shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="space-y-4">
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">使用方式</h3>
-                <div className="bg-gray-50 dark:bg-white/5 rounded-xl p-4 font-mono text-xs text-gray-600 dark:text-gray-300 space-y-1">
-                  <div className="text-gray-400">1. 点击上方「启动清洗工具」</div>
-                  <div>2. 填写年份、商品编码等参数</div>
-                  <div>3. 点击「开始查询下载」</div>
-                  <div>4. 在下方实时监控进度与日志</div>
-                </div>
-                <p className="text-xs text-gray-400 dark:text-gray-500">
-                  所有操作均在当前页面完成，无需跳转外部界面。
-                </p>
-              </div>
-            </div>
-            <div className="mt-6 pt-6 border-t border-gray-100 dark:border-white/10">
-              <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
-                <Shield className="w-3.5 h-3.5" />
-                下载的数据按年份保存为组织有序的 CSV 文件，具备自动并行处理和全面的错误处理机制。
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
@@ -1134,6 +928,7 @@ function FormField({
   color,
   help,
   required,
+  className,
   children,
 }: {
   label: string;
@@ -1141,16 +936,16 @@ function FormField({
   color: string;
   help?: string;
   required?: boolean;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className={className ? `space-y-1.5 ${className}` : 'space-y-1.5'}>
       <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
         <span className="flex items-center justify-center w-5 h-5 rounded-md text-white text-[10px]" style={{ backgroundColor: color }}>
           {icon}
         </span>
         {label}
-        {required && <span className="text-red-400 text-xs">*</span>}
       </label>
       {children}
       {help && (

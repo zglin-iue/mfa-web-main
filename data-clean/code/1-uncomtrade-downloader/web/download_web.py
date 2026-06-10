@@ -371,7 +371,7 @@ def download_worker(
 
             with state_lock:
                 download_progress['status'] = 'completed'
-                download_progress['message'] = '下载并重组完成'
+                download_progress['message'] = ''
                 download_progress['rows_processed'] = total_rows
                 download_progress['active_years'] = []
             add_log('========== 下载完成 ==========')

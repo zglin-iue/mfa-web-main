@@ -9,12 +9,12 @@ const execAsync = promisify(exec);
 
 const SUBDIRS = [
   '1-download/sort_by_cmdCode',
-  '2-cmdCode-qtyUnitCode',
   '4-clean',
   '5-reflow',
   '6-hs-conversion',
   '7-bilateral-trade-reconcile',
   '8-keep-export',
+  '9-sort-by-cmdCode',
 ];
 
 function resolveOutputRoot(selectedPath: string) {

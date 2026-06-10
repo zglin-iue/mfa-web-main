@@ -455,19 +455,19 @@ export default function TradeMapFilters({
 
 
       {/* 年份选择器 */}
-      <div className="relative min-w-[120px]">
+      <div className="relative min-w-[90px]">
           <select
             value={selectedYear}
             onChange={(e) => {
               setSelectedYear(Number(e.target.value));
             }}
-            className="appearance-none w-full rounded-xl border border-emerald-200 bg-white px-4 py-2 pr-8 text-sm font-medium text-gray-700 shadow-sm hover:border-emerald-300 hover:bg-emerald-50/30 transition-all cursor-pointer focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+            className="appearance-none w-full rounded-xl border border-gray-200/80 bg-gray-100/80 dark:border-white/10 dark:bg-white/5 pl-4 pr-9 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-white/10 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-200/60 dark:focus:ring-sky-500/30"
           >
             {Array.from({ length: 20 }, (_, i) => 2005 + i).map(year => (
-              <option key={year} value={year}>{year}年</option>
+              <option key={year} value={year}>{year}</option>
             ))}
           </select>
-          <Calendar className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500 pointer-events-none" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500 pointer-events-none" />
         </div>
     </div>
   );

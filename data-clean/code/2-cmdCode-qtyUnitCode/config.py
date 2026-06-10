@@ -37,6 +37,9 @@ HS_REFERENCE_URL = "https://comtradeapi.un.org/files/v1/app/reference/HS.json"
 # API 验证默认 key（可覆盖）
 DEFAULT_API_KEY = "4acd7ac0c9bf4581b38628c7ac762d41"
 
+# API 速率限制（秒），避免触发 UN Comtrade API 限流
+API_RATE_LIMIT_SECONDS = 0.2
+
 
 # ============================================================
 # 数据处理配置
@@ -50,6 +53,12 @@ NA_UNIT_SENTINEL = -9999
 
 # CSV 分块读取大小
 DEFAULT_CHUNKSIZE = 500_000
+
+# 映射文件名
+DEFAULT_MAPPING_FILENAME = "cmdCode_qtyUnitCode_mapping.csv"
+
+# UN Comtrade API 默认查询年份范围
+DEFAULT_PERIOD_YEARS = list(range(2005, 2025))
 
 
 # ============================================================

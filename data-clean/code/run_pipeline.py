@@ -94,6 +94,14 @@ PIPELINE_STEPS: list[dict[str, Any]] = [
                          "--output-dir", "{output_root}/8-keep-export"],
         "env_var": False,
     },
+    {
+        "id": 9,
+        "name": "按 cmdCode 重新分类 (final)",
+        "script": "9-sort-by-cmdCode/sort_by_cmdCode.py",
+        "arg_template": ["--input", "{output_root}/8-keep-export",
+                         "--output-dir", "{output_root}/9-sort-by-cmdCode"],
+        "env_var": False,
+    },
 ]
 
 
@@ -157,13 +165,20 @@ def run_step(step: dict[str, Any], output_root: str) -> bool:
         env["DATA_CLEAN_OUTPUT_ROOT"] = output_root
 
     try:
-        proc = subprocess.run(
+        proc = subprocess.Popen(
             cmd,
             cwd=str(script_path.parent),
             env=env,
-            capture_output=False,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
             text=True,
+            bufsize=1,
         )
+        # 实时逐行读取子进程输出，转发到日志
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            append_log(line.rstrip())
+        proc.wait()
         if proc.returncode == 0:
             append_log(f"✔ 完成: {step['name']}")
             return True

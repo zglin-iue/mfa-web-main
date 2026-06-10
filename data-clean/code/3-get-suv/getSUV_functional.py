@@ -31,6 +31,16 @@ from config import (
 )
 
 
+def _normalize_cmd_code_token(value: Any) -> str:
+    """归一化 cmdCode 字符串：去除浮点后缀 '.0'，数字补齐到 6 位。"""
+    text = "" if value is None else str(value).strip()
+    if not text or text.lower() == "nan":
+        return ""
+    if text.endswith(".0") and text[:-2].isdigit():
+        text = text[:-2]
+    return text.zfill(6) if text.isdigit() and len(text) <= 6 else text
+
+
 def check_required_files() -> bool:
     missing = []
     if not DEFAULT_MAPPING_CSV.exists():
@@ -149,14 +159,19 @@ def build_suv_summary(
     existing_codes: set[str] = set()
 
     if incremental and out_path_obj.exists():
-        existing_df = pd.read_csv(out_path_obj, encoding="utf-8-sig")
+        existing_df = pd.read_csv(out_path_obj, encoding="utf-8-sig", dtype=str)
         if "source_cmdCode" in existing_df.columns:
-            existing_codes = set(existing_df["source_cmdCode"].dropna().astype(str).str.strip())
+            # 归一化: 去除浮点后缀 ".0" 并补齐 6 位
+            existing_codes = {
+                _normalize_cmd_code_token(c)
+                for c in existing_df["source_cmdCode"].dropna().astype(str).str.strip()
+                if c
+            }
         print(f"[增量模式] 已有 {len(existing_codes)} 个 cmdCode 的 SUV 数据，将跳过")
 
-    # 从待处理列表中移除已有的 cmdCode
+    # 从待处理列表中移除已有的 cmdCode（用归一化后的字符串比较）
     original_count = len(cmd_codes)
-    cmd_codes = [c for c in cmd_codes if str(c) not in existing_codes]
+    cmd_codes = [c for c in cmd_codes if _normalize_cmd_code_token(str(c)) not in existing_codes]
     skipped = original_count - len(cmd_codes)
     if skipped > 0:
         print(f"[增量模式] 跳过 {skipped} 个已有 SUV 的 cmdCode，剩余 {len(cmd_codes)} 个待获取")

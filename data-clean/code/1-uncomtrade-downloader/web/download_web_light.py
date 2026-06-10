@@ -452,7 +452,7 @@ def download_worker(
 
         with state_lock:
             download_progress['status'] = 'completed'
-            download_progress['message'] = f'下载并重组完成，共 {len(df)} 行，生成 {len(cmd_files)} 个 cmdCode 文件'
+            download_progress['message'] = ''
             download_progress['rows_processed'] = len(df)
 
     except Exception as e:
