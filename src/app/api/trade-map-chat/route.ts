@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { analyzeTradeMapQuestion, type TradeMapChatContext } from "@/lib/trade-map-chat";
+import {
+  analyzeTradeMapQuestion,
+  isTradeMapDataQuestion,
+  type TradeMapChatContext,
+} from "@/lib/trade-map-chat";
 
 export const runtime = "nodejs";
 
@@ -30,14 +34,60 @@ function makeSystemPrompt() {
   ].join("\n");
 }
 
-async function callDashScope(messages: Array<{ role: string; content: string }>) {
-  const localEnv = process.env.DASHSCOPE_API_KEY ? null : await loadLocalEnv();
-  const apiKey = process.env.DASHSCOPE_API_KEY || localEnv?.DASHSCOPE_API_KEY;
-  const baseUrl = process.env.DASHSCOPE_BASE_URL || localEnv?.DASHSCOPE_BASE_URL || "https://dashscope.aliyuncs.com/compatible-mode/v1";
-  const model = process.env.DASHSCOPE_MODEL || localEnv?.DASHSCOPE_MODEL || "qwen3.7-plus";
+function makeGeneralSystemPrompt() {
+  const shanghaiNow = new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date());
+
+  return [
+    "你是“铝贸易地图 AI 助手”。",
+    "当用户问的是贸易、碳排放、双边流向时，应优先结合页面上下文来回答。",
+    "当用户问的是普通通用问题时，可以直接作为通用助手回答。",
+    `当前参考时间（Asia/Shanghai）是：${shanghaiNow}。如果用户问今天、现在、星期几等时间相关问题，请基于这个时间回答。`,
+    "回答要求：",
+    "1. 使用中文。",
+    "2. 回答简洁、自然。",
+    "3. 如果问题不是数据问题，不要硬扯到贸易数据上。",
+  ].join("\n");
+}
+
+async function callChatModel(messages: Array<{ role: string; content: string }>) {
+  const localEnv = process.env.OPENAI_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.DASHSCOPE_API_KEY
+    ? null
+    : await loadLocalEnv();
+  const apiKey =
+    process.env.OPENAI_API_KEY ||
+    process.env.DEEPSEEK_API_KEY ||
+    process.env.DASHSCOPE_API_KEY ||
+    localEnv?.OPENAI_API_KEY ||
+    localEnv?.DEEPSEEK_API_KEY ||
+    localEnv?.DASHSCOPE_API_KEY;
+  const baseUrl =
+    process.env.OPENAI_BASE_URL ||
+    process.env.DEEPSEEK_BASE_URL ||
+    process.env.DASHSCOPE_BASE_URL ||
+    localEnv?.OPENAI_BASE_URL ||
+    localEnv?.DEEPSEEK_BASE_URL ||
+    localEnv?.DASHSCOPE_BASE_URL ||
+    "https://api.deepseek.com";
+  const model =
+    process.env.OPENAI_MODEL ||
+    process.env.DEEPSEEK_MODEL ||
+    process.env.DASHSCOPE_MODEL ||
+    localEnv?.OPENAI_MODEL ||
+    localEnv?.DEEPSEEK_MODEL ||
+    localEnv?.DASHSCOPE_MODEL ||
+    "deepseek-v4-flash";
 
   if (!apiKey) {
-    throw new Error("Missing DASHSCOPE_API_KEY");
+    throw new Error("Missing model API key");
   }
 
   const response = await fetch(`${baseUrl}/chat/completions`, {
@@ -55,7 +105,7 @@ async function callDashScope(messages: Array<{ role: string; content: string }>)
 
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(`DashScope error ${response.status}: ${text}`);
+    throw new Error(`Model API error ${response.status}: ${text}`);
   }
 
   const json = await response.json() as {
@@ -89,8 +139,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "问题不能为空" }, { status: 400 });
     }
 
-    const analysis = await analyzeTradeMapQuestion(question, body.context);
-
     const history = (body.messages || [])
       .slice(-6)
       .filter((message) => message.content?.trim())
@@ -99,37 +147,65 @@ export async function POST(request: Request) {
         content: message.content.trim(),
       }));
 
-    const userPrompt = [
-      `当前页面上下文: ${JSON.stringify(body.context || {}, null, 2)}`,
-      `问题解析: ${JSON.stringify(analysis.parsed, null, 2)}`,
-      `数据证据 evidence: ${JSON.stringify(analysis.evidence, null, 2)}`,
-      `如果 evidence 足够，请基于 evidence 回答这个问题: ${question}`,
-    ].join("\n\n");
-
     let answer = "";
     let usedModel = false;
+    const dataMode = isTradeMapDataQuestion(question);
 
-    try {
-      answer = await callDashScope([
-        { role: "system", content: makeSystemPrompt() },
-        ...history.map((message) => ({ role: message.role, content: message.content })),
-        { role: "user", content: userPrompt },
-      ]);
-      usedModel = Boolean(answer);
-    } catch {
-      answer = analysis.fallbackAnswer;
+    if (dataMode) {
+      const analysis = await analyzeTradeMapQuestion(question, body.context);
+      const userPrompt = [
+        `当前页面上下文: ${JSON.stringify(body.context || {}, null, 2)}`,
+        `问题解析: ${JSON.stringify(analysis.parsed, null, 2)}`,
+        `数据证据 evidence: ${JSON.stringify(analysis.evidence, null, 2)}`,
+        `如果 evidence 足够，请基于 evidence 回答这个问题: ${question}`,
+      ].join("\n\n");
+
+      try {
+        answer = await callChatModel([
+          { role: "system", content: makeSystemPrompt() },
+          ...history.map((message) => ({ role: message.role, content: message.content })),
+          { role: "user", content: userPrompt },
+        ]);
+        usedModel = Boolean(answer);
+      } catch {
+        answer = analysis.fallbackAnswer;
+      }
+
+      if (!answer) {
+        answer = analysis.fallbackAnswer;
+      }
+
+      return NextResponse.json({
+        answer,
+        evidence: analysis.evidence,
+        meta: {
+          intent: analysis.intent,
+          usedModel,
+          mode: "data",
+        },
+      });
     }
 
-    if (!answer) {
-      answer = analysis.fallbackAnswer;
-    }
+    const generalPrompt = [
+      `当前页面上下文: ${JSON.stringify(body.context || {}, null, 2)}`,
+      `用户问题: ${question}`,
+      "如果这个问题与当前贸易地图页面无关，就直接按通用问题回答。",
+    ].join("\n\n");
+
+    answer = await callChatModel([
+      { role: "system", content: makeGeneralSystemPrompt() },
+      ...history.map((message) => ({ role: message.role, content: message.content })),
+      { role: "user", content: generalPrompt },
+    ]);
+    usedModel = Boolean(answer);
 
     return NextResponse.json({
       answer,
-      evidence: analysis.evidence,
+      evidence: [],
       meta: {
-        intent: analysis.intent,
+        intent: "general-chat",
         usedModel,
+        mode: "general",
       },
     });
   } catch (error) {

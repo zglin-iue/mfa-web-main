@@ -81,6 +81,31 @@ export type TradeMapChatAnalysis = {
 
 let datasetCache: Promise<ComputedTradeDataset> | null = null;
 
+const DOMAIN_KEYWORDS = [
+  "贸易",
+  "碳",
+  "排放",
+  "隐含",
+  "出口",
+  "进口",
+  "双边",
+  "流向",
+  "国家",
+  "年份",
+  "峰值",
+  "总量",
+  "数据",
+  "地图",
+  "产品",
+  "部门",
+  "co2",
+  "emission",
+  "export",
+  "import",
+  "trade",
+  "carbon",
+];
+
 const COUNTRY_ALIAS_EXTRAS: Record<string, string[]> = {
   CHN: ["china", "prc", "中国大陆", "中国"],
   USA: ["united states", "us", "u.s.", "u.s.a.", "america", "美国", "中美里的美"],
@@ -151,6 +176,11 @@ function getCountryAliases() {
 }
 
 const COUNTRY_ALIASES = getCountryAliases();
+
+export function isTradeMapDataQuestion(question: string) {
+  const normalized = normalizeQuestion(question);
+  return DOMAIN_KEYWORDS.some((keyword) => normalized.includes(keyword.toLowerCase().replace(/\s+/g, "")));
+}
 
 function detectCountries(question: string, uiContext?: TradeMapChatContext) {
   const normalized = normalizeQuestion(question);
