@@ -71,6 +71,7 @@ const CircularProgress = ({
 
 interface PodiumItemData {
   rank: number;
+  countryCode: string;
   country: string;
   flag: string;
   value: string;
@@ -158,6 +159,17 @@ function TradePartnerPodium({ exportData, importData, showExport, showImport }: 
       <div className="podium-base" />
     </section>
   );
+}
+
+function getQuadraticBezierPoint(
+  t: number,
+  p0: [number, number],
+  p1: [number, number],
+  p2: [number, number],
+): [number, number] {
+  const x = (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0];
+  const y = (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1];
+  return [x, y];
 }
 
 // ── Table options for country panel ──────────────────────────────────
@@ -1438,12 +1450,6 @@ export default function TradeMap() {
 
     const animatedIcons: AnimatedFlowIcon[] = [];
 
-    function getQuadraticBezierPoint(t: number, p0: [number, number], p1: [number, number], p2: [number, number]): [number, number] {
-      const x = (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0];
-      const y = (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1];
-      return [x, y];
-    }
-
     visibleFlows.forEach((flow, idx) => {
       const fromF = isoMap.get(flow.exporter);
       const toF = isoMap.get(flow.importer);
@@ -2340,6 +2346,7 @@ export default function TradeMap() {
 
                     const exportData = partnerData.exportPartners.map((item, idx) => ({
                       rank: idx + 1,
+                      countryCode: item.countryCode,
                       country: item.countryName,
                       flag: ISO3_TO_FLAG[item.countryCode] || '🌐',
                       value: formatPartnerMetric(item.value),
@@ -2349,6 +2356,7 @@ export default function TradeMap() {
 
                     const importData = partnerData.importPartners.map((item, idx) => ({
                       rank: idx + 1,
+                      countryCode: item.countryCode,
                       country: item.countryName,
                       flag: ISO3_TO_FLAG[item.countryCode] || '🌐',
                       value: formatPartnerMetric(item.value),
