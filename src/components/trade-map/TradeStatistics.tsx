@@ -878,6 +878,12 @@ function AnnualTrendChart({
 
     const { years, series } = trendData;
     const activeSeries = series.filter((item) => activeMetricKeys.includes(item.key));
+    const yoyDomain = activeSeries
+      .flatMap((item) => item.yoyValues)
+      .filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
+    const yoyAbsMax = yoyDomain.length ? Math.max(...yoyDomain.map((value) => Math.abs(value))) : 0;
+    const yoyAxisLimit = Math.max(20, Math.ceil((yoyAbsMax + 6) / 10) * 10);
+    const yoyAxisInterval = yoyAxisLimit <= 20 ? 5 : 10;
 
     return {
       animationDuration: 900,
@@ -999,6 +1005,9 @@ function AnnualTrendChart({
             fontWeight: 700,
             padding: [0, 0, 8, 0],
           },
+          min: -yoyAxisLimit,
+          max: yoyAxisLimit,
+          interval: yoyAxisInterval,
           axisLine: { show: false },
           axisTick: { show: false },
           splitLine: { show: false },
@@ -1036,35 +1045,26 @@ function AnnualTrendChart({
           },
           data: item.values,
           label: {
-            show: true,
-            position: 'top',
-            distance: 8,
-            color: item.color,
-            fontSize: 11,
-            fontWeight: 700,
-            formatter: (params: { value: number; dataIndex: number }) => {
-              const sparse = activeSeries.length === 1 ? 3 : 4;
-              if (params.dataIndex !== years.length - 1 && params.dataIndex % sparse !== 0) return '';
-              return compactValue(params.value);
-            },
+            show: false,
           },
         },
         {
           name: `${item.name}同比`,
           type: 'line',
           yAxisIndex: 1,
-          smooth: 0.42,
+          smooth: 0.2,
+          smoothMonotone: 'x',
           z: 5,
           data: item.yoyValues,
           connectNulls: false,
           symbol: 'circle',
-          symbolSize: 8,
+          symbolSize: 7,
           showSymbol: true,
           lineStyle: {
             color: item.lineColor,
-            width: 2.5,
+            width: 2.25,
             shadowColor: item.softColor.replace('0.18', '0.5'),
-            shadowBlur: 10,
+            shadowBlur: 6,
           },
           itemStyle: {
             color: item.lineColor,
@@ -1084,7 +1084,7 @@ function AnnualTrendChart({
     );
   }
 
-  const { latestYear, series } = trendData;
+  const { series } = trendData;
   const activeSeries = series.filter((item) => activeMetricKeys.includes(item.key));
   const viewOptions: Array<{ key: TrendViewKey; label: string; Icon: typeof Factory; accent: string; accentSoft: string }> = [
     { key: 'production', label: '生产端', Icon: Factory, accent: '#2563eb', accentSoft: 'rgba(37, 99, 235, 0.16)' },

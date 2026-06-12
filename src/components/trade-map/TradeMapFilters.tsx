@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { ChevronDown, Search, X, ArrowRightLeft, TrendingUp, TrendingDown, Calendar, Package, BarChart3, Factory, ShoppingCart, Truck } from 'lucide-react';
-import { ISO3_TO_LABEL } from './TradeMap';
+import { ISO3_TO_LABEL } from '@/lib/iso3-labels';
 
 const ENGLISH_TO_CHINESE: Record<string, string> = {
   AL_BAUXITE: '铝土矿',
