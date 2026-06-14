@@ -5,10 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   Globe,
   Map,
-  LayoutDashboard,
   Download,
-  BarChart3,
-  Database,
 } from 'lucide-react';
 
 const navItems = [
@@ -16,9 +13,6 @@ const navItems = [
   { href: '/globe', label: '3D 地球', icon: Globe },
   { href: '/trade-map', label: '贸易地图', icon: Map },
   { href: '/download', label: '数据清洗', icon: Download },
-  { href: '/world-data-panel', label: '世界数据面板', icon: Database },
-  { href: '/orion-dashboard', label: 'Orion', icon: BarChart3 },
-  { href: '/dashboard', label: '数据面板', icon: LayoutDashboard },
 ];
 
 export default function Navbar() {
