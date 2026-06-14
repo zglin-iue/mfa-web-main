@@ -6,6 +6,7 @@ import {
   Globe,
   Map,
   Download,
+  Radio,
 } from 'lucide-react';
 
 const navItems = [
@@ -13,6 +14,7 @@ const navItems = [
   { href: '/globe', label: '3D 地球', icon: Globe },
   { href: '/trade-map', label: '贸易地图', icon: Map },
   { href: '/download', label: '数据清洗', icon: Download },
+  { href: '/kimi', label: 'kimi', icon: Radio },
 ];
 
 export default function Navbar() {

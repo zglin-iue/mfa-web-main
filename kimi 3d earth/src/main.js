@@ -1,67 +1,96 @@
-import { fetchStations, filterStations } from './api.js';
 import {
-  getFavorites,
-  toggleFavorite,
-  isFavorite,
-  getLastPlayed,
-  setLastPlayed
-} from './storage.js';
-import {
-  initPlayer,
-  playStation,
-  togglePlay,
-  setVolume,
-  getCurrentStation,
-  isPlayingNow,
-  playNext,
-  playPrev,
-  pause
-} from './player.js';
-import { showToast } from './toast.js';
-import { initMap, updateMapMarkers, highlightMapMarker, focusCountry } from './map.js';
-import { initSearch, openSearch, closeSearch, updateSearchStations } from './search.js';
-import { initFilters, getActiveFilters, updateFilterOptions, resetFilters } from './filters.js';
+  fetchData,
+  filterCountries,
+  getCountryByCode,
+  formatEmission,
+} from './data.js';
+import { initMap, updateMapMarkers, highlightMapMarker } from './map.js';
 
-let allStations = [];
-let currentStations = [];
-let favoritesOnly = false;
-let activeStationUuid = null;
-let sleepTimerId = null;
+let allCountries = [];
+let currentCountries = [];
+let activeCountryCode = null;
+let favorites = new Set();
+let showFavoritesOnly = false;
+let activeContinent = '';
 
 const gridEl = document.getElementById('station-grid');
 const emptyStateEl = document.getElementById('empty-state');
 const gridTitleEl = document.getElementById('grid-title');
 const gridCountEl = document.getElementById('grid-count');
-const playerStationEl = document.getElementById('player-station');
-const playerMetaEl = document.getElementById('player-meta');
-const playerFlagEl = document.getElementById('player-flag');
-const btnPlay = document.getElementById('btn-play');
-const btnPrev = document.getElementById('btn-prev');
-const btnNext = document.getElementById('btn-next');
-const btnFavorite = document.getElementById('btn-favorite');
-const btnSleep = document.getElementById('btn-sleep');
-const sleepMenu = document.getElementById('sleep-menu');
-const volumeSlider = document.getElementById('volume');
-const searchModal = document.getElementById('search-modal');
-const favoritesToggle = document.getElementById('favorites-toggle');
-const favoritesCountEl = document.getElementById('header-fav-count');
+const searchInput = document.getElementById('filter-search');
+const countrySelect = document.getElementById('filter-country');
 const clearFiltersBtn = document.getElementById('clear-filters');
-const onAirBadgeEl = document.getElementById('on-air-badge');
-const onAirNameEl = document.getElementById('on-air-name');
+const dataPanelEl = document.getElementById('data-panel');
+const dataPanelTitleEl = document.getElementById('data-panel-title');
+const dataTableBodyEl = document.getElementById('data-table-body');
+const chipRowContinents = document.getElementById('chip-row-continents');
+const favoritesToggle = document.getElementById('favorites-toggle');
+const headerFavCount = document.getElementById('header-fav-count');
+const playerFlag = document.getElementById('player-flag');
+const playerStation = document.getElementById('player-station');
+const playerMeta = document.getElementById('player-meta');
+const btnFavorite = document.getElementById('btn-favorite');
 
-function countryCodeToFlag(code) {
-  if (!code || code.length !== 2) return '';
-  const cc = code.toUpperCase();
-  return String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65)
-    + String.fromCodePoint(0x1F1E6 + cc.charCodeAt(1) - 65);
+const ISO3_TO_FLAG = {
+  ABW: '🇦🇼', AIA: '🇦🇮', ASM: '🇦🇸', ATF: '🇹🇫', BES: '🇧🇶', BMU: '🇧🇲',
+  CHN: '🇨🇳', COK: '🇨🇰', CUW: '🇨🇼', CYM: '🇰🇾', EUA: '🌍', FRO: '🇫🇴',
+  GIB: '🇬🇮', GRL: '🇬🇱', GUM: '🇬🇺', IND: '🇮🇳', JPN: '🇯🇵', MEA: '🌍',
+  MSR: '🇲🇸', MYT: '🇾🇹', NCL: '🇳🇨', NFK: '🇳🇫', PYF: '🇵🇫', ROA: '🌍',
+  ROW: '🌐', SHN: '🇸🇭', SPM: '🇵🇲', SXM: '🇸🇽', TCA: '🇹🇨', TKL: '🇹🇰',
+  UMI: '🇺🇲', USA: '🇺🇸', VGB: '🇻🇬',
+};
+
+function getFlag(code) {
+  return ISO3_TO_FLAG[code] || '🏳️';
 }
 
-function renderGrid(stations) {
+function loadFavorites() {
+  try {
+    const raw = localStorage.getItem('mfa-fav-countries');
+    if (raw) {
+      const arr = JSON.parse(raw);
+      favorites = new Set(arr);
+    }
+  } catch {
+    favorites = new Set();
+  }
+  updateFavCount();
+}
+
+function saveFavorites() {
+  localStorage.setItem('mfa-fav-countries', JSON.stringify(Array.from(favorites)));
+  updateFavCount();
+}
+
+function updateFavCount() {
+  if (headerFavCount) {
+    headerFavCount.textContent = String(favorites.size);
+  }
+}
+
+function toggleFavorite(code) {
+  if (favorites.has(code)) {
+    favorites.delete(code);
+  } else {
+    favorites.add(code);
+  }
+  saveFavorites();
+  updatePlayerFavoriteBtn();
+  if (showFavoritesOnly) {
+    onFiltersChange();
+  }
+}
+
+function isFavorite(code) {
+  return favorites.has(code);
+}
+
+function renderGrid(countries) {
   if (!gridEl) return;
 
   gridEl.innerHTML = '';
 
-  if (stations.length === 0) {
+  if (countries.length === 0) {
     gridEl.style.display = 'none';
     if (emptyStateEl) emptyStateEl.style.display = 'flex';
     if (gridCountEl) gridCountEl.textContent = '0 stations';
@@ -71,131 +100,156 @@ function renderGrid(stations) {
   gridEl.style.display = 'grid';
   if (emptyStateEl) emptyStateEl.style.display = 'none';
   if (gridCountEl) {
-    gridCountEl.textContent = `${stations.length} station${stations.length === 1 ? '' : 's'}`;
+    gridCountEl.textContent = `${countries.length} station${countries.length === 1 ? '' : 's'}`;
   }
 
-  for (const station of stations) {
+  for (const country of countries) {
     const card = document.createElement('div');
     card.className = 'station-card';
-    card.dataset.uuid = station.stationuuid;
+    card.dataset.code = country.code;
 
-    if (station.stationuuid === activeStationUuid) {
+    if (country.code === activeCountryCode) {
       card.classList.add('station-card--active');
     }
 
-    const tags = station.tags
-      ? station.tags.split(',').map((item) => item.trim()).filter(Boolean).slice(0, 3)
-      : [];
-
     card.innerHTML = `
-      <span class="station-card__flag">${countryCodeToFlag(station.countrycode)}</span>
-      <span class="station-card__name">${escapeHtml(station.name)}</span>
-      <div class="station-card__tags">
-        ${tags.map((item) => `<span class="tag-pill">${escapeHtml(item)}</span>`).join('')}
-      </div>
-      <button class="station-card__play" title="Play">▶</button>
+      <span class="station-card__flag">${getFlag(country.code)}</span>
+      <span class="station-card__name">${escapeHtml(country.nameZh || country.name)}</span>
+      <button class="station-card__play" title="View">→</button>
     `;
 
     card.addEventListener('click', () => {
-      onStationClick(station);
+      onCountryClick(country);
     });
 
     gridEl.appendChild(card);
   }
 }
 
-function highlightCard(uuid) {
-  activeStationUuid = uuid;
+function highlightCard(code) {
+  activeCountryCode = code;
   if (!gridEl) return;
 
   gridEl.querySelectorAll('.station-card').forEach((card) => {
-    card.classList.toggle('station-card--active', card.dataset.uuid === uuid);
+    card.classList.toggle('station-card--active', card.dataset.code === code);
   });
 }
 
-function updatePlayerBar(station) {
-  if (!station) return;
+function onCountryClick(country) {
+  if (!country) return;
 
-  if (playerStationEl) {
-    playerStationEl.textContent = station.name || 'Unknown Station';
-  }
-
-  if (playerMetaEl) {
-    const meta = [];
-    if (station.country) meta.push(station.country);
-    if (station.bitrate) meta.push(`${station.bitrate} kbps`);
-    if (station.codec && station.codec !== 'UNKNOWN') meta.push(station.codec);
-    playerMetaEl.textContent = meta.join(' · ');
-  }
-
-  if (playerFlagEl) {
-    playerFlagEl.textContent = countryCodeToFlag(station.countrycode);
-  }
-
-  updateFavoriteBtnState();
-  updateOnAirBadge(station);
+  highlightCard(country.code);
+  highlightMapMarker(country.code);
+  updateDataPanel(country);
+  updatePlayerBar(country);
 }
 
-function updatePlayBtnState() {
-  if (!btnPlay) return;
-  const playing = isPlayingNow();
-  btnPlay.innerHTML = playing ? '❚❚' : '▶';
-  btnPlay.classList.toggle('is-playing', playing);
-  updateOnAirBadge(getCurrentStation());
-}
+function updateDataPanel(country) {
+  if (!dataPanelEl || !dataPanelTitleEl || !dataTableBodyEl) return;
 
-function updateFavoriteBtnState() {
-  if (!btnFavorite) return;
-  const station = getCurrentStation();
-  btnFavorite.classList.toggle('player-btn--active', !!station && isFavorite(station.stationuuid));
-}
+  dataPanelEl.style.display = 'flex';
+  dataPanelTitleEl.textContent = `${getFlag(country.code)} ${country.nameZh || country.name} | 碳排放`;
 
-function updateFavoritesCount() {
-  if (favoritesCountEl) {
-    favoritesCountEl.textContent = String(getFavorites().size);
+  dataTableBodyEl.innerHTML = '';
+
+  for (const yearData of country.years) {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${yearData.year}</td>
+      <td class="num-cell">${formatEmission(yearData.production)}</td>
+      <td class="num-cell">${formatEmission(yearData.consumption)}</td>
+      <td class="num-cell">${formatEmission(yearData.exports)}</td>
+      <td class="num-cell">${formatEmission(yearData.imports)}</td>
+    `;
+    dataTableBodyEl.appendChild(row);
   }
 }
 
-function updateOnAirBadge(station) {
-  if (!onAirBadgeEl || !onAirNameEl) return;
-  if (station && isPlayingNow()) {
-    onAirNameEl.textContent = station.name || '';
-    onAirBadgeEl.hidden = false;
+function updatePlayerBar(country) {
+  if (!playerFlag || !playerStation || !playerMeta) return;
+
+  playerFlag.textContent = getFlag(country.code);
+  playerStation.textContent = country.nameZh || country.name;
+
+  const latest = country.years[country.years.length - 1];
+  if (latest) {
+    playerMeta.textContent = `${latest.year} 生产端 ${formatEmission(latest.production)} / 消费端 ${formatEmission(latest.consumption)} / 出口端 ${formatEmission(latest.exports)} / 进口端 ${formatEmission(latest.imports)}`;
   } else {
-    onAirBadgeEl.hidden = true;
+    playerMeta.textContent = '';
   }
+
+  updatePlayerFavoriteBtn();
 }
 
-function onStationClick(station) {
-  if (!station) return;
-
-  playStation(station);
-  setLastPlayed(station);
-  updatePlayerBar(station);
-  updatePlayBtnState();
-  highlightCard(station.stationuuid);
-  highlightMapMarker(station.stationuuid);
+function updatePlayerFavoriteBtn() {
+  if (!btnFavorite || !activeCountryCode) return;
+  btnFavorite.classList.toggle('player-btn--active', isFavorite(activeCountryCode));
 }
 
 function onFiltersChange() {
-  const filters = getActiveFilters();
-  filters.favoritesOnly = favoritesOnly;
-  filters.favoriteUuids = getFavorites();
+  const query = searchInput ? searchInput.value.trim() : '';
+  const codeFilter = countrySelect ? countrySelect.value : '';
 
-  currentStations = filterStations(allStations, filters);
-  renderGrid(currentStations);
-  updateMapMarkers(currentStations);
-  updateSearchStations(currentStations);
-  updateFilterOptions(currentStations);
+  let base = filterCountries(query, codeFilter, activeContinent);
+
+  if (showFavoritesOnly) {
+    base = base.filter((c) => isFavorite(c.code));
+  }
+
+  currentCountries = base;
+  renderGrid(currentCountries);
+  updateMapMarkers(currentCountries);
 
   if (gridTitleEl) {
-    if (favoritesOnly) {
+    if (showFavoritesOnly) {
       gridTitleEl.textContent = 'Favorites';
-    } else if (filters.query || filters.countries.length || filters.tags.length || filters.continent) {
-      gridTitleEl.textContent = 'Filtered Stations';
+    } else if (query || codeFilter || activeContinent) {
+      gridTitleEl.textContent = 'Results';
     } else {
       gridTitleEl.textContent = 'All Stations';
     }
+  }
+}
+
+function populateCountrySelect() {
+  if (!countrySelect) return;
+  countrySelect.innerHTML = '<option value="">All countries</option>';
+
+  for (const country of allCountries) {
+    const option = document.createElement('option');
+    option.value = country.code;
+    option.textContent = `${country.nameZh || country.name} (${country.code})`;
+    countrySelect.appendChild(option);
+  }
+}
+
+function setupContinentChips() {
+  if (!chipRowContinents) return;
+  chipRowContinents.querySelectorAll('.chip--continent').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      chipRowContinents.querySelectorAll('.chip--continent').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      activeContinent = btn.dataset.continent || '';
+      onFiltersChange();
+    });
+  });
+}
+
+function setupFavorites() {
+  if (favoritesToggle) {
+    favoritesToggle.addEventListener('click', () => {
+      showFavoritesOnly = !showFavoritesOnly;
+      favoritesToggle.classList.toggle('is-active', showFavoritesOnly);
+      onFiltersChange();
+    });
+  }
+
+  if (btnFavorite) {
+    btnFavorite.addEventListener('click', () => {
+      if (activeCountryCode) {
+        toggleFavorite(activeCountryCode);
+      }
+    });
   }
 }
 
@@ -206,7 +260,7 @@ function showLoadingState() {
     emptyStateEl.style.display = 'flex';
     emptyStateEl.innerHTML = `
       <div class="loading-spinner"></div>
-      <p>Loading stations…</p>
+      <p>加载数据中…</p>
     `;
   }
   if (gridCountEl) gridCountEl.textContent = '';
@@ -218,200 +272,75 @@ function showErrorState() {
   if (emptyStateEl) {
     emptyStateEl.style.display = 'flex';
     emptyStateEl.innerHTML = `
-      <p>Failed to load stations.</p>
-      <button class="retry-btn" id="retry-load">Retry</button>
+      <p>数据加载失败。</p>
+      <button class="retry-btn" id="retry-load">重试</button>
     `;
   }
   const retryBtn = document.getElementById('retry-load');
   if (retryBtn) {
     retryBtn.addEventListener('click', () => {
-      loadStations();
+      loadData();
     }, { once: true });
   }
   if (gridCountEl) gridCountEl.textContent = '';
 }
 
-async function loadStations() {
+async function loadData() {
   showLoadingState();
 
   try {
-    const stations = await fetchStations();
-    allStations = stations;
-    currentStations = stations;
+    const result = await fetchData();
+    allCountries = result.countries;
+    currentCountries = allCountries;
 
-    renderGrid(stations);
-    await initMap('map', stations, onStationClick);
-    initSearch(stations, onStationClick);
-    initFilters(stations, onFiltersChange, focusCountry);
-    updateFilterOptions(stations);
+    populateCountrySelect();
+    renderGrid(allCountries);
+    await initMap('map', allCountries, onCountryClick);
 
-    const lastPlayed = getLastPlayed();
-    if (lastPlayed) {
-      updatePlayerBar(lastPlayed);
-      highlightCard(lastPlayed.stationuuid);
+    if (allCountries.length > 0) {
+      const first = allCountries[0];
+      onCountryClick(first);
     }
-
-    updateFavoritesCount();
-    showToast(`${stations.length} stations loaded`);
   } catch (error) {
-    console.error('Failed to load stations:', error);
-    showToast('Failed to load stations', 'error');
+    console.error('Failed to load data:', error);
     showErrorState();
   }
 }
 
-function setupPlayerEvents() {
-  if (btnPlay) {
-    btnPlay.addEventListener('click', () => {
-      togglePlay();
-      updatePlayBtnState();
-    });
-  }
-
-  if (btnPrev) {
-    btnPrev.addEventListener('click', () => {
-      playPrev(currentStations);
-      syncCurrentPlayerState();
-    });
-  }
-
-  if (btnNext) {
-    btnNext.addEventListener('click', () => {
-      playNext(currentStations);
-      syncCurrentPlayerState();
-    });
-  }
-
-  if (volumeSlider) {
-    volumeSlider.addEventListener('input', (event) => {
-      setVolume(event.target.value);
-    });
-    setVolume(volumeSlider.value);
-  }
-
-  if (btnFavorite) {
-    btnFavorite.addEventListener('click', () => {
-      const station = getCurrentStation();
-      if (!station) return;
-
-      const favorited = toggleFavorite(station.stationuuid);
-      updateFavoriteBtnState();
-      updateFavoritesCount();
-      showToast(favorited ? 'Added to favorites' : 'Removed from favorites');
-
-      if (favoritesOnly) {
-        onFiltersChange();
-      }
-    });
-  }
-
-  if (btnSleep && sleepMenu) {
-    btnSleep.addEventListener('click', (event) => {
-      event.stopPropagation();
-      sleepMenu.classList.toggle('sleep-menu--open');
-    });
-
-    document.addEventListener('click', (event) => {
-      if (!event.target.closest('.sleep-dropdown')) {
-        sleepMenu.classList.remove('sleep-menu--open');
-      }
-    });
-
-    sleepMenu.querySelectorAll('button[data-min]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const minutes = parseInt(button.dataset.min, 10);
-
-        if (sleepTimerId) {
-          clearTimeout(sleepTimerId);
-          sleepTimerId = null;
-        }
-
-        if (minutes > 0) {
-          sleepTimerId = setTimeout(() => {
-            pause();
-            updatePlayBtnState();
-            showToast('Sleep timer — paused');
-            sleepTimerId = null;
-          }, minutes * 60000);
-          showToast(`Sleep timer set for ${minutes} min`);
-        } else {
-          showToast('Sleep timer off');
-        }
-
-        sleepMenu.classList.remove('sleep-menu--open');
-      });
-    });
-  }
-}
-
-function setupHeaderEvents() {
-  if (favoritesToggle) {
-    favoritesToggle.addEventListener('click', () => {
-      favoritesOnly = !favoritesOnly;
-      favoritesToggle.classList.toggle('is-active', favoritesOnly);
+function setupEvents() {
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
       onFiltersChange();
+    });
+  }
+
+  if (countrySelect) {
+    countrySelect.addEventListener('change', () => {
+      onFiltersChange();
+      const code = countrySelect.value;
+      if (code) {
+        const country = getCountryByCode(code);
+        if (country) onCountryClick(country);
+      }
     });
   }
 
   if (clearFiltersBtn) {
     clearFiltersBtn.addEventListener('click', () => {
-      favoritesOnly = false;
-      if (favoritesToggle) favoritesToggle.classList.remove('is-active');
-      resetFilters();
+      if (searchInput) searchInput.value = '';
+      if (countrySelect) countrySelect.value = '';
+      activeContinent = '';
+      if (chipRowContinents) {
+        chipRowContinents.querySelectorAll('.chip--continent').forEach((b) => b.classList.remove('is-active'));
+        const allBtn = chipRowContinents.querySelector('.chip--all');
+        if (allBtn) allBtn.classList.add('is-active');
+      }
       onFiltersChange();
     });
   }
-}
 
-function setupKeyboard() {
-  document.addEventListener('keydown', (event) => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      openSearch();
-      return;
-    }
-
-    if (event.key === 'Escape') {
-      closeSearch();
-    }
-  });
-}
-
-function setupAudioErrorHandling() {
-  initPlayer(
-    () => {
-      showToast('Station unavailable', 'error');
-      updatePlayBtnState();
-      setTimeout(() => {
-        playNext(currentStations);
-        syncCurrentPlayerState();
-      }, 1500);
-    },
-    () => {
-      updatePlayBtnState();
-    }
-  );
-}
-
-function setupSearchModal() {
-  if (!searchModal) return;
-  const backdrop = searchModal.querySelector('.search-backdrop');
-  if (backdrop) {
-    backdrop.addEventListener('click', () => {
-      closeSearch();
-    });
-  }
-}
-
-function syncCurrentPlayerState() {
-  const station = getCurrentStation();
-  if (!station) return;
-
-  setLastPlayed(station);
-  updatePlayerBar(station);
-  updatePlayBtnState();
-  highlightCard(station.stationuuid);
-  highlightMapMarker(station.stationuuid);
+  setupContinentChips();
+  setupFavorites();
 }
 
 function escapeHtml(value) {
@@ -421,13 +350,9 @@ function escapeHtml(value) {
 }
 
 function initApp() {
-  updateFavoritesCount();
-  setupPlayerEvents();
-  setupHeaderEvents();
-  setupKeyboard();
-  setupAudioErrorHandling();
-  setupSearchModal();
-  loadStations();
+  loadFavorites();
+  setupEvents();
+  loadData();
 }
 
 if (document.readyState === 'loading') {

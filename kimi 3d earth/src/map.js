@@ -2,22 +2,22 @@ import Globe from 'globe.gl';
 import { feature } from 'topojson-client';
 
 let globe = null;
-let stationPositions = new Map();
+let countryPositions = new Map();
 let markerElements = new Map();
-let onStationClickCallback = null;
-let activeStationUuid = null;
+let onCountryClickCallback = null;
+let activeCountryCode = null;
 let autoRotateResumeTimer = null;
 let resizeObserver = null;
 
-export async function initMap(containerId, stations, onStationClick) {
+export async function initMap(containerId, countries, onCountryClick) {
   const container = document.getElementById(containerId);
   if (!container) {
     console.warn('Map: container not found');
     return null;
   }
 
-  onStationClickCallback = onStationClick;
-  stationPositions = buildStationPositions(stations);
+  onCountryClickCallback = onCountryClick;
+  countryPositions = buildCountryPositions(countries);
   markerElements.clear();
 
   globe = Globe()(container)
@@ -29,10 +29,10 @@ export async function initMap(containerId, stations, onStationClick) {
     .showGraticules(true)
     .pointsData([])
     .htmlAltitude(0.01)
-    .htmlLat('geo_lat')
-    .htmlLng('geo_long')
-    .htmlElementsData(Array.from(stationPositions.values()))
-    .htmlElement((station) => createMarker(station))
+    .htmlLat('lat')
+    .htmlLng('lng')
+    .htmlElementsData(Array.from(countryPositions.values()))
+    .htmlElement((country) => createMarker(country))
     .ringColor(() => (t) => `rgba(255,77,109,${Math.sqrt(1 - t)})`)
     .ringMaxRadius(5)
     .ringPropagationSpeed(1.6)
@@ -65,36 +65,36 @@ export async function initMap(containerId, stations, onStationClick) {
   return globe;
 }
 
-export function updateMapMarkers(stations) {
+export function updateMapMarkers(countries) {
   if (!globe) return;
-  stationPositions = buildStationPositions(stations);
+  countryPositions = buildCountryPositions(countries);
   markerElements.clear();
-  globe.htmlElementsData(Array.from(stationPositions.values()));
-  globe.htmlElement((station) => createMarker(station));
+  globe.htmlElementsData(Array.from(countryPositions.values()));
+  globe.htmlElement((country) => createMarker(country));
 
-  if (activeStationUuid) {
-    const marker = markerElements.get(activeStationUuid);
-    if (marker) marker.classList.add('is-playing');
+  if (activeCountryCode) {
+    const marker = markerElements.get(activeCountryCode);
+    if (marker) marker.classList.add('is-active');
   }
 }
 
-export function highlightMapMarker(stationUuid) {
+export function highlightMapMarker(countryCode) {
   if (!globe) return;
 
-  if (activeStationUuid && activeStationUuid !== stationUuid) {
-    const previous = markerElements.get(activeStationUuid);
-    if (previous) previous.classList.remove('is-playing');
+  if (activeCountryCode && activeCountryCode !== countryCode) {
+    const previous = markerElements.get(activeCountryCode);
+    if (previous) previous.classList.remove('is-active');
   }
 
-  activeStationUuid = stationUuid;
-  const marker = markerElements.get(stationUuid);
-  if (marker) marker.classList.add('is-playing');
+  activeCountryCode = countryCode;
+  const marker = markerElements.get(countryCode);
+  if (marker) marker.classList.add('is-active');
 
-  const station = stationPositions.get(stationUuid);
-  if (!station) return;
+  const country = countryPositions.get(countryCode);
+  if (!country) return;
 
-  const lat = parseFloat(station.geo_lat);
-  const lng = parseFloat(station.geo_long);
+  const lat = parseFloat(country.lat);
+  const lng = parseFloat(country.lng);
   if (Number.isNaN(lat) || Number.isNaN(lng)) return;
 
   globe.ringsData([{ lat, lng }]);
@@ -102,93 +102,27 @@ export function highlightMapMarker(stationUuid) {
   globe.pointOfView({ lat, lng, altitude: 1.5 }, 800);
 }
 
-export function focusCountry(countryName) {
-  if (!globe || !countryName) return;
-
-  const matches = Array.from(stationPositions.values()).filter((station) => (station.country || '').trim() === countryName);
-  if (matches.length === 0) return;
-
-  let latTotal = 0;
-  let lngTotal = 0;
-  let count = 0;
-
-  for (const station of matches) {
-    const lat = parseFloat(station.geo_lat);
-    const lng = parseFloat(station.geo_long);
-    if (Number.isNaN(lat) || Number.isNaN(lng)) continue;
-    latTotal += lat;
-    lngTotal += lng;
-    count += 1;
-  }
-
-  if (count === 0) return;
-
-  pauseAutoRotateTemporarily();
-  globe.pointOfView({
-    lat: latTotal / count,
-    lng: lngTotal / count,
-    altitude: 1.55
-  }, 1000);
+export function focusCountry(countryCode) {
+  if (!globe || !countryCode) return;
+  highlightMapMarker(countryCode);
 }
 
-function buildStationPositions(stations) {
-  const countryCenters = new Map();
-  const jitterCounts = new Map();
-
-  for (const station of stations) {
-    const lat = parseFloat(station.geo_lat);
-    const lng = parseFloat(station.geo_long);
-    const countryCode = (station.countrycode || '').toUpperCase();
-    if (Number.isNaN(lat) || Number.isNaN(lng) || !countryCode) continue;
-
-    if (!countryCenters.has(countryCode)) {
-      countryCenters.set(countryCode, { latTotal: 0, lngTotal: 0, count: 0 });
-    }
-
-    const entry = countryCenters.get(countryCode);
-    entry.latTotal += lat;
-    entry.lngTotal += lng;
-    entry.count += 1;
-  }
-
+function buildCountryPositions(countries) {
   const positions = new Map();
-
-  for (const station of stations) {
-    const lat = parseFloat(station.geo_lat);
-    const lng = parseFloat(station.geo_long);
-
-    if (!Number.isNaN(lat) && !Number.isNaN(lng) && !(lat === 0 && lng === 0)) {
-      positions.set(station.stationuuid, station);
-      continue;
-    }
-
-    const countryCode = (station.countrycode || '').toUpperCase();
-    const center = countryCenters.get(countryCode);
-    if (!center || center.count === 0) continue;
-
-    const index = jitterCounts.get(countryCode) || 0;
-    jitterCounts.set(countryCode, index + 1);
-
-    const angle = index * 2.39996323;
-    const radius = 0.6 * Math.sqrt(index);
-
-    positions.set(station.stationuuid, {
-      ...station,
-      geo_lat: center.latTotal / center.count + radius * Math.sin(angle),
-      geo_long: center.lngTotal / center.count + radius * Math.cos(angle)
-    });
+  for (const country of countries) {
+    if (country.lat === 0 && country.lng === 0) continue;
+    positions.set(country.code, country);
   }
-
   return positions;
 }
 
-function createMarker(station) {
-  const lat = parseFloat(station.geo_lat);
-  const lng = parseFloat(station.geo_long);
+function createMarker(country) {
+  const lat = parseFloat(country.lat);
+  const lng = parseFloat(country.lng);
 
   const marker = document.createElement('div');
   marker.className = `globe-marker ${getContinentKey(lat, lng)}`;
-  marker.dataset.uuid = station.stationuuid;
+  marker.dataset.code = country.code;
 
   const dot = document.createElement('div');
   dot.className = 'globe-marker__dot';
@@ -196,10 +130,9 @@ function createMarker(station) {
 
   const tip = document.createElement('div');
   tip.className = 'globe-tip';
-  const bitrate = station.bitrate ? ` · ${station.bitrate} kbps` : '';
   tip.innerHTML = `
-    <div class="globe-tip__name">${escapeHtml(station.name)}</div>
-    <div class="globe-tip__meta">${escapeHtml(station.country)}${bitrate}</div>
+    <div class="globe-tip__name">${escapeHtml(country.nameZh || country.name)}</div>
+    <div class="globe-tip__meta">${escapeHtml(country.code)}</div>
   `;
   marker.appendChild(tip);
 
@@ -230,16 +163,16 @@ function createMarker(station) {
 
   marker.addEventListener('click', (event) => {
     event.stopPropagation();
-    if (onStationClickCallback) {
-      onStationClickCallback(station);
+    if (onCountryClickCallback) {
+      onCountryClickCallback(country);
     }
   });
 
-  if (station.stationuuid === activeStationUuid) {
-    marker.classList.add('is-playing');
+  if (country.code === activeCountryCode) {
+    marker.classList.add('is-active');
   }
 
-  markerElements.set(station.stationuuid, marker);
+  markerElements.set(country.code, marker);
   return marker;
 }
 

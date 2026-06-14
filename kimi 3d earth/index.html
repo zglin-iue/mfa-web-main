@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radio // Global</title>
+  <title>贸易碳排放 // 3D 地球</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet" />
@@ -65,6 +65,24 @@
         <p>No stations match your filters.</p>
         <button class="btn-clear" id="clear-filters">Clear filters</button>
       </div>
+
+      <div class="data-panel" id="data-panel" style="display:none;">
+        <div class="data-panel__header" id="data-panel-title">碳排放数据</div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>年份</th>
+                <th class="num-cell">生产端</th>
+                <th class="num-cell">消费端</th>
+                <th class="num-cell">出口端</th>
+                <th class="num-cell">进口端</th>
+              </tr>
+            </thead>
+            <tbody id="data-table-body"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <section class="panel panel--map" id="map-panel">
@@ -102,20 +120,5 @@
       </div>
     </div>
   </footer>
-
-  <div class="search-modal" id="search-modal" style="display:none;">
-    <div class="search-backdrop"></div>
-    <div class="search-container">
-      <input type="text" class="search-input" id="search-input" placeholder="Search stations, countries, tags..." />
-      <div class="search-results" id="search-results"></div>
-      <div class="search-footer">
-        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
-        <span><kbd>↵</kbd> Play</span>
-        <span><kbd>Esc</kbd> Close</span>
-      </div>
-    </div>
-  </div>
-
-  <audio id="audio-player"></audio>
 </body>
 </html>
