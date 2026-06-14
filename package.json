@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev-preflight.js",
+    "build:agent-data": "node scripts/build-trade-map-agent-index.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -25,7 +26,9 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-leaflet": "^5.0.0",
+    "react-markdown": "^10.1.0",
     "react-simple-maps": "^3.0.0",
+    "remark-gfm": "^4.0.1",
     "three": "^0.184.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2",

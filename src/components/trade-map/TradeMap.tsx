@@ -1291,24 +1291,13 @@ export default function TradeMap() {
         };
         const asExp = activeData.filter(f => f.exporter === iso);
         const asImp = activeData.filter(f => f.importer === iso);
-        const tradeRows = viewMode === 'all'
-          ? tradeDataAll.filter(r => r.location_code === iso)
-          : tradeDataAll.filter(r => r.location_code === iso && r.year === year);
 
-        if (selectedDataField === 'emissions' && !tradeRows.length) {
-          return [{ label: "无数据", value: `无 ${activeYear} 年表2数据` }];
-        }
-
-        if (selectedDataField === 'quantity' && !asExp.length && !asImp.length) {
+        if (!asExp.length && !asImp.length) {
           return [{ label: "无数据", value: `无 ${activeYear} 年表6数据` }];
         }
 
-        const expTotal = selectedDataField === 'emissions'
-          ? tradeRows.reduce((s, r) => s + r.embodied_exports_kgco2e, 0)
-          : asExp.reduce((s, f) => s + f.totalQty, 0);
-        const impTotal = selectedDataField === 'emissions'
-          ? tradeRows.reduce((s, r) => s + r.embodied_imports_kgco2e, 0)
-          : asImp.reduce((s, f) => s + f.totalQty, 0);
+        const expTotal = asExp.reduce((sum, flow) => sum + getScopedFlowValue(flow), 0);
+        const impTotal = asImp.reduce((sum, flow) => sum + getScopedFlowValue(flow), 0);
 
         const toPartnerItems = (
           flows: AggFlow[],
