@@ -1,0 +1,19 @@
+{
+  "name": "radio-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.0.12"
+  },
+  "dependencies": {
+    "globe.gl": "^2.46.1",
+    "three": "^0.184.0",
+    "topojson-client": "^3.1.0"
+  }
+}
