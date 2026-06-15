@@ -11,10 +11,9 @@ import {
 
 const navItems = [
   { href: '/', label: '总览', icon: Globe },
-  { href: '/globe', label: '3D 地球', icon: Globe },
   { href: '/trade-map', label: '贸易地图', icon: Map },
   { href: '/download', label: '数据清洗', icon: Download },
-  { href: '/kimi', label: 'kimi', icon: Radio },
+  { href: '/kimi', label: '3D地球', icon: Radio },
 ];
 
 export default function Navbar() {
