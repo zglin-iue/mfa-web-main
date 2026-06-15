@@ -736,7 +736,7 @@ function getFlowVisualWeight(tier: FlowTier, activeValue: number, minValue: numb
     lineWidth: calculateLineWidth(widthValue, effectiveMin, maxValue, 0.6, 5.0, 'log'),
     iconSize: 16,
     markerRadius: 4,
-    colorOpacity: tier === 'large' ? 1.0 : tier === 'medium' ? 0.85 : tier === 'small' ? 0.4 : 0.3,
+    colorOpacity: tier === 'large' ? 1.0 : tier === 'medium' ? 0.85 : tier === 'small' ? 0.7 : 0.6,
     duration: tier === 'large' ? 1800 : tier === 'medium' ? 2600 : tier === 'small' ? 3400 : 4000,
     dashArray: tier === 'large' || tier === 'medium' ? '' : tier === 'small' ? '8,6' : '5,5',
   };
@@ -1426,7 +1426,7 @@ export default function TradeMap() {
       const arrowSize = tier === 'small' || tier === 'tiny' ? 10 : 8;
       const arrowGroup = movingIcon.append("g").attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
 
-      const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : 0.35;
+      const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
       const arrowStrokeColor = tier === 'large' ? tierColors[tier].primary : "#ffffff";
       arrowGroup.append("path")
         .attr("d", getArrowPath(tier, arrowSize))
@@ -1693,7 +1693,7 @@ export default function TradeMap() {
       const arrowGroup = movingIcon.append("g")
         .attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
 
-      const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : 0.35;
+      const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
       const arrowStrokeColor = tier === 'large' ? tierColors[tier].primary : "#ffffff";
       arrowGroup.append("path")
         .attr("d", getArrowPath(tier, arrowSize))
