@@ -67,10 +67,16 @@
       </div>
 
       <div class="data-panel" id="data-panel" style="display:none;">
-        <div class="data-panel__header" id="data-panel-title">碳排放数据</div>
+        <div class="data-panel__header">
+          <div class="data-panel__title" id="data-panel-title">数据</div>
+          <div class="data-toggle" id="data-toggle">
+            <button class="data-toggle__btn is-active" id="toggle-emissions" type="button">碳排放</button>
+            <button class="data-toggle__btn" id="toggle-export-qty" type="button">出口量</button>
+          </div>
+        </div>
         <div class="data-table-wrap">
           <table class="data-table">
-            <thead>
+            <thead id="data-table-head">
               <tr>
                 <th>年份</th>
                 <th class="num-cell">生产端</th>
