@@ -1427,15 +1427,25 @@ export default function TradeMap() {
       const arrowGroup = movingIcon.append("g").attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
 
       const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
-      const arrowStrokeColor = tier === 'large' ? tierColors[tier].primary : "#ffffff";
       arrowGroup.append("path")
         .attr("d", getArrowPath(tier, arrowSize))
         .attr("fill", tierColors[tier].primary)
         .attr("fill-opacity", arrowMaxOpacity)
-        .attr("stroke", arrowStrokeColor)
-        .attr("stroke-opacity", 1)
-        .attr("stroke-width", 0.8)
-        .attr("stroke-linejoin", "round");
+        .style("will-change", "transform, opacity")
+        .style("transform", "translateZ(0)");
+      
+      // Add stroke only for large arrows where it's visually necessary
+      if (tier === 'large') {
+        arrowGroup.append("path")
+          .attr("d", getArrowPath(tier, arrowSize))
+          .attr("fill", "none")
+          .attr("stroke", tierColors[tier].primary)
+          .attr("stroke-opacity", 1)
+          .attr("stroke-width", 0.8)
+          .attr("stroke-linejoin", "round")
+          .style("will-change", "transform, opacity")
+          .style("transform", "translateZ(0)");
+      }
 
       animatedIcons.push({ delay, duration, fx, fy, movingIcon, mx, my, startTime: null, tx, ty, maxOpacity: arrowMaxOpacity });
 
@@ -1694,15 +1704,25 @@ export default function TradeMap() {
         .attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
 
       const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
-      const arrowStrokeColor = tier === 'large' ? tierColors[tier].primary : "#ffffff";
       arrowGroup.append("path")
         .attr("d", getArrowPath(tier, arrowSize))
         .attr("fill", tierColors[tier].primary)
         .attr("fill-opacity", arrowMaxOpacity)
-        .attr("stroke", arrowStrokeColor)
-        .attr("stroke-opacity", 1)
-        .attr("stroke-width", 0.8)
-        .attr("stroke-linejoin", "round");
+        .style("will-change", "transform, opacity")
+        .style("transform", "translateZ(0)");
+      
+      // Add stroke only for large arrows where it's visually necessary
+      if (tier === 'large') {
+        arrowGroup.append("path")
+          .attr("d", getArrowPath(tier, arrowSize))
+          .attr("fill", "none")
+          .attr("stroke", tierColors[tier].primary)
+          .attr("stroke-opacity", 1)
+          .attr("stroke-width", 0.8)
+          .attr("stroke-linejoin", "round")
+          .style("will-change", "transform, opacity")
+          .style("transform", "translateZ(0)");
+      }
 
       animatedIcons.push({
         delay,
