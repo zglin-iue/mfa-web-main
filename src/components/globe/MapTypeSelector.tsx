@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Table2, ArrowUpRight, ArrowDownRight, ArrowLeftRight, Globe2, ArrowDownRight as ArrowDown } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 export type MapType = 
   | 'table1'          // 表1: 生产端/消费端碳排放
@@ -16,7 +17,7 @@ export type Table1DataField = 'production' | 'consumption' | 'both';
 interface MapTypeConfig {
   id: MapType;
   label: string;
-  icon: React.ElementType;
+  icon: LucideIcon;
   table: string;
   description: string;
 }
@@ -82,6 +83,7 @@ export default function MapTypeSelector({
   const [isExpanded, setIsExpanded] = useState(false);
   const [showTable1Options, setShowTable1Options] = useState(false);
   const selectedType = MAP_TYPES.find(t => t.id === value);
+  const SelectedIcon = selectedType?.icon;
 
   const handleTypeChange = (type: MapType) => {
     onChange(type);
@@ -108,7 +110,7 @@ export default function MapTypeSelector({
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
       >
-        {selectedType && <selectedType.icon className="w-4 h-4 text-blue-500" />}
+        {SelectedIcon && <SelectedIcon className="w-4 h-4 text-blue-500" />}
         <span className="font-medium text-sm">{selectedType?.label}</span>
         <motion.div
           animate={{ rotate: isExpanded ? 180 : 0 }}

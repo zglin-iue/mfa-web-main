@@ -1,0 +1,288 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ChatMessage } from "./TradeMapAssistantConversation";
+
+const TRADE_MAP_ASSISTANT_STORAGE_KEY = "trade-map-assistant-sessions-v2";
+const TRADE_MAP_ASSISTANT_LEGACY_STORAGE_KEY = "trade-map-assistant-chat-v1";
+const MAX_SAVED_SESSIONS = 20;
+
+export type TradeMapAssistantSession = {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+type TradeMapAssistantSessionStore = {
+  currentSessionId: string | null;
+  sessions: TradeMapAssistantSession[];
+};
+
+type MessageStateUpdater =
+  | ChatMessage[]
+  | ((current: ChatMessage[]) => ChatMessage[]);
+
+function makeSessionId() {
+  return `session-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function makeIsoNow() {
+  return new Date().toISOString();
+}
+
+function sanitizeMessages(messages: ChatMessage[]) {
+  return messages.filter((item) => !item.pending);
+}
+
+function deriveSessionTitle(messages: ChatMessage[]) {
+  const firstUserMessage = messages.find((item) => item.role === "user" && item.content.trim());
+  if (!firstUserMessage) return "新对话";
+
+  const normalized = firstUserMessage.content.replace(/\s+/g, " ").trim();
+  return normalized.length > 26 ? `${normalized.slice(0, 26)}...` : normalized;
+}
+
+function makeEmptySession(): TradeMapAssistantSession {
+  const now = makeIsoNow();
+  return {
+    id: makeSessionId(),
+    title: "新对话",
+    messages: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function sortSessions(sessions: TradeMapAssistantSession[]) {
+  return [...sessions].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+}
+
+function ensureStore(store: TradeMapAssistantSessionStore) {
+  const sessions = sortSessions(store.sessions).slice(0, MAX_SAVED_SESSIONS);
+  const hasCurrent = store.currentSessionId && sessions.some((item) => item.id === store.currentSessionId);
+
+  if (hasCurrent) {
+    return {
+      currentSessionId: store.currentSessionId,
+      sessions,
+    };
+  }
+
+  const existingDraft = sessions.find((item) => item.messages.length === 0);
+  if (existingDraft) {
+    return {
+      currentSessionId: existingDraft.id,
+      sessions,
+    };
+  }
+
+  const draft = makeEmptySession();
+  return {
+    currentSessionId: draft.id,
+    sessions: [draft, ...sessions].slice(0, MAX_SAVED_SESSIONS),
+  };
+}
+
+function readLegacyMessages() {
+  const raw = window.localStorage.getItem(TRADE_MAP_ASSISTANT_LEGACY_STORAGE_KEY);
+  if (!raw) return [];
+
+  try {
+    const parsed = JSON.parse(raw) as ChatMessage[];
+    return Array.isArray(parsed) ? sanitizeMessages(parsed) : [];
+  } catch {
+    return [];
+  }
+}
+
+function readStore(): TradeMapAssistantSessionStore {
+  const raw = window.localStorage.getItem(TRADE_MAP_ASSISTANT_STORAGE_KEY);
+  if (!raw) {
+    const legacyMessages = readLegacyMessages();
+    if (!legacyMessages.length) {
+      return ensureStore({ currentSessionId: null, sessions: [] });
+    }
+
+    const session = makeEmptySession();
+    session.messages = legacyMessages;
+    session.title = deriveSessionTitle(legacyMessages);
+    session.updatedAt = makeIsoNow();
+    return ensureStore({
+      currentSessionId: session.id,
+      sessions: [session],
+    });
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<TradeMapAssistantSessionStore>;
+    const sessions = Array.isArray(parsed.sessions)
+      ? parsed.sessions
+          .map((item) => ({
+            id: typeof item.id === "string" ? item.id : makeSessionId(),
+            title: typeof item.title === "string" ? item.title : "新对话",
+            messages: Array.isArray(item.messages) ? sanitizeMessages(item.messages) : [],
+            createdAt: typeof item.createdAt === "string" ? item.createdAt : makeIsoNow(),
+            updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : makeIsoNow(),
+          }))
+          .filter((item) => item.id)
+      : [];
+
+    return ensureStore({
+      currentSessionId: typeof parsed.currentSessionId === "string" ? parsed.currentSessionId : null,
+      sessions,
+    });
+  } catch {
+    return ensureStore({ currentSessionId: null, sessions: [] });
+  }
+}
+
+function writeStore(store: TradeMapAssistantSessionStore) {
+  window.localStorage.setItem(TRADE_MAP_ASSISTANT_STORAGE_KEY, JSON.stringify(store));
+}
+
+function applyUpdater(messages: ChatMessage[], updater: MessageStateUpdater) {
+  return typeof updater === "function" ? updater(messages) : updater;
+}
+
+export function formatSessionTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return new Intl.DateTimeFormat("zh-CN", {
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+export function useTradeMapAssistantSessions() {
+  const [store, setStore] = useState<TradeMapAssistantSessionStore>(() =>
+    typeof window === "undefined"
+      ? ensureStore({ currentSessionId: null, sessions: [] })
+      : readStore(),
+  );
+
+  useEffect(() => {
+    writeStore(store);
+
+    function handleStorage(event: StorageEvent) {
+      if (event.key !== TRADE_MAP_ASSISTANT_STORAGE_KEY) return;
+      setStore(readStore());
+    }
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, [store]);
+
+  const commitStore = useCallback((updater: (current: TradeMapAssistantSessionStore) => TradeMapAssistantSessionStore) => {
+    setStore((current) => {
+      const base = current || ensureStore({ currentSessionId: null, sessions: [] });
+      const next = ensureStore(updater(base));
+      writeStore(next);
+      return next;
+    });
+  }, []);
+
+  const currentSession = useMemo(() => {
+    if (!store) return null;
+    return store.sessions.find((item) => item.id === store.currentSessionId) || store.sessions[0] || null;
+  }, [store]);
+
+  const currentMessages = currentSession?.messages || [];
+
+  const setCurrentMessages = useCallback((updater: MessageStateUpdater) => {
+    commitStore((current) => {
+      const targetId = current.currentSessionId || current.sessions[0]?.id || makeEmptySession().id;
+      const now = makeIsoNow();
+      let found = false;
+
+      const sessions = current.sessions.map((session) => {
+        if (session.id !== targetId) return session;
+        found = true;
+        const nextMessages = sanitizeMessages(applyUpdater(session.messages, updater));
+        return {
+          ...session,
+          title: deriveSessionTitle(nextMessages),
+          messages: nextMessages,
+          updatedAt: now,
+        };
+      });
+
+      if (found) {
+        return {
+          currentSessionId: targetId,
+          sessions: sortSessions(sessions),
+        };
+      }
+
+      const session = makeEmptySession();
+      const nextMessages = sanitizeMessages(applyUpdater([], updater));
+      session.id = targetId;
+      session.title = deriveSessionTitle(nextMessages);
+      session.messages = nextMessages;
+      session.updatedAt = now;
+
+      return {
+        currentSessionId: targetId,
+        sessions: sortSessions([session, ...current.sessions]),
+      };
+    });
+  }, [commitStore]);
+
+  const createNewSession = useCallback(() => {
+    let createdId = "";
+
+    commitStore((current) => {
+      const activeSession = current.sessions.find((item) => item.id === current.currentSessionId) || null;
+      if (activeSession && activeSession.messages.length === 0) {
+        createdId = activeSession.id;
+        return current;
+      }
+
+      const next = makeEmptySession();
+      createdId = next.id;
+      return {
+        currentSessionId: next.id,
+        sessions: [next, ...current.sessions].slice(0, MAX_SAVED_SESSIONS),
+      };
+    });
+
+    return createdId;
+  }, [commitStore]);
+
+  const selectSession = useCallback((sessionId: string) => {
+    commitStore((current) => ({
+      ...current,
+      currentSessionId: sessionId,
+    }));
+  }, [commitStore]);
+
+  const deleteSession = useCallback((sessionId: string) => {
+    commitStore((current) => {
+      const remainingSessions = current.sessions.filter((item) => item.id !== sessionId);
+      const nextCurrentId = current.currentSessionId === sessionId
+        ? remainingSessions[0]?.id || null
+        : current.currentSessionId;
+
+      return ensureStore({
+        currentSessionId: nextCurrentId,
+        sessions: remainingSessions,
+      });
+    });
+  }, [commitStore]);
+
+  return {
+    currentMessages,
+    currentSession,
+    currentSessionId: currentSession?.id || null,
+    isReady: true,
+    sessions: store.sessions,
+    createNewSession,
+    deleteSession,
+    selectSession,
+    setCurrentMessages,
+  };
+}

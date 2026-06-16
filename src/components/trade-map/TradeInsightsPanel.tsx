@@ -3,6 +3,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import {
   ArrowDownLeft,
   ArrowRightLeft,
@@ -165,12 +166,12 @@ function toneClasses(tone: MetricTone) {
   return map[tone];
 }
 
-const revealUp = {
+const revealUp: Variants = {
   hidden: { opacity: 0, y: 26 },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.55, ease: 'easeOut' },
   },
 };
 
@@ -398,7 +399,7 @@ export default function TradeInsightsPanel({
       };
     });
 
-    const makeRanking = <T extends Record<string, unknown>>(
+    const makeRanking = <T extends object>(
       rows: T[],
       sortKey: (item: T) => number,
       labelKey: (item: T) => string,

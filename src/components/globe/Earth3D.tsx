@@ -250,10 +250,12 @@ function satellite(color: string) {
 
 // ─── Component ──────────────────────────────────────────────────────
 interface Globe3DProps {
+  selectedCountryIso?: string | null;
+  showInfoPanel?: boolean;
   onCountrySelect?: (iso3: string, name: string) => void;
 }
 
-export default function Globe3D({ onCountrySelect }: Globe3DProps) {
+export default function Globe3D({ selectedCountryIso, showInfoPanel = true, onCountrySelect }: Globe3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [loading, setLoading] = useState(true);
@@ -261,9 +263,17 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
   const [selectedCountry, setSelectedCountry] = useState<{ iso3: string; name: string } | null>(null);
   const [countrySummaries, setCountrySummaries] = useState<Record<string, CountrySummary>>({});
   const onSelectRef = useRef(onCountrySelect);
+  const selectedCountryIsoRef = useRef(selectedCountryIso);
+  const focusCountryRef = useRef<((iso3: string) => void) | null>(null);
   onSelectRef.current = onCountrySelect;
+  selectedCountryIsoRef.current = selectedCountryIso;
 
   const selectedSummary = selectedCountry ? countrySummaries[selectedCountry.iso3] : null;
+
+  useEffect(() => {
+    if (!selectedCountryIso) return;
+    focusCountryRef.current?.(selectedCountryIso);
+  }, [selectedCountryIso]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -326,18 +336,18 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
 
     const earthGeo = new THREE.SphereGeometry(EARTH_RADIUS, 96, 96);
     const earthMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff, roughness: 0.76, metalness: 0.06,
-      emissive: new THREE.Color(0x07111f), emissiveIntensity: 0.42,
+      color: 0x1d5f9f, roughness: 0.78, metalness: 0.04,
+      emissive: new THREE.Color(0x031426), emissiveIntensity: 0.35,
     });
     const earth = new THREE.Mesh(earthGeo, earthMat);
     earthGroup.add(earth);
 
-    const nightMat = new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, opacity: 0.85, depthWrite: false });
+    const nightMat = new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, opacity: 0, depthWrite: false });
     const nightMesh = new THREE.Mesh(earthGeo.clone(), nightMat);
     nightMesh.scale.setScalar(1.0015);
     earthGroup.add(nightMesh);
 
-    const cloudMat = new THREE.MeshPhongMaterial({ transparent: true, opacity: 0.36, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(0xf2f7ff), shininess: 8 });
+    const cloudMat = new THREE.MeshPhongMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(0xf2f7ff), shininess: 8 });
     const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(CLOUD_RADIUS, 64, 64), cloudMat);
     earthGroup.add(cloudMesh);
 
@@ -375,11 +385,11 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
     scene.add(nebula);
 
     // Load textures
-    texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; earthMat.map = t; earthMat.needsUpdate = true; });
+    texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; earthMat.color.set(0xffffff); earthMat.map = t; earthMat.needsUpdate = true; });
     texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-topology.png', (t) => { t.anisotropy = maxAniso; earthMat.bumpMap = t; earthMat.bumpScale = 0.045; earthMat.roughnessMap = t; earthMat.needsUpdate = true; });
     texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-water.png', (t) => { t.anisotropy = maxAniso; earthMat.metalnessMap = t; earthMat.roughness = 0.72; earthMat.metalness = 0.08; earthMat.needsUpdate = true; });
-    texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; nightMat.map = t; nightMat.needsUpdate = true; });
-    texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-clouds.png', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; cloudMat.alphaMap = t; cloudMat.map = t; cloudMat.needsUpdate = true; });
+    texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; nightMat.map = t; nightMat.opacity = 0.76; nightMat.needsUpdate = true; });
+    texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-clouds.png', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; cloudMat.alphaMap = t; cloudMat.map = t; cloudMat.opacity = 0.28; cloudMat.needsUpdate = true; });
     texLoader.load('https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia15/pia15482/PIA15482.jpg', (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.mapping = THREE.EquirectangularReflectionMapping;
@@ -411,6 +421,23 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
     const countryCentroids = new Map<string, { name: string; lat: number; lng: number }>();
     const selectedCountryRef = { current: null as string | null };
     const selectedSummaryRef = { current: null as CountrySummary | null };
+    let summaryLookup: Record<string, CountrySummary> = {};
+    let focusTween: {
+      from: THREE.Quaternion;
+      to: THREE.Quaternion;
+      start: number;
+      duration: number;
+    } | null = null;
+
+    const rotateToCountry = (iso3: string) => {
+      const centroid = countryCentroids.get(iso3);
+      if (!centroid) return;
+      const from = earthGroup.quaternion.clone();
+      const localPoint = latLngToV3(centroid.lat, centroid.lng, 1).normalize();
+      const targetPoint = new THREE.Vector3(-0.16, 0.08, 0.984).normalize();
+      const to = new THREE.Quaternion().setFromUnitVectors(localPoint, targetPoint);
+      focusTween = { from, to, start: clock.elapsedTime, duration: 1.05 };
+    };
 
     CITIES.forEach((city, idx) => {
       const pt = latLngToV3(city.lat, city.lng, MARKER_RADIUS);
@@ -546,6 +573,23 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
       s.topImportPartners.slice(0, 4).forEach((p) => createCountryFlow(p.key, iso, '#ffb870', p.value, 'import'));
     };
 
+    const selectCountry = (iso3: string, notify = true) => {
+      const mesh = countryMeshes.find((m) => m.userData.iso3 === iso3);
+      const centroid = countryCentroids.get(iso3);
+      if (!mesh && !centroid) return;
+      const name = mesh?.userData.countryName || centroid?.name || iso3;
+      selectedCountryRef.current = iso3;
+      selectedSummaryRef.current = summaryLookup[iso3] || null;
+      setSelectedCountry({ iso3, name });
+      syncCountryVisuals();
+      updateRouteVisuals();
+      syncFlows();
+      rotateToCountry(iso3);
+      if (notify) onSelectRef.current?.(iso3, name);
+    };
+
+    focusCountryRef.current = (iso3: string) => selectCountry(iso3, false);
+
     const updateRouteVisuals = () => {
       const selIso = selectedCountryRef.current;
       const selSum = selectedSummaryRef.current;
@@ -574,7 +618,8 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
         ]);
         const geojson = await countryRes.json();
         const summaryPayload = summaryRes.ok ? await summaryRes.json() : { countries: {} };
-        setCountrySummaries(summaryPayload.countries || {});
+        summaryLookup = summaryPayload.countries || {};
+        setCountrySummaries(summaryLookup);
         const features = geojson.features.filter((f: any) => { const iso = getFeatureIso(f); return f.geometry && iso && iso !== '-99'; });
         features.forEach((feature: any) => {
           const [cl, ca] = geoCentroid(feature);
@@ -585,6 +630,9 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
           countryOverlayGroup.add(g);
         });
         syncCountryVisuals();
+        if (selectedCountryIsoRef.current) {
+          selectCountry(selectedCountryIsoRef.current, false);
+        }
       } catch { setCountrySummaries({}); }
     };
     loadOverlays();
@@ -602,15 +650,7 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
 
     renderer.domElement.addEventListener('click', () => {
       if (!hoveredIso) return;
-      selectedCountryRef.current = hoveredIso;
-      const mesh = countryMeshes.find((m) => m.userData.iso3 === hoveredIso);
-      if (mesh) {
-        setSelectedCountry({ iso3: mesh.userData.iso3, name: mesh.userData.countryName });
-        onSelectRef.current?.(mesh.userData.iso3, mesh.userData.countryName);
-      }
-      syncCountryVisuals();
-      updateRouteVisuals();
-      syncFlows();
+      selectCountry(hoveredIso, true);
     });
 
     let elapsed = 0;
@@ -668,11 +708,17 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
       nightMesh.rotation.y += dt * 0.08;
       const pw = Math.sin(elapsed * 1.2) * 0.07 + 0.93;
       (outerGlow.material as THREE.SpriteMaterial).opacity = 0.42 + pw * 0.12;
-      nightMat.opacity = 0.72 + Math.sin(elapsed * 0.6) * 0.08;
+      if (nightMat.map) nightMat.opacity = 0.68 + Math.sin(elapsed * 0.6) * 0.08;
       markerPulses.forEach(({ sprite, baseScale, phase }) => { const s = baseScale * (0.92 + Math.sin(elapsed * 1.8 + phase) * 0.18); sprite.scale.setScalar(s); sprite.material.opacity = 0.48 + (Math.sin(elapsed * 2.4 + phase) + 1) * 0.16; });
       animatedRoutePoints.forEach(({ sprite, curve, speed, offset }) => { const t = (elapsed * speed + offset) % 1; const p = curve.getPointAt(t); sprite.position.copy(p); sprite.scale.setScalar(0.08 + Math.sin((elapsed + offset) * 5) * 0.012); });
       selectedFlowPulses.forEach(({ sprite, curve, speed, offset }) => { const t = (elapsed * speed + offset) % 1; const p = curve.getPointAt(t); sprite.position.copy(p); sprite.scale.setScalar(0.082 + Math.sin((elapsed + offset) * 4.4) * 0.015); });
       orbitObjects.forEach(({ satellite, curve, speed, offset }) => { const t = (elapsed * speed + offset) % 1; satellite.position.copy(curve.getPointAt(t)); satellite.lookAt(curve.getPointAt((t + 0.01) % 1)); });
+      if (focusTween) {
+        const p = THREE.MathUtils.clamp((clock.elapsedTime - focusTween.start) / focusTween.duration, 0, 1);
+        const eased = 1 - Math.pow(1 - p, 4);
+        earthGroup.quaternion.copy(focusTween.from).slerp(focusTween.to, eased);
+        if (p >= 1) focusTween = null;
+      }
       sunLight.position.set(Math.cos(elapsed * 0.12) * 4.2, 1.7, Math.sin(elapsed * 0.12) * 3.6);
       controls.update(dt);
       updateLabels();
@@ -696,6 +742,7 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
       renderer.domElement.removeEventListener('wheel', handleWheel);
       cancelAnimationFrame(frameId.current);
       controls.dispose();
+      focusCountryRef.current = null;
       if (renderer.domElement.parentElement === container) container.removeChild(renderer.domElement);
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh) { obj.geometry.dispose(); (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach((m: any) => m.dispose()); }
@@ -736,7 +783,7 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
       </div>
 
       {/* Country info panel */}
-      <div className="absolute bottom-6 right-6 z-20 w-[360px] rounded-[22px] border border-cyan-300/16 bg-slate-950/78 p-4 text-white shadow-[0_18px_42px_rgba(2,8,20,0.45)] backdrop-blur-md">
+      {showInfoPanel && <div className="absolute bottom-6 right-6 z-20 w-[360px] rounded-[22px] border border-cyan-300/16 bg-slate-950/78 p-4 text-white shadow-[0_18px_42px_rgba(2,8,20,0.45)] backdrop-blur-md">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-cyan-200/70">国家概况</p>
@@ -783,7 +830,7 @@ export default function Globe3D({ onCountrySelect }: Globe3DProps) {
             </div>
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

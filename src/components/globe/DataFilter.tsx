@@ -10,7 +10,7 @@ interface DataFilterProps {
   onYearChange: (year: number) => void;
   countries?: string[];
   selectedCountry?: string;
-  onCountryChange?: (country: string) => void;
+  onCountryChange?: (country: string | undefined) => void;
 }
 
 export default function DataFilter({

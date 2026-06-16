@@ -3,9 +3,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   analyzeTradeMapQuestion,
+  buildTradeMapChart,
   isTradeMapDataQuestion,
   type TradeMapChatContext,
 } from "@/lib/trade-map-chat";
+import { getFallbackTradeMapAssistantSuggestions } from "@/lib/trade-map-assistant-suggestions";
 
 export const runtime = "nodejs";
 
@@ -19,6 +21,73 @@ type TradeMapChatRequest = {
   question?: string;
   context?: TradeMapChatContext;
 };
+
+function summarizeEvidenceForSuggestions(evidence: Array<{ title: string; summary: string }>) {
+  return evidence.slice(0, 3).map((item) => `${item.title}: ${item.summary}`).join("\n");
+}
+
+function parseSuggestionList(raw: string) {
+  const normalized = raw
+    .replace(/```json/g, "")
+    .replace(/```/g, "")
+    .trim();
+
+  try {
+    const parsed = JSON.parse(normalized) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is string => typeof item === "string")
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .slice(0, 4);
+  } catch {
+    return normalized
+      .split("\n")
+      .map((line) => line.replace(/^[-*\d.\s]+/, "").trim())
+      .filter(Boolean)
+      .slice(0, 4);
+  }
+}
+
+async function generateFollowUpSuggestions(params: {
+  context?: TradeMapChatContext;
+  history: ChatMessage[];
+  question: string;
+  answer: string;
+  evidence?: Array<{ title: string; summary: string }>;
+}) {
+  const fallback = getFallbackTradeMapAssistantSuggestions(params.context || {});
+
+  try {
+    const prompt = [
+      "请根据当前贸易地图页面上下文、最近对话和刚生成的回答，预测用户下一步最可能继续追问的 4 个问题。",
+      "要求：",
+      "1. 只输出 JSON 字符串数组，不要 Markdown，不要解释。",
+      "2. 每个问题都必须简短、自然、适合直接点击提问。",
+      "3. 问题要紧扣刚才的回答，优先延展年份比较、峰值原因、双边对比、结构拆解、排名追问。",
+      "4. 不要重复用户刚刚那句原问题。",
+      "5. 如果当前上下文里有国家、年份、方向，就尽量带上。",
+      `页面上下文: ${JSON.stringify(params.context || {}, null, 2)}`,
+      `最近对话: ${JSON.stringify(params.history.slice(-6), null, 2)}`,
+      `当前问题: ${params.question}`,
+      `当前回答: ${params.answer}`,
+      `证据摘要: ${summarizeEvidenceForSuggestions(params.evidence || []) || "无"}`,
+    ].join("\n\n");
+
+    const content = await callChatModel([
+      {
+        role: "system",
+        content: "你负责生成下一步追问建议。输出必须是合法 JSON 字符串数组。",
+      },
+      { role: "user", content: prompt },
+    ]);
+
+    const parsed = parseSuggestionList(content);
+    return parsed.length ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function makeSystemPrompt() {
   return [
@@ -36,7 +105,18 @@ function makeSystemPrompt() {
     "5. 如果证据不足或问题超出数据范围，要明确说数据不足。",
     "6. 单位要写清楚，例如 吨、万吨、亿吨。",
     "7. 不要输出“数据来源：...”“来源：...”“基于表X...”这类来源句子。",
+    "8. 如果用户要求图表，页面会根据 evidence 单独渲染图表；不要说“无法生成图形”“请自行绘制”。",
   ].join("\n");
+}
+
+function reconcileAnswerWithChart(answer: string, hasChart: boolean) {
+  if (!hasChart) return answer;
+
+  return answer
+    .replace(/由于无法直接输出图形[^。！？]*[。！？]?/g, "")
+    .replace(/请根据上面的数值自行绘制[。！？]?/g, "")
+    .replace(/你可以将上述数据复制到Excel或其他图表工具中[^。！？]*[。！？]?/g, "")
+    .trim();
 }
 
 function makeGeneralSystemPrompt() {
@@ -180,9 +260,21 @@ export async function POST(request: Request) {
         answer = analysis.fallbackAnswer;
       }
 
-      return NextResponse.json({
+      const chart = buildTradeMapChart(question, analysis);
+      answer = reconcileAnswerWithChart(answer, Boolean(chart));
+      const suggestions = await generateFollowUpSuggestions({
+        context: body.context,
+        history,
+        question,
         answer,
         evidence: analysis.evidence,
+      });
+
+      return NextResponse.json({
+        answer,
+        chart,
+        evidence: analysis.evidence,
+        suggestions,
         meta: {
           intent: analysis.intent,
           usedModel,
@@ -203,10 +295,18 @@ export async function POST(request: Request) {
       { role: "user", content: generalPrompt },
     ]);
     usedModel = Boolean(answer);
+    const suggestions = await generateFollowUpSuggestions({
+      context: body.context,
+      history,
+      question,
+      answer,
+    });
 
     return NextResponse.json({
       answer,
+      chart: null,
       evidence: [],
+      suggestions,
       meta: {
         intent: "general-chat",
         usedModel,

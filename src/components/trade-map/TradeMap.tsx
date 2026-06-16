@@ -655,7 +655,7 @@ type AnimatedFlowIcon = {
   duration: number;
   fx: number;
   fy: number;
-  movingIcon: d3.Selection<SVGGElement, unknown, null, undefined>;
+  movingIcon: d3.Selection<SVGGElement, unknown, any, any>;
   mx: number;
   my: number;
   startTime: number | null;
@@ -782,15 +782,15 @@ export default function TradeMap() {
   const animationFrameIdRef = useRef<number | null>(null);
   const isDraggingRef = useRef(false);
   const mapInitializedRef = useRef(false);
-  const flowGroupRef = useRef<d3.Selection<SVGGElement, unknown, SVGGElement, unknown> | null>(null);
+  const flowGroupRef = useRef<d3.Selection<SVGGElement, unknown, any, any> | null>(null);
   const projectionRef = useRef<d3.GeoProjection | null>(null);
   const isoMapRef = useRef<Map<string, Feature<Geometry, Record<string, unknown>>> | null>(null);
   const viewportRef = useRef<d3.Selection<SVGGElement, unknown, null, undefined> | null>(null);
   const countriesRef = useRef<FeatureCollection<Geometry, Record<string, unknown>> | null>(null);
-  const labelGroupRef = useRef<d3.Selection<SVGGElement, unknown, SVGGElement, unknown> | null>(null);
+  const labelGroupRef = useRef<d3.Selection<SVGGElement, unknown, any, any> | null>(null);
 
   const [hoverCard, setHoverCard] = useState<{ flow: AggFlow; x: number; y: number } | null>(null);
-  const [selectedCountry, setSelectedCountry] = useState<{ iso3: string; name: string } | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<{ iso3: string; name: string } | null>({ iso3: 'CHN', name: 'China' });
   const [countryTable, setCountryTableRaw] = useState<TableKey>("table6");
   const [searchCountryCode, setSearchCountryCode] = useState<string>("");
 
@@ -1106,13 +1106,22 @@ export default function TradeMap() {
         const chineseName = ENGLISH_TO_CHINESE[value] || value;
         options.push({ value, label: chineseName });
       });
-    } else if (countryTable === "table3" || countryTable === "table5") {
-      const dataSource = countryTable === "table3" ? prodStructureDataAll : exportStructureDataAll;
-      const fieldName = countryTable === "table3" ? "product_id" : "product_id / sector";
+    } else if (countryTable === "table3") {
       const uniqueValues = new Set<string>();
-      dataSource.forEach(r => {
-        if (r[fieldName]) {
-          uniqueValues.add(r[fieldName]);
+      prodStructureDataAll.forEach(r => {
+        if (r.product_id) {
+          uniqueValues.add(r.product_id);
+        }
+      });
+      Array.from(uniqueValues).sort().forEach(value => {
+        const chineseName = ENGLISH_TO_CHINESE[value] || value;
+        options.push({ value, label: chineseName });
+      });
+    } else if (countryTable === "table5") {
+      const uniqueValues = new Set<string>();
+      exportStructureDataAll.forEach(r => {
+        if (r["product_id / sector"]) {
+          uniqueValues.add(r["product_id / sector"]);
         }
       });
       Array.from(uniqueValues).sort().forEach(value => {
@@ -1629,6 +1638,18 @@ export default function TradeMap() {
           .attr("stroke", isSelected ? "#0ea5e9" : "#c5d5e6").attr("stroke-width", isSelected ? 1.5 : 0.7);
       });
     countryPathsRef.current = countryPaths;
+
+    // Apply highlight style for initially selected country
+    if (selectedCountry?.iso3) {
+      countryPaths
+        .attr("fill", d => {
+          const iso = getFeatureIso(d);
+          if (isSelectedCountryIso(selectedCountry.iso3, iso)) return "#bfe7ff";
+          return "url(#lg)";
+        })
+        .attr("stroke", d => isSelectedCountryIso(selectedCountry.iso3, getFeatureIso(d)) ? "#0ea5e9" : "#c5d5e6")
+        .attr("stroke-width", d => isSelectedCountryIso(selectedCountry.iso3, getFeatureIso(d)) ? 1.5 : 0.7);
+    }
 
     const isoMap = buildIsoMap(countries.features);
 

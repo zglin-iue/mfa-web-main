@@ -25,7 +25,7 @@ interface Props {
   data?: Record<string, number>;
 }
 
-export default function WorldMapD3({ onCountrySelect, mapType = 'production', year = 2022, data = {} }: Props) {
+export default function WorldMapD3({ onCountrySelect, mapType = 'table1', year = 2022, data = {} }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);

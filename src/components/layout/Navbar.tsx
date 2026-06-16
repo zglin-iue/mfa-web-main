@@ -13,16 +13,17 @@ const navItems = [
   { href: '/', label: '总览', icon: Globe },
   { href: '/trade-map', label: '贸易地图', icon: Map },
   { href: '/download', label: '数据清洗', icon: Download },
-  { href: '/kimi', label: '3D地球', icon: Radio },
+  { href: '/globe', label: '3D 地球', icon: Radio },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
+  const showBanner = pathname !== '/globe';
 
   return (
     <>
       {/* Banner */}
-      <div className="relative w-full overflow-hidden bg-[#4a90d9]">
+      {showBanner && <div className="relative w-full overflow-hidden bg-[#4a90d9]">
         <img
           src="/iue-banner-bg.jpg"
           alt="中国科学院城市环境研究所"
@@ -42,7 +43,7 @@ export default function Navbar() {
             className="h-14 w-auto md:h-16 lg:h-20"
           />
         </div>
-      </div>
+      </div>}
 
       {/* Sticky Nav */}
       <nav className="sticky top-0 z-50 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md border-b border-blue-500/10 dark:border-blue-500/15">

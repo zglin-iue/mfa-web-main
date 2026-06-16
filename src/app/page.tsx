@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Sphere, Line } from '@react-three/drei';
@@ -16,6 +16,13 @@ import {
 import { countries, tradeRoutes } from '@/data/mock-data';
 import FilterPanel, { defaultFilters, type FilterState } from '@/components/filters/FilterPanel';
 import { KPICards } from '@/components/dashboard/DashboardCharts';
+
+interface StatsData {
+  countryCount: number;
+  yearCount: number;
+  routeCount: number;
+  productCount: number;
+}
 
 function MiniGlobe() {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -87,15 +94,37 @@ function latLonToPos(lat: number, lon: number, r: number): [number, number, numb
   return [-r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta)];
 }
 
-const quickStats = [
-  { label: '追踪国家', value: '20+', icon: Globe, color: '#0080ff' },
-  { label: '贸易路线', value: '35', icon: TrendingUp, color: '#8b00ff' },
-  { label: '年数据跨度', value: '10', icon: BarChart3, color: '#22C55E' },
-  { label: '产品类别', value: '4', icon: LayoutDashboard, color: '#F59E0B' },
-];
-
 export default function HomePage() {
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
+  const [stats, setStats] = useState<StatsData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchStats() {
+      try {
+        const response = await fetch('/api/stats');
+        const data = await response.json();
+        setStats(data);
+      } catch (error) {
+        console.error('Failed to fetch stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchStats();
+  }, []);
+
+  const quickStats = stats ? [
+    { label: '追踪国家', value: `${stats.countryCount}`, icon: Globe, color: '#0080ff' },
+    { label: '贸易路线', value: `${stats.routeCount}`, icon: TrendingUp, color: '#8b00ff' },
+    { label: '年数据跨度', value: `${stats.yearCount}`, icon: BarChart3, color: '#22C55E' },
+    { label: '产品类别', value: `${stats.productCount}`, icon: LayoutDashboard, color: '#F59E0B' },
+  ] : [
+    { label: '追踪国家', value: '--', icon: Globe, color: '#0080ff' },
+    { label: '贸易路线', value: '--', icon: TrendingUp, color: '#8b00ff' },
+    { label: '年数据跨度', value: '--', icon: BarChart3, color: '#22C55E' },
+    { label: '产品类别', value: '--', icon: LayoutDashboard, color: '#F59E0B' },
+  ];
 
   return (
     <div className="min-h-screen">
@@ -121,11 +150,7 @@ export default function HomePage() {
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-4 text-center">
           <div className="max-w-3xl animate-fade-in">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 text-sm font-medium text-[#0080ff] mb-6">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#0080ff] animate-pulse" />
-              Global Material Flow Intelligence
-              全球物质流智能分析平台
-            </div>
+
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
               全球铝碳转移溯源平台
             </h1>
@@ -153,17 +178,23 @@ export default function HomePage() {
       {/* Quick Stats */}
       <section className="px-4 sm:px-6 -mt-16 relative z-20 mb-8">
         <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
-          {quickStats.map((stat) => (
-            <div key={stat.label} className="glow-card p-4 text-center">
-              <div className="flex justify-center mb-2">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${stat.color}20` }}>
-                  <stat.icon className="w-5 h-5" style={{ color: stat.color }} />
-                </div>
-              </div>
-              <div className="text-3xl font-bold">{stat.value}</div>
-              <div className="text-sm text-muted mt-0.5">{stat.label}</div>
+          {loading ? (
+            <div className="col-span-full text-center py-8">
+              <div className="inline-block w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
             </div>
-          ))}
+          ) : (
+            quickStats.map((stat) => (
+              <div key={stat.label} className="glow-card p-4 text-center">
+                <div className="flex justify-center mb-2">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${stat.color}20` }}>
+                    <stat.icon className="w-5 h-5" style={{ color: stat.color }} />
+                  </div>
+                </div>
+                <div className="text-3xl font-bold">{stat.value}</div>
+                <div className="text-sm text-muted mt-0.5">{stat.label}</div>
+              </div>
+            ))
+          )}
         </div>
       </section>
 

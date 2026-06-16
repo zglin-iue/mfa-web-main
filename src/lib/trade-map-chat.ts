@@ -117,10 +117,13 @@ type DataField =
 
 export type TradeMapChatContext = {
   selectedCountryIso3?: string | null;
+  selectedCountryName?: string | null;
   selectedYear?: number | null;
   selectedCommodity?: string | null;
   selectedDataField?: "emissions" | "quantity" | null;
   tradeDirection?: "export" | "import" | "both" | null;
+  selectedExporter?: string | null;
+  selectedImporter?: string | null;
 };
 
 type PairYearStat = {
@@ -175,6 +178,30 @@ export type TradeMapChatAnalysis = {
   };
   evidence: EvidenceBlock[];
   fallbackAnswer: string;
+};
+
+export type TradeMapChartPayload = {
+  type: "bar";
+  title: string;
+  subtitle?: string;
+  unit: string;
+  categories: string[];
+  series: Array<{
+    name: string;
+    data: number[];
+  }>;
+  option: Record<string, unknown>;
+};
+
+type RawYearValue = {
+  year: number;
+  value: number;
+};
+
+type RawNamedValue = {
+  key: string;
+  label: string;
+  value: number;
 };
 
 let datasetCache: Promise<ComputedTradeDataset> | null = null;
@@ -369,6 +396,9 @@ function detectYears(question: string, uiContext?: TradeMapChatContext) {
   if (!years.length && /(历年|每年|逐年|时间序列|趋势|变化)/.test(question)) {
     return [];
   }
+  if (!years.length && /(最高|最大|峰值|最多|top|peak)/i.test(question) && /(哪一年|哪个年份|哪年|year)/i.test(question)) {
+    return [];
+  }
   if (!years.length && uiContext?.selectedYear) {
     return [uiContext.selectedYear];
   }
@@ -413,13 +443,19 @@ function detectProducts(question: string, uiContext?: TradeMapChatContext) {
     }
   }
 
+  const selectedCommodity = uiContext?.selectedCommodity;
+  const asksForOverallScope =
+    /(整体|总体|全部|所有|全行业|所有部门|全部部门|所有产品|全部产品|总体数据|整体数据)/.test(question);
+  const asksForCurrentScopedCommodity =
+    /(当前筛选|当前页面|当前口径|当前商品|当前部门|当前行业|当前产品|所选商品|所选部门|所选行业|这个部门|这个行业|该部门|该行业|这里的商品|这里的部门)/.test(question);
   const shouldUseSelectedCommodity =
     !products.length &&
-    uiContext?.selectedCommodity &&
-    /(当前|目前|现在|这个|该|所选|筛选|当前页面|当前筛选|此时|这里)/.test(question);
+    selectedCommodity &&
+    !asksForOverallScope &&
+    asksForCurrentScopedCommodity;
 
-  if (shouldUseSelectedCommodity) {
-    const selected = normalizeAlias(uiContext.selectedCommodity);
+  if (shouldUseSelectedCommodity && selectedCommodity) {
+    const selected = normalizeAlias(selectedCommodity);
     const matched = PRODUCT_ALIASES.find(([alias]) => alias === selected || selected.includes(alias));
     if (matched) products.push(matched[1]);
   }
@@ -640,6 +676,15 @@ function makeSeriesPreview(
     }));
 }
 
+function makeRawYearSeries(series: Array<{ year: number; value: number }>) {
+  return series
+    .sort((a, b) => a.year - b.year)
+    .map((item) => ({
+      year: item.year,
+      value: item.value,
+    }));
+}
+
 function formatSeriesInline(series: Array<{ year: number; value: number }>, metric: Metric) {
   return series
     .sort((a, b) => a.year - b.year)
@@ -839,6 +884,14 @@ function makeTopCountryPreview(
   }));
 }
 
+function makeRawTopCountryPreview(items: Array<{ location: string; value: number }>) {
+  return items.map((item) => ({
+    key: item.location,
+    label: getCountryDisplayName(item.location),
+    value: item.value,
+  }));
+}
+
 function makeTopProductPreview(
   items: Array<{ product: string; value: number }>,
   metric: Metric,
@@ -848,6 +901,172 @@ function makeTopProductPreview(
     productId: item.product,
     value: formatMetricValue(item.value, metric),
   }));
+}
+
+function makeRawTopProductPreview(items: Array<{ product: string; value: number }>) {
+  return items.map((item) => ({
+    key: item.product,
+    label: getProductDisplayName(item.product),
+    value: item.value,
+  }));
+}
+
+function getMetricUnit(metric: Metric) {
+  return metric === "emissions" ? "kgCO2e" : "吨";
+}
+
+function buildChartOption(
+  title: string,
+  categories: string[],
+  series: Array<{ name: string; data: number[] }>,
+  unit: string,
+) {
+  return {
+    animationDuration: 500,
+    color: ["#2563eb", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"],
+    grid: {
+      left: 52,
+      right: 20,
+      top: 52,
+      bottom: 40,
+      containLabel: true,
+    },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: {
+        type: "shadow",
+      },
+      valueFormatter: (value: number) => `${value.toLocaleString()} ${unit}`,
+    },
+    legend: {
+      top: 14,
+      textStyle: {
+        color: "#475569",
+        fontSize: 12,
+      },
+    },
+    xAxis: {
+      type: "category",
+      data: categories,
+      axisLabel: {
+        color: "#64748b",
+      },
+      axisLine: {
+        lineStyle: {
+          color: "#cbd5e1",
+        },
+      },
+    },
+    yAxis: {
+      type: "value",
+      name: unit,
+      nameTextStyle: {
+        color: "#64748b",
+      },
+      axisLabel: {
+        color: "#64748b",
+      },
+      splitLine: {
+        lineStyle: {
+          color: "rgba(148, 163, 184, 0.22)",
+        },
+      },
+    },
+    series: series.map((item) => ({
+      name: item.name,
+      type: "bar",
+      barMaxWidth: 28,
+      data: item.data,
+      emphasis: {
+        focus: "series",
+      },
+      itemStyle: {
+        borderRadius: [6, 6, 0, 0],
+      },
+    })),
+  };
+}
+
+function shouldRenderChart(question: string) {
+  return /(柱状图|条形图|图表|chart|graph|plot|可视化|生成图)/i.test(question);
+}
+
+export function buildTradeMapChart(
+  question: string,
+  analysis: TradeMapChatAnalysis,
+): TradeMapChartPayload | null {
+  if (!shouldRenderChart(question)) return null;
+
+  for (const block of analysis.evidence) {
+    const rawYearlySeries = block.data.rawYearlySeries as RawYearValue[] | undefined;
+    if (Array.isArray(rawYearlySeries) && rawYearlySeries.length) {
+      const categories = rawYearlySeries.map((item) => String(item.year));
+      const seriesName =
+        typeof block.data.scope === "string"
+          ? block.data.scope
+          : typeof block.data.country === "string"
+            ? String(block.data.country)
+            : "数值";
+      const series = [{
+        name: seriesName,
+        data: rawYearlySeries.map((item) => item.value),
+      }];
+      const unit = getMetricUnit((block.data.metric as Metric | undefined) || "emissions");
+      return {
+        type: "bar",
+        title: typeof block.data.scope === "string"
+          ? `${block.data.scope} 历年数据`
+          : typeof block.data.country === "string"
+            ? `${block.data.country} 历年数据`
+            : block.title,
+        subtitle: block.summary,
+        unit,
+        categories,
+        series,
+        option: buildChartOption(block.title, categories, series, unit),
+      };
+    }
+
+    const rawTopCountries = block.data.rawTopCountries as RawNamedValue[] | undefined;
+    if (Array.isArray(rawTopCountries) && rawTopCountries.length) {
+      const categories = rawTopCountries.map((item) => item.label);
+      const series = [{
+        name: "国家排名",
+        data: rawTopCountries.map((item) => item.value),
+      }];
+      const unit = getMetricUnit((block.data.metric as Metric | undefined) || "emissions");
+      return {
+        type: "bar",
+        title: `${String(block.data.year || "")} 年国家排名`,
+        subtitle: block.summary,
+        unit,
+        categories,
+        series,
+        option: buildChartOption(block.title, categories, series, unit),
+      };
+    }
+
+    const rawTopProducts = block.data.rawTopProducts as RawNamedValue[] | undefined;
+    if (Array.isArray(rawTopProducts) && rawTopProducts.length) {
+      const categories = rawTopProducts.map((item) => item.label);
+      const series = [{
+        name: "产品/部门排名",
+        data: rawTopProducts.map((item) => item.value),
+      }];
+      const unit = getMetricUnit((block.data.metric as Metric | undefined) || "emissions");
+      return {
+        type: "bar",
+        title: `${String(block.data.year || "")} 年产品/部门排名`,
+        subtitle: block.summary,
+        unit,
+        categories,
+        series,
+        option: buildChartOption(block.title, categories, series, unit),
+      };
+    }
+  }
+
+  return null;
 }
 
 function makeProductBreakdownPreview(productBreakdown: Map<string, number>, metric: Metric) {
@@ -959,6 +1178,7 @@ export async function analyzeTradeMapQuestion(
               }
             : null,
           yearlySeries: makeSeriesPreview(productSeries.map((item) => ({ year: item.year, value: item.value })), metric),
+          rawYearlySeries: makeRawYearSeries(productSeries.map((item) => ({ year: item.year, value: item.value }))),
           peakProductBreakdown: makeProductBreakdownPreview(peak.productBreakdown, metric),
           topProducts: getTopProducts(dataset.pairYearProducts, focused.keys, metric),
         },
@@ -1017,6 +1237,7 @@ export async function analyzeTradeMapQuestion(
             }
           : null,
         yearlySeries: makeSeriesPreview(series.map((item) => ({ year: item.year, value: item.value })), metric),
+        rawYearlySeries: makeRawYearSeries(series.map((item) => ({ year: item.year, value: item.value }))),
         topProducts: getTopProducts(dataset.pairYearProducts, focusedKeys, metric),
       },
     });
@@ -1080,6 +1301,7 @@ export async function analyzeTradeMapQuestion(
               ? makeSeriesPreview(filteredSeries.map((item) => ({ year: item.year, value: item.value })), metric)
               : null,
             yearlySeries: makeSeriesPreview(productSeries.map((item) => ({ year: item.year, value: item.value })), metric),
+            rawYearlySeries: makeRawYearSeries(productSeries.map((item) => ({ year: item.year, value: item.value }))),
             peakProductBreakdown: makeProductBreakdownPreview(peak.productBreakdown, metric),
           },
         });
@@ -1152,6 +1374,7 @@ export async function analyzeTradeMapQuestion(
             field,
             metric,
             topProducts: makeTopProductPreview(topProducts, metric),
+            rawTopProducts: makeRawTopProductPreview(topProducts),
           },
         });
 
@@ -1193,6 +1416,7 @@ export async function analyzeTradeMapQuestion(
         peakValue: peak ? formatMetricValue(peak.value, metric) : null,
         requestedYears: years.length ? makeSeriesPreview(filteredSeries, metric) : null,
         yearlySeries: makeSeriesPreview(series, metric),
+        rawYearlySeries: makeRawYearSeries(series),
       },
     });
 
@@ -1236,6 +1460,7 @@ export async function analyzeTradeMapQuestion(
         field,
         metric,
         topCountries: makeTopCountryPreview(ranking, metric),
+        rawTopCountries: makeRawTopCountryPreview(ranking),
       },
     });
 
@@ -1269,6 +1494,7 @@ export async function analyzeTradeMapQuestion(
       peakYear: peak.year,
       peakValue: formatMetricValue(peak.value, metric),
       yearlySeries: makeSeriesPreview(globalSeries, metric),
+      rawYearlySeries: makeRawYearSeries(globalSeries),
     },
   });
 
