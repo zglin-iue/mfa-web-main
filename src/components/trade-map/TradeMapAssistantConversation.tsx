@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getFallbackTradeMapAssistantSuggestions } from "@/lib/trade-map-assistant-suggestions";
+import mermaid from "mermaid";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
 
@@ -26,17 +27,22 @@ export type EvidenceBlock = {
   data: Record<string, unknown>;
 };
 
+export type ChartSeriesItem = {
+  name: string;
+  data: number[];
+  type?: "bar" | "line";
+  yAxisIndex?: number;
+};
+
 export type ChartPayload = {
-  type: "bar";
+  type: "bar" | "line";
   title: string;
   subtitle?: string;
   unit: string;
   categories: string[];
-  series: Array<{
-    name: string;
-    data: number[];
-  }>;
+  series: ChartSeriesItem[];
   option: Record<string, unknown>;
+  mermaid?: string;
 };
 
 export type ChatMessage = {
@@ -67,6 +73,7 @@ type TradeMapAssistantConversationProps = TradeMapAssistantContext & {
   onMessagesChange?: (messages: ChatMessage[]) => void;
   onSuggestionsChange?: (suggestions: string[]) => void;
   pageLead?: React.ReactNode;
+  pendingQuestion?: { question: string; timestamp: number } | null;
 };
 
 function makeMessageId() {
@@ -262,7 +269,7 @@ function EmptyPageState({
             推荐提问
           </div>
           <div className="space-y-3">
-            {suggestions.slice(0, 3).map((question) => (
+            {suggestions.map((question) => (
               <button
                 key={question}
                 type="button"
@@ -292,6 +299,7 @@ export function TradeMapAssistantConversation({
   onMessagesChange,
   onSuggestionsChange,
   pageLead,
+  pendingQuestion,
 }: TradeMapAssistantConversationProps) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -328,30 +336,30 @@ export function TradeMapAssistantConversation({
   const onSuggestionsChangeRef = useRef(onSuggestionsChange);
   onSuggestionsChangeRef.current = onSuggestionsChange;
 
+  // 初始化mermaid
+  useEffect(() => {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "default",
+    });
+  }, []);
+
   useEffect(() => {
     setSuggestionQuestions(fallbackSuggestionQuestions);
   }, [fallbackSuggestionQuestions]);
+
+  // 处理从外部传入的待发送问题（例如点击最近提问）
+  useEffect(() => {
+    if (pendingQuestion && pendingQuestion.question.trim() && !isSending) {
+      sendQuestion(pendingQuestion.question.trim());
+    }
+  }, [pendingQuestion]);
 
   useEffect(() => {
     onSuggestionsChangeRef.current?.(suggestionQuestions);
   }, [suggestionQuestions]);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(TRADE_MAP_ASSISTANT_STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as ChatMessage[];
-      if (Array.isArray(parsed)) {
-        setMessages(parsed.filter((item) => !item.pending));
-      }
-    } catch {
-      return;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!messages.length) return;
-    window.localStorage.setItem(TRADE_MAP_ASSISTANT_STORAGE_KEY, JSON.stringify(messages.filter((item) => !item.pending)));
     onMessagesChangeRef.current?.(messages.filter((item) => !item.pending));
   }, [messages]);
 
@@ -399,17 +407,27 @@ export function TradeMapAssistantConversation({
     setMessages((current) => [
       ...current,
       userMessage,
-      { id: pendingId, role: "assistant", content: "正在思考中...", pending: true },
+      { id: pendingId, role: "assistant", content: "", pending: true },
     ]);
     setInput("");
     setIsSending(true);
 
     try {
+      // 显示思考过程
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === pendingId
+            ? { ...message, content: "正在分析问题..." }
+            : message,
+        ),
+      );
+
       const response = await fetch("/api/trade-map-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question: trimmed,
+          stream: true, // 启用流式输出
           messages: [...messages, userMessage].map((message) => ({
             role: message.role,
             content: message.content,
@@ -427,42 +445,109 @@ export function TradeMapAssistantConversation({
         }),
       });
 
-      const payload = await response.json();
       if (!response.ok) {
-        throw new Error(payload.error || "请求失败");
+        const errorPayload = await response.json().catch(() => ({ error: "请求失败" }));
+        throw new Error(errorPayload.error || "请求失败");
       }
 
-      if (Array.isArray(payload.suggestions) && payload.suggestions.length) {
-        const nextSuggestions = payload.suggestions
-          .filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
-          .slice(0, 4);
-        if (nextSuggestions.length) {
-          setSuggestionQuestions(nextSuggestions);
+      // 处理SSE流式响应
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      
+      if (!reader) {
+        throw new Error("无法读取响应流");
+      }
+
+      let fullAnswer = "";
+      let chart: ChartPayload | null = null;
+      let evidence: EvidenceBlock[] = [];
+      let buffer = "";
+
+      // 更新消息内容
+      const updateMessage = (content: string, isComplete = false) => {
+        setMessages((current) =>
+          current.map((message) =>
+            message.id === pendingId
+              ? {
+                  id: pendingId,
+                  role: "assistant",
+                  content,
+                  chart: isComplete ? chart : null,
+                  evidence: isComplete ? evidence : [],
+                  pending: !isComplete,
+                }
+              : message,
+          ),
+        );
+      };
+
+      updateMessage("正在生成回答...");
+
+      while (true) {
+        const { done, value } = await reader.read();
+        
+        if (done) break;
+        
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            const data = line.slice(6).trim();
+            
+            if (!data) continue;
+            
+            try {
+              const parsed = JSON.parse(data);
+              
+              if (parsed.type === "meta") {
+                // 接收元数据（图表、证据等）
+                chart = parsed.chart;
+                evidence = parsed.evidence || [];
+              } else if (parsed.type === "content") {
+                // 实时追加内容
+                fullAnswer += parsed.content;
+                updateMessage(fullAnswer);
+              } else if (parsed.type === "suggestions") {
+                // 更新建议问题
+                if (Array.isArray(parsed.suggestions) && parsed.suggestions.length) {
+                  const nextSuggestions = parsed.suggestions
+                    .filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+                    .slice(0, 4);
+                  if (nextSuggestions.length) {
+                    setSuggestionQuestions(nextSuggestions);
+                  }
+                }
+              } else if (parsed.type === "done") {
+                // 流结束
+                break;
+              } else if (parsed.type === "error") {
+                throw new Error(parsed.error);
+              }
+            } catch (error) {
+              if (error instanceof Error && error.message !== "无法读取响应流") {
+                console.error("解析SSE数据失败:", error);
+              }
+            }
+          }
         }
       }
 
-      setMessages((current) =>
-        current.map((message) =>
-          message.id === pendingId
-            ? {
-                id: pendingId,
-                role: "assistant",
-                content: payload.answer || "我拿到数据了，但这次没有生成文字回答。",
-                evidence: payload.evidence || [],
-                chart: payload.chart || null,
-              }
-            : message,
-        ),
-      );
+      // 最终更新完整消息
+      updateMessage(fullAnswer || "我拿到数据了，但这次没有生成文字回答。", true);
     } catch (error) {
+      const errorText = error instanceof Error ? error.message : "聊天服务暂时不可用";
+      
       setMessages((current) =>
         current.map((message) =>
           message.id === pendingId
             ? {
                 id: pendingId,
                 role: "assistant",
-                content: error instanceof Error ? error.message : "聊天服务暂时不可用",
+                content: errorText,
                 error: true,
+                pending: false,
               }
             : message,
         ),
@@ -543,12 +628,26 @@ export function TradeMapAssistantConversation({
                       <div className="mt-1 text-xs leading-5 text-slate-500">{message.chart.subtitle}</div>
                     ) : null}
                   </div>
-                  <ReactECharts
-                    option={message.chart.option}
-                    style={{ width: "100%", height: variant === "page" ? 440 : 280 }}
-                    notMerge
-                    lazyUpdate
-                  />
+                  {message.chart.mermaid ? (
+                    <div 
+                      className="mermaid" 
+                      style={{ width: "100%", height: variant === "page" ? 440 : 280 }}
+                      ref={(el) => {
+                        if (el && message.chart?.mermaid) {
+                          mermaid.render(`mermaid-${message.id}`, message.chart.mermaid).then((result) => {
+                            el.innerHTML = result.svg;
+                          });
+                        }
+                      }}
+                    />
+                  ) : (
+                    <ReactECharts
+                      option={message.chart.option}
+                      style={{ width: "100%", height: variant === "page" ? 440 : 280 }}
+                      notMerge
+                      lazyUpdate
+                    />
+                  )}
                 </div>
               ) : null}
             </div>
@@ -591,7 +690,7 @@ export function TradeMapAssistantConversation({
                 }
               }}
               rows={variant === "page" ? 4 : 3}
-              placeholder="输入你的问题，比如：中美之间的碳排放最高年份是哪一年？"
+              placeholder="输入你的问题"
               className="flex-1 resize-none bg-transparent text-sm leading-7 text-slate-800 outline-none placeholder:text-slate-400"
               style={inputMinHeightStyle}
             />
@@ -620,28 +719,7 @@ export function TradeMapAssistantConversation({
         </div>
       </div>
 
-      <style jsx>{`
-        @keyframes clawdFloat {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          50% {
-            transform: translateY(-4px) rotate(-1.6deg);
-          }
-        }
 
-        @keyframes clawdThinkFloat {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg) scale(1);
-          }
-          35% {
-            transform: translateY(-5px) rotate(-1.4deg) scale(1.02);
-          }
-          70% {
-            transform: translateY(-2px) rotate(1deg) scale(1.015);
-          }
-        }
-      `}</style>
     </div>
   );
 }

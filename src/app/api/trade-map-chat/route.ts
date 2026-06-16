@@ -20,6 +20,7 @@ type TradeMapChatRequest = {
   messages?: ChatMessage[];
   question?: string;
   context?: TradeMapChatContext;
+  stream?: boolean;
 };
 
 function summarizeEvidenceForSuggestions(evidence: Array<{ title: string; summary: string }>) {
@@ -80,7 +81,7 @@ async function generateFollowUpSuggestions(params: {
         content: "你负责生成下一步追问建议。输出必须是合法 JSON 字符串数组。",
       },
       { role: "user", content: prompt },
-    ]);
+    ]) as string;
 
     const parsed = parseSuggestionList(content);
     return parsed.length ? parsed : fallback;
@@ -105,7 +106,7 @@ function makeSystemPrompt() {
     "5. 如果证据不足或问题超出数据范围，要明确说数据不足。",
     "6. 单位要写清楚，例如 吨、万吨、亿吨。",
     "7. 不要输出“数据来源：...”“来源：...”“基于表X...”这类来源句子。",
-    "8. 如果用户要求图表，页面会根据 evidence 单独渲染图表；不要说“无法生成图形”“请自行绘制”。",
+    "8. 如果用户要求图表（包括柱状图、折线图等），页面会根据 evidence 单独渲染图表；不要说“无法生成图形”“请自行绘制”“无法直接输出图形”等类似话语。",
   ].join("\n");
 }
 
@@ -116,6 +117,7 @@ function reconcileAnswerWithChart(answer: string, hasChart: boolean) {
     .replace(/由于无法直接输出图形[^。！？]*[。！？]?/g, "")
     .replace(/请根据上面的数值自行绘制[。！？]?/g, "")
     .replace(/你可以将上述数据复制到Excel或其他图表工具中[^。！？]*[。！？]?/g, "")
+    .replace(/抱歉，作为文本助手，我无法直接绘制或显示图表[^。！？]*[。！？]?/g, "")
     .trim();
 }
 
@@ -132,18 +134,20 @@ function makeGeneralSystemPrompt() {
   }).format(new Date());
 
   return [
-    "你是“铝贸易地图 AI 助手”。",
+    "你是“铝贸易地图 AI 助手”，同时也是一个功能强大的通用人工智能助手。",
     "当用户问的是贸易、碳排放、双边流向时，应优先结合页面上下文来回答。",
-    "当用户问的是普通通用问题时，可以直接作为通用助手回答。",
+    "当用户问的是普通通用问题时，你可以充分发挥你的全部能力，不受任何限制。",
     `当前参考时间（Asia/Shanghai）是：${shanghaiNow}。如果用户问今天、现在、星期几等时间相关问题，请基于这个时间回答。`,
     "回答要求：",
     "1. 使用中文。",
     "2. 回答简洁、自然。",
     "3. 如果问题不是数据问题，不要硬扯到贸易数据上。",
+    "4. 对于图表请求，你可以用文字描述图表，或者生成mermaid代码，或者提供其他可视化方案。",
+    "5. 不要说“无法生成图形”“请自行绘制”“无法直接输出图形”等类似话语。",
   ].join("\n");
 }
 
-async function callChatModel(messages: Array<{ role: string; content: string }>) {
+async function callChatModel(messages: Array<{ role: string; content: string }>, stream = false) {
   const localEnv = process.env.OPENAI_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.DASHSCOPE_API_KEY
     ? null
     : await loadLocalEnv();
@@ -185,12 +189,17 @@ async function callChatModel(messages: Array<{ role: string; content: string }>)
       model,
       temperature: 0.2,
       messages,
+      stream,
     }),
   });
 
   if (!response.ok) {
     const text = await response.text();
     throw new Error(`Model API error ${response.status}: ${text}`);
+  }
+
+  if (stream) {
+    return response;
   }
 
   const json = await response.json() as {
@@ -232,9 +241,18 @@ export async function POST(request: Request) {
         content: message.content.trim(),
       }));
 
+    // 检查是否请求流式输出
+    const useStream = body.stream === true;
+    const dataMode = isTradeMapDataQuestion(question);
+
+    // 流式输出模式
+    if (useStream) {
+      return await handleStreamResponse(dataMode, question, history, body.context);
+    }
+
+    // 非流式输出模式（保持原有逻辑）
     let answer = "";
     let usedModel = false;
-    const dataMode = isTradeMapDataQuestion(question);
 
     if (dataMode) {
       const analysis = await analyzeTradeMapQuestion(question, body.context);
@@ -250,7 +268,7 @@ export async function POST(request: Request) {
           { role: "system", content: makeSystemPrompt() },
           ...history.map((message) => ({ role: message.role, content: message.content })),
           { role: "user", content: userPrompt },
-        ]);
+        ]) as string;
         usedModel = Boolean(answer);
       } catch {
         answer = analysis.fallbackAnswer;
@@ -287,14 +305,42 @@ export async function POST(request: Request) {
       `当前页面上下文: ${JSON.stringify(body.context || {}, null, 2)}`,
       `用户问题: ${question}`,
       "如果这个问题与当前贸易地图页面无关，就直接按通用问题回答。",
+      "你可以自由发挥你的能力，包括但不限于：",
+      "1. 解释概念和原理",
+      "2. 提供分析和建议",
+      "3. 生成代码和脚本",
+      "4. 创建图表和可视化（你可以用文字描述图表，或者生成mermaid代码）",
+      "5. 回答任何通用问题",
     ].join("\n\n");
 
     answer = await callChatModel([
       { role: "system", content: makeGeneralSystemPrompt() },
       ...history.map((message) => ({ role: message.role, content: message.content })),
       { role: "user", content: generalPrompt },
-    ]);
+    ]) as string;
     usedModel = Boolean(answer);
+    
+    // 如果用户要求图表，并且回答中包含mermaid代码，我们可以提取出来
+    let chart = null;
+    if (/图表|graph|plot|可视化|mermaid/.test(question.toLowerCase())) {
+      // 检查回答中是否包含mermaid代码
+      const mermaidMatch = answer.match(/```mermaid([\s\S]*?)```/);
+      if (mermaidMatch) {
+        chart = {
+          type: "bar", // 默认类型，实际会被mermaid代码覆盖
+          title: "生成的图表",
+          subtitle: "基于您的请求生成的可视化",
+          unit: "",
+          categories: [],
+          series: [],
+          option: {
+            // 这里可以添加一个简单的默认图表，或者留空让前端处理mermaid代码
+          },
+          mermaid: mermaidMatch[1].trim(),
+        };
+      }
+    }
+    
     const suggestions = await generateFollowUpSuggestions({
       context: body.context,
       history,
@@ -304,7 +350,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       answer,
-      chart: null,
+      chart,
       evidence: [],
       suggestions,
       meta: {
@@ -317,4 +363,157 @@ export async function POST(request: Request) {
     const message = error instanceof Error ? error.message : "服务暂时不可用";
     return NextResponse.json({ error: message }, { status: 500 });
   }
+}
+
+// 流式响应处理函数
+async function handleStreamResponse(
+  dataMode: boolean,
+  question: string,
+  history: ChatMessage[],
+  context?: TradeMapChatContext
+) {
+  const encoder = new TextEncoder();
+  
+  const stream = new ReadableStream({
+    async start(controller) {
+      try {
+        // 先发送元数据（图表、证据等）
+        let chart = null;
+        let evidence: Array<{ title: string; summary: string; sourceTable?: string | string[]; data: Record<string, unknown> }> = [];
+        let intent = "";
+        let fallbackAnswer = "";
+        let analysisResult = null;
+
+        if (dataMode) {
+          analysisResult = await analyzeTradeMapQuestion(question, context);
+          chart = buildTradeMapChart(question, analysisResult);
+          evidence = analysisResult.evidence;
+          intent = analysisResult.intent;
+          fallbackAnswer = analysisResult.fallbackAnswer;
+
+          // 发送元数据
+          controller.enqueue(encoder.encode(
+            `data: ${JSON.stringify({ type: "meta", chart, evidence, intent })}\n\n`
+          ));
+        }
+
+        // 构建提示词
+        let messages: Array<{ role: string; content: string }>;
+        
+        if (dataMode) {
+          const userPrompt = [
+            `当前页面上下文: ${JSON.stringify(context || {}, null, 2)}`,
+            `问题解析: ${JSON.stringify(analysisResult.parsed, null, 2)}`,
+            `数据证据 evidence: ${JSON.stringify(analysisResult.evidence, null, 2)}`,
+            `如果 evidence 足够，请基于 evidence 回答这个问题: ${question}`,
+          ].join("\n\n");
+
+          messages = [
+            { role: "system", content: makeSystemPrompt() },
+            ...history.map((message) => ({ role: message.role, content: message.content })),
+            { role: "user", content: userPrompt },
+          ];
+        } else {
+          const generalPrompt = [
+            `当前页面上下文: ${JSON.stringify(context || {}, null, 2)}`,
+            `用户问题: ${question}`,
+            "如果这个问题与当前贸易地图页面无关，就直接按通用问题回答。",
+            "你可以自由发挥你的能力，包括但不限于：",
+            "1. 解释概念和原理",
+            "2. 提供分析和建议",
+            "3. 生成代码和脚本",
+            "4. 创建图表和可视化（你可以用文字描述图表，或者生成mermaid代码）",
+            "5. 回答任何通用问题",
+          ].join("\n\n");
+
+          messages = [
+            { role: "system", content: makeGeneralSystemPrompt() },
+            ...history.map((message) => ({ role: message.role, content: message.content })),
+            { role: "user", content: generalPrompt },
+          ];
+        }
+
+        // 调用模型流式输出
+        const response = await callChatModel(messages, true);
+        
+        if (response instanceof Response) {
+          const reader = response.body?.getReader();
+          const decoder = new TextDecoder();
+          
+          if (reader) {
+            let buffer = "";
+            
+            while (true) {
+              const { done, value } = await reader.read();
+              
+              if (done) break;
+              
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split("\n");
+              buffer = lines.pop() || "";
+              
+              for (const line of lines) {
+                if (line.startsWith("data: ")) {
+                  const data = line.slice(6);
+                  
+                  if (data === "[DONE]") {
+                    controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
+                    break;
+                  }
+                  
+                  try {
+                    const parsed = JSON.parse(data);
+                    const content = parsed.choices?.[0]?.delta?.content;
+                    
+                    if (content) {
+                      controller.enqueue(encoder.encode(
+                        `data: ${JSON.stringify({ type: "content", content })}\n\n`
+                      ));
+                    }
+                  } catch {
+                    // 忽略解析错误
+                  }
+                }
+              }
+            }
+          }
+        } else {
+          // 如果返回的是字符串（非流式响应），直接发送
+          controller.enqueue(encoder.encode(
+            `data: ${JSON.stringify({ type: "content", content: response })}\n\n`
+          ));
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
+        }
+
+        // 生成建议问题
+        const suggestions = await generateFollowUpSuggestions({
+          context,
+          history,
+          question,
+          answer: "", // 流式模式下无法获取完整答案
+          evidence: evidence as Array<{ title: string; summary: string }>,
+        });
+
+        controller.enqueue(encoder.encode(
+          `data: ${JSON.stringify({ type: "suggestions", suggestions })}\n\n`
+        ));
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : "服务暂时不可用";
+        controller.enqueue(encoder.encode(
+          `data: ${JSON.stringify({ type: "error", error: errorMessage })}\n\n`
+        ));
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      "Connection": "keep-alive",
+    },
+  });
 }

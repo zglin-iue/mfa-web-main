@@ -43,6 +43,7 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
       return [];
     }
   });
+  const [pendingQuestion, setPendingQuestion] = useState<{ question: string; timestamp: number } | null>(null);
   const suggestions = useMemo(() => getTradeMapAssistantSuggestions(props), [props]);
   const contextKey = useMemo(
     () =>
@@ -166,9 +167,14 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
               </div>
               <div className="space-y-2">
                 {activeSuggestions.slice(0, 3).map((item) => (
-                  <div key={item} className="rounded-2xl bg-slate-50 px-3 py-3 text-sm leading-6 text-slate-700">
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setPendingQuestion({ question: item, timestamp: Date.now() })}
+                    className="w-full rounded-2xl bg-slate-50 px-3 py-3 text-left text-sm leading-6 text-slate-700 transition-colors hover:bg-sky-50 hover:text-sky-700"
+                  >
                     {item}
-                  </div>
+                  </button>
                 ))}
               </div>
             </section>
@@ -180,9 +186,14 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
               </div>
               <div className="space-y-2">
                 {historyPreview.length ? historyPreview.map((item) => (
-                  <div key={item.id} className="rounded-2xl bg-slate-50 px-3 py-3 text-sm leading-6 text-slate-700">
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setPendingQuestion({ question: item.content, timestamp: Date.now() })}
+                    className="w-full rounded-2xl bg-slate-50 px-3 py-3 text-left text-sm leading-6 text-slate-700 transition-colors hover:bg-sky-50 hover:text-sky-700"
+                  >
                     {item.content}
-                  </div>
+                  </button>
                 )) : (
                   <div className="rounded-2xl bg-slate-50 px-3 py-4 text-sm text-slate-500">
                     这里会显示你最近在助手里问过的问题。
@@ -233,6 +244,7 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
               variant="page"
               onMessagesChange={handleMessagesChange}
               onSuggestionsChange={handleSuggestionsChange}
+              pendingQuestion={pendingQuestion}
             />
           </div>
         </main>

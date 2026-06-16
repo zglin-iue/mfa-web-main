@@ -589,6 +589,7 @@ function CountryRankingChart({
 }
 
 // ── Chart 3: Sector Emissions Pie Chart ─────────────────────────────
+
 function SectorEmissionsChart({
   prodStructureDataAll,
   selectedYear,
@@ -604,11 +605,10 @@ function SectorEmissionsChart({
   selectedYear: number;
   commodityLabelMap: Record<string, string>;
 }) {
-  const option = useMemo(() => {
+  const sectorData = useMemo(() => {
     const yearData = prodStructureDataAll.filter((r) => r.year === selectedYear);
     if (!yearData.length) return null;
 
-    // Aggregate by product across all countries
     const byProduct = new Map<string, number>();
     yearData.forEach((r) => {
       const current = byProduct.get(r.product_id) || 0;
@@ -625,7 +625,13 @@ function SectorEmissionsChart({
       }))
       .sort((a, b) => b.value - a.value);
 
-    const topSector = data[0];
+    return data;
+  }, [prodStructureDataAll, selectedYear, commodityLabelMap]);
+
+  const option = useMemo(() => {
+    if (!sectorData?.length) return null;
+
+    const topSector = sectorData[0];
 
     return {
       animationDuration: 800,
@@ -691,7 +697,7 @@ function SectorEmissionsChart({
               shadowColor: 'rgba(0, 0, 0, 0.12)',
             },
           },
-          data: data.map((item, index) => ({
+          data: sectorData.map((item, index) => ({
             ...item,
             itemStyle: { color: getSectorColor(item.productId || item.name, index) },
           })),
@@ -739,7 +745,7 @@ function SectorEmissionsChart({
           ]
         : [],
     };
-  }, [prodStructureDataAll, selectedYear, commodityLabelMap]);
+  }, [sectorData]);
 
   if (!option) {
     return (

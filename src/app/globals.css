@@ -198,6 +198,28 @@ h1, h2, h3, h4, h5, h6 {
   animation: shimmer 2s infinite;
 }
 
+/* Clawd avatar animations */
+@keyframes clawdFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-1.6deg);
+  }
+}
+
+@keyframes clawdThinkFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  35% {
+    transform: translateY(-5px) rotate(-1.4deg) scale(1.02);
+  }
+  70% {
+    transform: translateY(-2px) rotate(1deg) scale(1.015);
+  }
+}
+
 /* Step glow pulse for active progress step */
 @keyframes step-glow {
   0%, 100% {
