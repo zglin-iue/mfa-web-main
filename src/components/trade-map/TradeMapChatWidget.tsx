@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Expand, MessageSquarePlus, Trash2, X } from "lucide-react";
+import { Expand, X } from "lucide-react";
 import {
   buildTradeMapAssistantHref,
   ClawdAvatar,
@@ -10,7 +10,6 @@ import {
   type ClawdMood,
   type TradeMapAssistantContext,
 } from "./TradeMapAssistantConversation";
-import { useTradeMapAssistantSessions } from "./useTradeMapAssistantSessions";
 
 type TradeMapChatWidgetProps = TradeMapAssistantContext;
 
@@ -68,7 +67,6 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
   const [isHoveringLauncher, setIsHoveringLauncher] = useState(false);
   const [panelRect, setPanelRect] = useState<PanelRect>(() => getDefaultPanelRect());
   const [isResizing, setIsResizing] = useState(false);
-  const { currentMessages, currentSessionId, createNewSession, deleteSession, setCurrentMessages } = useTradeMapAssistantSessions();
   const resizeStateRef = useRef<{
     startX: number;
     startY: number;
@@ -220,24 +218,6 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={createNewSession}
-                className="rounded-full border border-sky-100 bg-white/82 p-2 text-slate-500 transition-colors hover:text-slate-900"
-                aria-label="新建对话"
-                title="新建对话"
-              >
-                <MessageSquarePlus className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => currentSessionId && deleteSession(currentSessionId)}
-                className="rounded-full border border-sky-100 bg-white/82 p-2 text-slate-500 transition-colors hover:text-rose-500"
-                aria-label="删除当前对话"
-                title="删除当前对话"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
                 onClick={openFullPage}
                 className="rounded-full border border-sky-100 bg-white/82 p-2 text-slate-500 transition-colors hover:text-slate-900"
                 aria-label="放大到独立助手页面"
@@ -257,12 +237,7 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
             </div>
           </div>
 
-          <TradeMapAssistantConversation
-            {...props}
-            messages={currentMessages}
-            onMessagesChange={setCurrentMessages}
-            variant="floating"
-          />
+          <TradeMapAssistantConversation {...props} variant="floating" />
 
           <button
             type="button"

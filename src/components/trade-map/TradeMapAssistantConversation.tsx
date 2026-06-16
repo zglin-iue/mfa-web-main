@@ -1,6 +1,5 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -17,6 +16,8 @@ import {
 import { getFallbackTradeMapAssistantSuggestions } from "@/lib/trade-map-assistant-suggestions";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
+
+export const TRADE_MAP_ASSISTANT_STORAGE_KEY = "trade-map-assistant-chat-v1";
 
 export type EvidenceBlock = {
   title: string;
@@ -62,9 +63,8 @@ export type TradeMapAssistantContext = {
 export type ClawdMood = "idle" | "working" | "happy" | "notify" | "hover" | "error";
 
 type TradeMapAssistantConversationProps = TradeMapAssistantContext & {
-  messages: ChatMessage[];
-  onMessagesChange: Dispatch<SetStateAction<ChatMessage[]>>;
   variant: "floating" | "page";
+  onMessagesChange?: (messages: ChatMessage[]) => void;
   onSuggestionsChange?: (suggestions: string[]) => void;
   pageLead?: React.ReactNode;
 };
@@ -288,13 +288,13 @@ export function TradeMapAssistantConversation({
   tradeDirection,
   selectedExporter,
   selectedImporter,
-  messages,
-  onMessagesChange,
   variant,
+  onMessagesChange,
   onSuggestionsChange,
   pageLead,
 }: TradeMapAssistantConversationProps) {
   const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
   const [avatarMood, setAvatarMood] = useState<ClawdMood>("idle");
   const [idleMoodIndex, setIdleMoodIndex] = useState(0);
@@ -323,13 +323,37 @@ export function TradeMapAssistantConversation({
   const fallbackSuggestionQuestions = useMemo(() => getTradeMapAssistantSuggestions(context), [context]);
   const [suggestionQuestions, setSuggestionQuestions] = useState<string[]>(fallbackSuggestionQuestions);
 
+  const onMessagesChangeRef = useRef(onMessagesChange);
+  onMessagesChangeRef.current = onMessagesChange;
+  const onSuggestionsChangeRef = useRef(onSuggestionsChange);
+  onSuggestionsChangeRef.current = onSuggestionsChange;
+
   useEffect(() => {
     setSuggestionQuestions(fallbackSuggestionQuestions);
   }, [fallbackSuggestionQuestions]);
 
   useEffect(() => {
-    onSuggestionsChange?.(suggestionQuestions);
-  }, [onSuggestionsChange, suggestionQuestions]);
+    onSuggestionsChangeRef.current?.(suggestionQuestions);
+  }, [suggestionQuestions]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(TRADE_MAP_ASSISTANT_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as ChatMessage[];
+      if (Array.isArray(parsed)) {
+        setMessages(parsed.filter((item) => !item.pending));
+      }
+    } catch {
+      return;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!messages.length) return;
+    window.localStorage.setItem(TRADE_MAP_ASSISTANT_STORAGE_KEY, JSON.stringify(messages.filter((item) => !item.pending)));
+    onMessagesChangeRef.current?.(messages.filter((item) => !item.pending));
+  }, [messages]);
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -372,7 +396,7 @@ export function TradeMapAssistantConversation({
     };
     const pendingId = makeMessageId();
 
-    onMessagesChange((current) => [
+    setMessages((current) => [
       ...current,
       userMessage,
       { id: pendingId, role: "assistant", content: "正在思考中...", pending: true },
@@ -417,7 +441,7 @@ export function TradeMapAssistantConversation({
         }
       }
 
-      onMessagesChange((current) =>
+      setMessages((current) =>
         current.map((message) =>
           message.id === pendingId
             ? {
@@ -431,7 +455,7 @@ export function TradeMapAssistantConversation({
         ),
       );
     } catch (error) {
-      onMessagesChange((current) =>
+      setMessages((current) =>
         current.map((message) =>
           message.id === pendingId
             ? {

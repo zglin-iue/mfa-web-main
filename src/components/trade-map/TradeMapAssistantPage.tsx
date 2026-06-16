@@ -1,23 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Compass,
   FileBarChart2,
-  MessageSquarePlus,
+  LayoutPanelLeft,
   MessageSquareMore,
   Sparkles,
-  Trash2,
   X,
 } from "lucide-react";
 import {
   ClawdAvatar,
   getTradeMapAssistantSuggestions,
+  TRADE_MAP_ASSISTANT_STORAGE_KEY,
   TradeMapAssistantConversation,
+  type ChatMessage,
   type TradeMapAssistantContext,
 } from "./TradeMapAssistantConversation";
-import { formatSessionTime, useTradeMapAssistantSessions } from "./useTradeMapAssistantSessions";
 
 type TradeMapAssistantPageProps = TradeMapAssistantContext;
 
@@ -32,6 +32,17 @@ function getDirectionLabel(value: TradeMapAssistantContext["tradeDirection"]) {
 }
 
 export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps) {
+  const [history, setHistory] = useState<ChatMessage[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem(TRADE_MAP_ASSISTANT_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as ChatMessage[];
+      return Array.isArray(parsed) ? parsed.filter((item) => item.role === "user") : [];
+    } catch {
+      return [];
+    }
+  });
   const suggestions = useMemo(() => getTradeMapAssistantSuggestions(props), [props]);
   const contextKey = useMemo(
     () =>
@@ -45,22 +56,38 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
         props.selectedExporter,
         props.selectedImporter,
       ]),
-    [props],
+    [
+      props.selectedCountryIso3,
+      props.selectedCountryName,
+      props.selectedYear,
+      props.selectedCommodity,
+      props.selectedDataField,
+      props.tradeDirection,
+      props.selectedExporter,
+      props.selectedImporter,
+    ],
   );
   const [modelSuggestionState, setModelSuggestionState] = useState<{ contextKey: string; items: string[] } | null>(null);
-  const {
-    currentMessages,
-    currentSessionId,
-    sessions,
-    createNewSession,
-    deleteSession,
-    selectSession,
-    setCurrentMessages,
-  } = useTradeMapAssistantSessions();
   const activeSuggestions =
     modelSuggestionState?.contextKey === contextKey && modelSuggestionState.items.length
       ? modelSuggestionState.items
       : suggestions;
+
+  const handleMessagesChange = useCallback(
+    (messages: ChatMessage[]) => {
+      setHistory(messages.filter((item) => item.role === "user"));
+    },
+    [],
+  );
+
+  const handleSuggestionsChange = useCallback(
+    (items: string[]) => {
+      setModelSuggestionState({ contextKey, items });
+    },
+    [contextKey],
+  );
+
+  const historyPreview = history.slice(-6).reverse();
 
   const pageLead = (
     <header className="rounded-[34px] border border-white/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(245,250,255,0.82))] p-6 shadow-[0_30px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl">
@@ -109,59 +136,6 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
 
           <div className="mt-5 space-y-5">
             <section className="rounded-[26px] border border-slate-200/80 bg-white/84 p-4">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <MessageSquareMore className="h-4 w-4 text-sky-600" />
-                  历史对话
-                </div>
-                <button
-                  type="button"
-                  onClick={createNewSession}
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-slate-900"
-                >
-                  <MessageSquarePlus className="h-3.5 w-3.5" />
-                  新建
-                </button>
-              </div>
-              <div className="space-y-2">
-                {sessions.length ? sessions.map((session) => (
-                  <div
-                    key={session.id}
-                    className={`flex items-start gap-2 rounded-[22px] border px-3 py-3 transition-colors ${
-                      session.id === currentSessionId
-                        ? "border-sky-300 bg-sky-50/90"
-                        : "border-slate-200/70 bg-slate-50/75 hover:border-slate-300 hover:bg-white"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => selectSession(session.id)}
-                      className="min-w-0 flex-1 text-left"
-                    >
-                      <div className="truncate text-sm font-medium text-slate-800">{session.title}</div>
-                      <div className="mt-1 text-xs text-slate-500">
-                        {session.messages.length ? `${Math.ceil(session.messages.length / 2)} 轮对话` : "空白对话"} · {formatSessionTime(session.updatedAt)}
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteSession(session.id)}
-                      className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white hover:text-rose-500"
-                      aria-label={`删除会话 ${session.title}`}
-                      title="删除会话"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                )) : (
-                  <div className="rounded-2xl bg-slate-50 px-3 py-4 text-sm text-slate-500">
-                    还没有保存下来的历史对话。
-                  </div>
-                )}
-              </div>
-            </section>
-
-            <section className="rounded-[26px] border border-slate-200/80 bg-white/84 p-4">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
                 <Compass className="h-4 w-4 text-sky-600" />
                 当前筛选
@@ -199,6 +173,23 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
               </div>
             </section>
 
+            <section className="rounded-[26px] border border-slate-200/80 bg-white/84 p-4">
+              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <LayoutPanelLeft className="h-4 w-4 text-sky-600" />
+                最近提问
+              </div>
+              <div className="space-y-2">
+                {historyPreview.length ? historyPreview.map((item) => (
+                  <div key={item.id} className="rounded-2xl bg-slate-50 px-3 py-3 text-sm leading-6 text-slate-700">
+                    {item.content}
+                  </div>
+                )) : (
+                  <div className="rounded-2xl bg-slate-50 px-3 py-4 text-sm text-slate-500">
+                    这里会显示你最近在助手里问过的问题。
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
         </aside>
 
@@ -239,10 +230,9 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
             <TradeMapAssistantConversation
               key={contextKey}
               {...props}
-              messages={currentMessages}
-              onMessagesChange={setCurrentMessages}
               variant="page"
-              onSuggestionsChange={(items) => setModelSuggestionState({ contextKey, items })}
+              onMessagesChange={handleMessagesChange}
+              onSuggestionsChange={handleSuggestionsChange}
             />
           </div>
         </main>

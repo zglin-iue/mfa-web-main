@@ -6,12 +6,13 @@ import type { Feature, Geometry } from 'geojson';
 import { ArrowRight, Globe2, Search } from 'lucide-react';
 
 import { useAluminumData } from '@/components/providers/DataProvider';
-import { ISO3_TO_LABEL } from '@/lib/iso3-labels';
+import { ISO3_TO_LABEL, ISO3_TO_ISO2 } from '@/lib/iso3-labels';
 
 type Partner = { key: string; value: number };
 
 type CountrySummary = {
   iso3: string;
+  /** kgCO₂e — derived from al_result_v18.8.xlsx table6 */
   exportValue: number;
   importValue: number;
   exportWeight: number;
@@ -453,9 +454,10 @@ export default function GlobeDashboard() {
   const [selectedIso, setSelectedIso] = useState('CHN');
   const [searchTerm, setSearchTerm] = useState('');
   const [region, setRegion] = useState('all');
-  const [activeMetric, setActiveMetric] = useState<'total' | 'export'>('total');
+  const [activeMetric, setActiveMetric] = useState<'carbon' | 'export'>('carbon');
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'year', direction: 'desc' });
 
-  const { productionDataAll, tradeDataAll, loading: dataLoading } = useAluminumData();
+  const { productionDataAll, tradeDataAll, bilateralFlowsAll, loading: dataLoading } = useAluminumData();
 
   const handleSelectCountry = useCallback((iso3: string) => {
     setSelectedIso((cur) => cur === iso3 ? cur : iso3);
@@ -485,7 +487,7 @@ export default function GlobeDashboard() {
         const c = centroids[iso3];
         return {
           iso3,
-          iso2: iso3.slice(0, 2),
+          iso2: ISO3_TO_ISO2[iso3] || iso3.slice(0, 2),
           name: ISO3_TO_LABEL[iso3] || iso3,
           continent: 'Other',
           centroid: c ? [c.lng, c.lat] : [0, 0],
@@ -513,27 +515,61 @@ export default function GlobeDashboard() {
   const selected = countries.find((c) => c.iso3 === selectedIso) || countries[0];
   const selectedName = selected?.name || '中国';
 
-  const rows = useMemo(() => {
-    const years = Array.from(new Set([
-      ...Object.keys(selected?.summary?.yearly || {}).map(Number),
-      ...productionDataAll.filter((row) => row.location_code === selectedIso).map((row) => row.year),
-      ...tradeDataAll.filter((row) => row.location_code === selectedIso).map((row) => row.year),
-    ])).filter(Boolean).sort((a, b) => a - b);
+  /* Pre-aggregate bilateral flows by (year, importer, exporter) for fast lookup */
+  const bilatByYear = useMemo(() => {
+    const map = new Map<string, { exportKg: number; importKg: number }>();
+    for (const f of bilateralFlowsAll) {
+      const key = `${f.year}`;
+      if (!map.has(key)) map.set(key, { exportKg: 0, importKg: 0 });
+      const entry = map.get(key)!;
+      if (f.exporter_location_code === selectedIso) entry.exportKg += f.embodied_exports_kgco2e || 0;
+      if (f.importer_location_code === selectedIso) entry.importKg += f.embodied_exports_kgco2e || 0;
+    }
+    return map;
+  }, [bilateralFlowsAll, selectedIso]);
 
-    return years.map((year) => {
+  const rows = useMemo(() => {
+    const yearsSet = new Set<number>(
+      [
+        ...Object.keys(selected?.summary?.yearly || {}).map(Number),
+        ...productionDataAll.filter((row) => row.location_code === selectedIso).map((row) => row.year),
+        ...tradeDataAll.filter((row) => row.location_code === selectedIso).map((row) => row.year),
+        ...Array.from(bilatByYear.keys()).map(Number),
+      ].filter(Boolean),
+    );
+    const years = Array.from(yearsSet).sort((a, b) => a - b);
+
+    const rawRows = years.map((year) => {
       const prod = productionDataAll.find((row) => row.location_code === selectedIso && row.year === year);
       const trd = tradeDataAll.find((row) => row.location_code === selectedIso && row.year === year);
+      const bilat = bilatByYear.get(String(year));
+
       return {
         year,
         production: prod?.production_based_emissions_kgco2e || 0,
         consumption: prod?.consumption_based_emissions_kgco2e || 0,
-        exportValue: selectedCountryYear(selected?.summary, year, 'exportValue'),
-        importValue: selectedCountryYear(selected?.summary, year, 'importValue'),
-        exportCarbon: trd?.embodied_exports_kgco2e || 0,
-        importCarbon: trd?.embodied_imports_kgco2e || 0,
+        exportCarbon: trd?.embodied_exports_kgco2e || bilat?.exportKg || 0,
+        importCarbon: trd?.embodied_imports_kgco2e || bilat?.importKg || 0,
+        exportWeight: selectedCountryYear(selected?.summary, year, 'exportWeight'),
+        importWeight: selectedCountryYear(selected?.summary, year, 'importWeight'),
       };
     });
-  }, [productionDataAll, selectedIso, selected?.summary, tradeDataAll]);
+
+    return rawRows.sort((a, b) => {
+      const aVal = a[sortConfig.key as keyof typeof a] as number;
+      const bVal = b[sortConfig.key as keyof typeof b] as number;
+      if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [productionDataAll, tradeDataAll, selectedIso, selected?.summary, bilatByYear, sortConfig]);
+
+  const handleSort = (key: string) => {
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
+    }));
+  };
 
   return (
     <div className="h-auto overflow-hidden bg-[#e8e1d3] text-[#1d1d1b] lg:h-[calc(100vh-4rem)]">
@@ -603,57 +639,119 @@ export default function GlobeDashboard() {
           {/* Data table */}
           <div className="min-h-0 bg-[#e8e1d3]">
             <div className="flex h-16 items-center justify-between border-b border-[#d9d2c5] px-4">
-              <div className="flex items-center gap-2 text-sm font-bold">
-                <span className="text-lg">{flagEmoji(selected?.iso2 || '')}</span>
-                {selectedName}
+                <div className="flex items-center gap-2 text-sm font-bold">
+                  <span className="text-lg">{flagEmoji(selected?.iso2 || '')}</span>
+                  {selectedName}
+                </div>
+                <div className="flex rounded-full bg-[#eee8dc] p-1">
+                  <button
+                    onClick={() => setActiveMetric('carbon')}
+                    className={`h-9 rounded-full px-4 text-sm font-bold transition ${activeMetric === 'carbon' ? 'bg-black text-white shadow-md' : 'text-[#5a554c] hover:text-black'}`}
+                  >
+                    碳排放
+                  </button>
+                  <button
+                    onClick={() => setActiveMetric('export')}
+                    className={`h-9 rounded-full px-4 text-sm font-bold transition ${activeMetric === 'export' ? 'bg-black text-white shadow-md' : 'text-[#5a554c] hover:text-black'}`}
+                  >
+                    出口量
+                  </button>
+                </div>
               </div>
-              <div className="flex rounded-full bg-[#eee8dc] p-1">
-                <button
-                  onClick={() => setActiveMetric('total')}
-                  className={`h-9 rounded-full px-4 text-sm font-bold ${activeMetric === 'total' ? 'bg-black text-white' : 'text-[#5a554c]'}`}
-                >
-                  总排放
-                </button>
-                <button
-                  onClick={() => setActiveMetric('export')}
-                  className={`h-9 rounded-full px-4 text-sm font-bold ${activeMetric === 'export' ? 'bg-black text-white' : 'text-[#5a554c]'}`}
-                >
-                  出口量
-                </button>
-              </div>
-            </div>
 
-            <div className="h-[calc(100%-4rem)] overflow-auto">
-              <table className="w-full min-w-[760px] border-collapse text-sm">
-                <thead className="sticky top-0 bg-[#ece6da] text-[#6d675e]">
-                  <tr>
-                    <th className="border-b border-[#d9d2c5] px-4 py-3 text-left font-bold">年份</th>
-                    <th className="border-b border-[#d9d2c5] px-4 py-3 text-right font-bold">生产端</th>
-                    <th className="border-b border-[#d9d2c5] px-4 py-3 text-right font-bold">消费端</th>
-                    <th className="border-b border-[#d9d2c5] px-4 py-3 text-right font-bold">出口端</th>
-                    <th className="border-b border-[#d9d2c5] px-4 py-3 text-right font-bold">进口端</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr key={row.year} className="odd:bg-[#eee8dc] even:bg-[#e8e1d3]">
-                      <td className="border-b border-[#d9d2c5] px-4 py-3 font-mono">{row.year}</td>
-                      <td className="border-b border-[#d9d2c5] px-4 py-3 text-right">{formatChineseMass(row.production)}</td>
-                      <td className="border-b border-[#d9d2c5] px-4 py-3 text-right">{formatChineseMass(row.consumption)}</td>
-                      <td className="border-b border-[#d9d2c5] px-4 py-3 text-right">{formatChineseMass(activeMetric === 'total' ? row.exportCarbon : row.exportValue)}</td>
-                      <td className="border-b border-[#d9d2c5] px-4 py-3 text-right">{formatChineseMass(activeMetric === 'total' ? row.importCarbon : row.importValue)}</td>
-                    </tr>
-                  ))}
-                  {!rows.length && (
+              <div className="h-[calc(100%-4rem)] overflow-auto">
+                <table className="w-full min-w-[560px] border-collapse text-sm">
+                  <thead className="sticky top-0 bg-[#ece6da] text-[#6d675e]">
                     <tr>
-                      <td colSpan={5} className="px-4 py-12 text-center text-[#777269]">
-                        {dataLoading ? '数据加载中...' : '暂无该国家数据'}
-                      </td>
+                      <th
+                        onClick={() => handleSort('year')}
+                        className="border-b border-[#d9d2c5] px-4 py-3 text-left font-bold cursor-pointer hover:bg-[#dfd9cf] transition-colors"
+                      >
+                        年份
+                        {sortConfig.key === 'year' && (
+                          <span className="ml-1 inline-block text-xs">
+                            {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                          </span>
+                        )}
+                      </th>
+                      {activeMetric === 'carbon' && (
+                        <>
+                          <th
+                            onClick={() => handleSort('production')}
+                            className="border-b border-[#d9d2c5] px-4 py-3 text-right font-bold cursor-pointer hover:bg-[#dfd9cf] transition-colors"
+                          >
+                            生产端
+                            {sortConfig.key === 'production' && (
+                              <span className="ml-1 inline-block text-xs">
+                                {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                              </span>
+                            )}
+                          </th>
+                          <th
+                            onClick={() => handleSort('consumption')}
+                            className="border-b border-[#d9d2c5] px-4 py-3 text-right font-bold cursor-pointer hover:bg-[#dfd9cf] transition-colors"
+                          >
+                            消费端
+                            {sortConfig.key === 'consumption' && (
+                              <span className="ml-1 inline-block text-xs">
+                                {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                              </span>
+                            )}
+                          </th>
+                        </>
+                      )}
+                      <th
+                        onClick={() => handleSort(activeMetric === 'carbon' ? 'exportCarbon' : 'exportWeight')}
+                        className="border-b border-[#d9d2c5] px-4 py-3 text-right font-bold cursor-pointer hover:bg-[#dfd9cf] transition-colors"
+                      >
+                        出口端
+                        {sortConfig.key === (activeMetric === 'carbon' ? 'exportCarbon' : 'exportWeight') && (
+                          <span className="ml-1 inline-block text-xs">
+                            {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                          </span>
+                        )}
+                      </th>
+                      <th
+                        onClick={() => handleSort(activeMetric === 'carbon' ? 'importCarbon' : 'importWeight')}
+                        className="border-b border-[#d9d2c5] px-4 py-3 text-right font-bold cursor-pointer hover:bg-[#dfd9cf] transition-colors"
+                      >
+                        进口端
+                        {sortConfig.key === (activeMetric === 'carbon' ? 'importCarbon' : 'importWeight') && (
+                          <span className="ml-1 inline-block text-xs">
+                            {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                          </span>
+                        )}
+                      </th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => (
+                      <tr key={row.year} className="odd:bg-[#eee8dc] even:bg-[#e8e1d3] hover:bg-[#dad4c7] transition-colors">
+                        <td className="border-b border-[#d9d2c5] px-4 py-3 font-mono text-[#4a453e]">{row.year}</td>
+                        {activeMetric === 'carbon' && (
+                          <>
+                            <td className="border-b border-[#d9d2c5] px-4 py-3 text-right font-medium">{formatChineseMass(row.production)}</td>
+                            <td className="border-b border-[#d9d2c5] px-4 py-3 text-right font-medium">{formatChineseMass(row.consumption)}</td>
+                          </>
+                        )}
+                        <td className="border-b border-[#d9d2c5] px-4 py-3 text-right font-medium">
+                          {activeMetric === 'carbon' ? formatChineseMass(row.exportCarbon) : formatChineseMass(row.exportWeight)}
+                        </td>
+                        <td className="border-b border-[#d9d2c5] px-4 py-3 text-right font-medium">
+                          {activeMetric === 'carbon' ? formatChineseMass(row.importCarbon) : formatChineseMass(row.importWeight)}
+                        </td>
+                      </tr>
+                    ))}
+                    {!rows.length && (
+                      <tr>
+                        <td colSpan={activeMetric === 'carbon' ? 5 : 3} className="px-4 py-12 text-center text-[#777269]">
+                          {dataLoading ? '数据加载中...' : '暂无该国家数据'}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
           </div>
         </section>
 

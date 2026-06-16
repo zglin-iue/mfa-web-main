@@ -124,11 +124,13 @@ function buildCountryMesh(feature: any, matFactory: () => THREE.MeshBasicMateria
   return hasMesh ? group : null;
 }
 
-function formatUsd(v = 0) {
-  if (v >= 1e9) return `$${(v / 1e9).toFixed(1)}bn`;
-  if (v >= 1e6) return `$${(v / 1e6).toFixed(1)}m`;
-  if (v >= 1e3) return `$${(v / 1e3).toFixed(1)}k`;
-  return `$${v.toFixed(0)}`;
+/** Format kgCO₂e → readable Chinese units (from al_result_v18.8.xlsx table6) */
+function formatCarbonKg(v = 0) {
+  const val = Math.abs(v);
+  if (val >= 1e12) return `${(v / 1e12).toFixed(1)} GtCO₂e`;
+  if (val >= 1e9) return `${(v / 1e9).toFixed(1)} MtCO₂e`;
+  if (val >= 1e6) return `${(v / 1e6).toFixed(1)} ktCO₂e`;
+  return `${v.toFixed(0)} kgCO₂e`;
 }
 
 function formatWeight(v = 0) {
@@ -795,12 +797,12 @@ export default function Globe3D({ selectedCountryIso, showInfoPanel = true, onCo
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-3">
             <p className="text-[10px] uppercase tracking-[0.18em] text-cyan-200/65">出口</p>
-            <p className="mt-2 text-xl font-semibold text-white">{formatUsd(selectedSummary?.exportValue)}</p>
+            <p className="mt-2 text-xl font-semibold text-white">{formatCarbonKg(selectedSummary?.exportValue)}</p>
             <p className="mt-1 text-xs text-cyan-100/60">{formatWeight(selectedSummary?.exportWeight)}</p>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-3">
             <p className="text-[10px] uppercase tracking-[0.18em] text-cyan-200/65">进口</p>
-            <p className="mt-2 text-xl font-semibold text-white">{formatUsd(selectedSummary?.importValue)}</p>
+            <p className="mt-2 text-xl font-semibold text-white">{formatCarbonKg(selectedSummary?.importValue)}</p>
             <p className="mt-1 text-xs text-cyan-100/60">{formatWeight(selectedSummary?.importWeight)}</p>
           </div>
         </div>
@@ -812,7 +814,7 @@ export default function Globe3D({ selectedCountryIso, showInfoPanel = true, onCo
               {selectedSummary?.topExportPartners.slice(0, 4).map((p) => (
                 <div key={p.key} className="flex items-center justify-between gap-2 py-1.5 text-sm">
                   <span className="truncate text-cyan-50/78">{p.key}</span>
-                  <span className="font-medium text-white">{formatUsd(p.value)}</span>
+                  <span className="font-medium text-white">{formatCarbonKg(p.value)}</span>
                 </div>
               ))}
               {!selectedSummary && !selectedCountry && <p className="py-2 text-sm text-cyan-100/58">点击国家查看贸易数据。</p>}
@@ -823,7 +825,7 @@ export default function Globe3D({ selectedCountryIso, showInfoPanel = true, onCo
               {selectedSummary?.topImportPartners.slice(0, 4).map((p) => (
                 <div key={p.key} className="flex items-center justify-between gap-2 py-1.5 text-sm">
                   <span className="truncate text-cyan-50/78">{p.key}</span>
-                  <span className="font-medium text-white">{formatUsd(p.value)}</span>
+                  <span className="font-medium text-white">{formatCarbonKg(p.value)}</span>
                 </div>
               ))}
               {selectedCountry && selectedSummary?.topImportPartners.length === 0 && <p className="py-2 text-sm text-cyan-100/42">暂无进口数据。</p>}

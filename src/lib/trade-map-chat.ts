@@ -445,13 +445,18 @@ function detectProducts(question: string, uiContext?: TradeMapChatContext) {
 
   const selectedCommodity = uiContext?.selectedCommodity;
   const asksForOverallScope =
-    /(整体|总体|全部|所有|全行业|所有部门|全部部门|所有产品|全部产品|总体数据|整体数据)/.test(question);
+    /(整体|总体|全部|所有|全行业|所有部门|全部部门|所有产品|全部产品|总体数据|整体数据|整体数据)/.test(question);
   const asksForCurrentScopedCommodity =
     /(当前筛选|当前页面|当前口径|当前商品|当前部门|当前行业|当前产品|所选商品|所选部门|所选行业|这个部门|这个行业|该部门|该行业|这里的商品|这里的部门)/.test(question);
+  
+  const asksForCountryTotal =
+    /(国家总量|国家整体|全国总量|全口径|全部门)/.test(question);
+
   const shouldUseSelectedCommodity =
     !products.length &&
     selectedCommodity &&
     !asksForOverallScope &&
+    !asksForCountryTotal &&
     asksForCurrentScopedCommodity;
 
   if (shouldUseSelectedCommodity && selectedCommodity) {
@@ -1100,6 +1105,10 @@ export async function analyzeTradeMapQuestion(
     ? detectDirectionalCountries(question, detectedCountries)
     : detectedCountries;
   const products = detectProducts(question, uiContext);
+  
+  if (!products.length && countries.length === 1) {
+    uiContext = { ...uiContext, selectedCommodity: null };
+  }
   const asksForPeakYear = /(最高|最大|峰值|最多|top|peak)/i.test(question) && /(哪一年|哪个年份|哪年|year)/i.test(question);
   const asksForTotal = /(总量|多少|总共|合计|总和|规模)/.test(question);
   const asksForTrend = /(趋势|变化|每年|历年|时间序列)/.test(question);
@@ -1387,7 +1396,77 @@ export async function analyzeTradeMapQuestion(
       }
     }
 
-    const totalRows = field === "production" || field === "consumption" || field === "consMinusProd"
+    const isProdConsField = field === "production" || field === "consumption" || field === "consMinusProd";
+    
+    if (!isProdConsField && field === "bilateral" && !products.length) {
+      const tradeRows = dataset.countryTradeYearStats.filter((item) => item.location === country);
+      
+      const exportSeries = tradeRows.map((row) => ({
+        year: row.year,
+        value: row.exportsKg,
+      })).sort((a, b) => a.year - b.year);
+      
+      const importSeries = tradeRows.map((row) => ({
+        year: row.year,
+        value: row.importsKg,
+      })).sort((a, b) => a.year - b.year);
+      
+      const totalSeries = tradeRows.map((row) => ({
+        year: row.year,
+        value: row.exportsKg + row.importsKg,
+      })).sort((a, b) => a.year - b.year);
+      
+      const exportPeak = [...exportSeries].sort((a, b) => b.value - a.value)[0];
+      const importPeak = [...importSeries].sort((a, b) => b.value - a.value)[0];
+      const totalPeak = [...totalSeries].sort((a, b) => b.value - a.value)[0];
+      
+      const filteredExportSeries = years.length ? exportSeries.filter((item) => years.includes(item.year)) : exportSeries;
+      const filteredImportSeries = years.length ? importSeries.filter((item) => years.includes(item.year)) : importSeries;
+      const filteredTotalSeries = years.length ? totalSeries.filter((item) => years.includes(item.year)) : totalSeries;
+      
+      evidence.push({
+        title: "国家年度总量",
+        summary: `${getCountryDisplayName(country)} 在表 2 中的进出口隐含碳排放`,
+        sourceTable: "table2_trade_year",
+        data: {
+          country: getCountryDisplayName(country),
+          field: "both-exports-imports",
+          metric,
+          exportPeakYear: exportPeak?.year ?? null,
+          exportPeakValue: exportPeak ? formatMetricValue(exportPeak.value, metric) : null,
+          importPeakYear: importPeak?.year ?? null,
+          importPeakValue: importPeak ? formatMetricValue(importPeak.value, metric) : null,
+          totalPeakYear: totalPeak?.year ?? null,
+          totalPeakValue: totalPeak ? formatMetricValue(totalPeak.value, metric) : null,
+          exportRequestedYears: years.length ? makeSeriesPreview(filteredExportSeries, metric) : null,
+          importRequestedYears: years.length ? makeSeriesPreview(filteredImportSeries, metric) : null,
+          totalRequestedYears: years.length ? makeSeriesPreview(filteredTotalSeries, metric) : null,
+          exportYearlySeries: makeSeriesPreview(exportSeries, metric),
+          importYearlySeries: makeSeriesPreview(importSeries, metric),
+          totalYearlySeries: makeSeriesPreview(totalSeries, metric),
+          rawExportSeries: makeRawYearSeries(exportSeries),
+          rawImportSeries: makeRawYearSeries(importSeries),
+          rawTotalSeries: makeRawYearSeries(totalSeries),
+        },
+      });
+
+      const exportLabel = getCountryFieldLabel("exports", metric);
+      const importLabel = getCountryFieldLabel("imports", metric);
+      const totalLabel = "贸易隐含碳排放总量";
+      
+      return {
+        intent: asksForPeakYear ? "country-peak-year" : asksForTrend ? "country-trend" : "country-summary",
+        parsed,
+        evidence,
+        fallbackAnswer: asksForPeakYear
+          ? `${getCountryDisplayName(country)}的${exportLabel}峰值出现在 ${exportPeak.year} 年，数值为 ${formatMetricValue(exportPeak.value, metric)}；${importLabel}峰值出现在 ${importPeak.year} 年，数值为 ${formatMetricValue(importPeak.value, metric)}；${totalLabel}峰值出现在 ${totalPeak.year} 年，数值为 ${formatMetricValue(totalPeak.value, metric)}。`
+          : asksForTrend
+            ? `${getCountryDisplayName(country)}的历年${exportLabel}为：${formatSeriesInline(exportSeries, metric)}；历年${importLabel}为：${formatSeriesInline(importSeries, metric)}；历年${totalLabel}为：${formatSeriesInline(totalSeries, metric)}。`
+            : `${getCountryDisplayName(country)}的${exportLabel}峰值出现在 ${exportPeak.year} 年，数值为 ${formatMetricValue(exportPeak.value, metric)}；${importLabel}峰值出现在 ${importPeak.year} 年，数值为 ${formatMetricValue(importPeak.value, metric)}；${totalLabel}峰值出现在 ${totalPeak.year} 年，数值为 ${formatMetricValue(totalPeak.value, metric)}。`,
+      };
+    }
+    
+    const totalRows = isProdConsField
       ? dataset.countryProdConsYearStats.filter((item) => item.location === country)
       : dataset.countryTradeYearStats.filter((item) => item.location === country);
 
@@ -1400,14 +1479,12 @@ export async function analyzeTradeMapQuestion(
     const filteredSeries = years.length ? series.filter((item) => years.includes(item.year)) : series;
     const peak = [...series].sort((a, b) => b.value - a.value)[0];
     const fieldLabel = getCountryFieldLabel(field, metric);
-    const tableLabel = field === "production" || field === "consumption" || field === "consMinusProd" ? "表 1" : "表 2";
+    const tableLabel = isProdConsField ? "表 1" : "表 2";
 
     evidence.push({
       title: "国家年度总量",
       summary: `${getCountryDisplayName(country)} 在${tableLabel}中的年度${fieldLabel}`,
-      sourceTable: field === "production" || field === "consumption" || field === "consMinusProd"
-        ? "table1_prod_cons_year"
-        : "table2_trade_year",
+      sourceTable: isProdConsField ? "table1_prod_cons_year" : "table2_trade_year",
       data: {
         country: getCountryDisplayName(country),
         field,

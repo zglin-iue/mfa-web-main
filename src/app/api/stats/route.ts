@@ -73,7 +73,7 @@ export async function GET() {
       yearCount,
       routeCount,
       productCount,
-      source: 'UN Comtrade 铝产品贸易数据',
+      source: 'al_result_v18.8.xlsx → table6_bilateral_export_year',
       dataPeriod: years.size > 0 ? `${Math.min(...years)}-${Math.max(...years)}` : 'N/A'
     });
   } catch (error) {

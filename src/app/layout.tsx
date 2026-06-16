@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { DataProvider } from "@/components/providers/DataProvider";
 import Navbar from "@/components/layout/Navbar";
+import GlobalAssistantWidget from "@/components/layout/GlobalAssistantWidget";
 
 export const metadata: Metadata = {
   title: "全球铝碳转移溯源平台 | 可视化分析平台",
@@ -28,6 +29,7 @@ export default function RootLayout({
             <main className="flex-1">
               {children}
             </main>
+            <GlobalAssistantWidget />
           </DataProvider>
         </ThemeProvider>
       </body>

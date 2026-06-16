@@ -49,7 +49,7 @@ function makeEmptySession(): TradeMapAssistantSession {
   return {
     id: makeSessionId(),
     title: "新对话",
-    messages: [],
+    messages: [] as ChatMessage[],
     createdAt: now,
     updatedAt: now,
   };
@@ -167,7 +167,6 @@ export function useTradeMapAssistantSessions() {
 
   useEffect(() => {
     writeStore(store);
-
     function handleStorage(event: StorageEvent) {
       if (event.key !== TRADE_MAP_ASSISTANT_STORAGE_KEY) return;
       setStore(readStore());
@@ -187,7 +186,6 @@ export function useTradeMapAssistantSessions() {
   }, []);
 
   const currentSession = useMemo(() => {
-    if (!store) return null;
     return store.sessions.find((item) => item.id === store.currentSessionId) || store.sessions[0] || null;
   }, [store]);
 
@@ -219,7 +217,7 @@ export function useTradeMapAssistantSessions() {
       }
 
       const session = makeEmptySession();
-      const nextMessages = sanitizeMessages(applyUpdater([], updater));
+      const nextMessages = sanitizeMessages(applyUpdater([] as ChatMessage[], updater));
       session.id = targetId;
       session.title = deriveSessionTitle(nextMessages);
       session.messages = nextMessages;
