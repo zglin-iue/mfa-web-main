@@ -721,14 +721,14 @@ export function TradeMapAssistantConversation({
                 <ThinkingBlock thinking={message.thinking} />
               ) : null}
 
-              {/* pending 且无内容时显示打字动画 */}
-              {message.pending && !message.content ? (
-                <div className="flex items-center gap-2 py-1">
-                  <span className="inline-flex gap-0.5">
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:0ms]" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:150ms]" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:300ms]" />
-                  </span>
+              {/* pending 且无内容且无思考过程时显示打字动画 */}
+              {message.pending && !message.content && !message.thinking ? (
+                <div className="flex items-center py-6">
+                  <img 
+                    src="/clawd/clawd-working-typing.svg" 
+                    alt="思考中..." 
+                    className="h-32 w-auto"
+                  />
                 </div>
               ) : null}
 

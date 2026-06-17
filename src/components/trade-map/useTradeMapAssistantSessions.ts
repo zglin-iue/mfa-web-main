@@ -64,7 +64,8 @@ function sortSessions(sessions: TradeMapAssistantSession[]) {
 }
 
 function ensureStore(store: TradeMapAssistantSessionStore) {
-  const sessions = sortSessions(store.sessions).slice(0, MAX_SAVED_SESSIONS);
+  // Keep sessions in their original order, don't sort by updatedAt
+  const sessions = store.sessions.slice(0, MAX_SAVED_SESSIONS);
   const hasCurrent = store.currentSessionId && sessions.some((item) => item.id === store.currentSessionId);
 
   if (hasCurrent) {
@@ -239,7 +240,7 @@ export function useTradeMapAssistantSessions() {
       if (found) {
         return {
           currentSessionId: targetId,
-          sessions: sortSessions(sessions),
+          sessions,
         };
       }
 
@@ -252,7 +253,7 @@ export function useTradeMapAssistantSessions() {
 
       return {
         currentSessionId: targetId,
-        sessions: sortSessions([session, ...current.sessions]),
+        sessions: [session, ...current.sessions],
       };
     });
   }, [commitStore]);
