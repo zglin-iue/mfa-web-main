@@ -26,7 +26,7 @@ export default function RootLayout({
         <ThemeProvider>
           <DataProvider>
             <Navbar />
-            <main className="flex-1">
+            <main className="flex min-h-0 flex-1 flex-col">
               {children}
             </main>
             <GlobalAssistantWidget />

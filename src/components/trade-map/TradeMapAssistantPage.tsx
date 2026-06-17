@@ -46,25 +46,18 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
   };
 
   return (
-    <div className="flex h-screen bg-[radial-gradient(ellipse_at_top,rgba(186,230,253,0.3),transparent_50%),linear-gradient(180deg,#f0f6fe_0%,#f8fbff_40%,#edf4fc_100%)]">
+    <div className="flex flex-1 min-h-0 overflow-hidden bg-[radial-gradient(ellipse_at_top,rgba(186,230,253,0.3),transparent_50%),linear-gradient(180deg,#f0f6fe_0%,#f8fbff_40%,#edf4fc_100%)]">
       {/* Left sidebar - Claude 风格 */}
-      <aside className="flex w-[280px] shrink-0 flex-col border-r border-white/50 bg-white/60 backdrop-blur-xl">
-        {/* Header with avatar */}
-        <div className="flex items-center gap-3 border-b border-slate-200/50 px-4 py-4">
-          <div className="flex h-10 w-10 items-center justify-center">
-            <ClawdAvatar size={40} mood="happy" centered />
-          </div>
+      <aside className="flex min-h-0 w-[280px] shrink-0 flex-col border-r border-white/50 bg-white/60 backdrop-blur-xl">
+        {/* Header with title and new chat button */}
+        <div className="flex items-center justify-between border-b border-slate-200/50 px-4 py-4">
           <span className="text-base font-semibold text-slate-900">最近对话</span>
-        </div>
-
-        {/* New chat button */}
-        <div className="px-4 pt-3 pb-2">
           <button
             type="button"
             onClick={handleNewChat}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700"
+            className="flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-sky-50 hover:border-sky-200 hover:text-sky-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             新对话
           </button>
         </div>
@@ -121,7 +114,7 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
       </aside>
 
       {/* Main chat area */}
-      <main className="flex h-full flex-1 flex-col min-w-0">
+      <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
         <TradeMapAssistantConversation
           key={currentSessionId || "full-aluminum-dataset"}
           {...props}

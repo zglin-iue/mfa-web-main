@@ -659,8 +659,8 @@ export function TradeMapAssistantConversation({
     <div className={shellClassName}>
       {/* Simple empty state: centered hero + input together */}
       {isSimpleEmpty ? (
-        <div className="flex-1 flex min-h-0 items-center justify-center px-6 py-8">
-          <div className="flex w-full max-w-2xl flex-col items-center gap-2">
+        <div className="flex flex-1 min-h-0 items-center justify-center px-6 py-10">
+          <div className="flex w-full max-w-2xl flex-col items-center gap-5">
             <ClaudeEmptyState />
             <InputArea
               variant="page"
