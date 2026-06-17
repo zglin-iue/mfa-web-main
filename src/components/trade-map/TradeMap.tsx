@@ -174,7 +174,7 @@ function getQuadraticBezierPoint(
   return [x, y];
 }
 
-const MAP_ANIMATION_FRAME_MS = 1000 / 30;
+const MAP_ANIMATION_FRAME_MS = 1000 / 60;
 
 // ── Table options for country panel ──────────────────────────────────
 

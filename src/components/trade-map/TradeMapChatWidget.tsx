@@ -175,7 +175,7 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
   }
 
   function openFullPage() {
-    router.push(buildTradeMapAssistantHref(props));
+    router.push(buildTradeMapAssistantHref());
   }
 
   function openWidget() {
@@ -227,7 +227,7 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
               <div>
                 <div className="text-sm font-semibold text-slate-950">AI助手</div>
                 <div className="text-xs text-slate-500">
-                  {props.selectedCountryName ? `当前聚焦: ${props.selectedCountryName}` : "可结合当前页面筛选上下文回答"}
+                  基于完整数据表检索回答
                 </div>
               </div>
             </div>

@@ -7,7 +7,6 @@ import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
-  ArrowLeft,
   BarChart3,
   BrainCircuit,
   ChevronDown,
@@ -83,6 +82,8 @@ type TradeMapAssistantConversationProps = TradeMapAssistantContext & {
   initialMessages?: ChatMessage[];
   /** 当前活跃会话 ID（用于检测会话是否发生切换） */
   activeSessionId?: string | null;
+  /** Claude 风格简约空状态（只有居中头像 + 欢迎语 + 建议问题） */
+  simpleEmptyState?: boolean;
 };
 
 function makeMessageId() {
@@ -104,24 +105,12 @@ function getEvidenceSourceLabel(evidence: EvidenceBlock[]) {
   return `数据来源：${Array.from(tableRefs).join("、")}`;
 }
 
-export function buildTradeMapAssistantHref(context: TradeMapAssistantContext) {
-  const params = new URLSearchParams();
-
-  if (context.selectedCountryIso3) params.set("countryIso3", context.selectedCountryIso3);
-  if (context.selectedCountryName) params.set("countryName", context.selectedCountryName);
-  if (context.selectedYear) params.set("year", String(context.selectedYear));
-  if (context.selectedCommodity) params.set("commodity", context.selectedCommodity);
-  if (context.selectedDataField) params.set("dataField", context.selectedDataField);
-  if (context.tradeDirection) params.set("tradeDirection", context.tradeDirection);
-  if (context.selectedExporter) params.set("exporter", context.selectedExporter);
-  if (context.selectedImporter) params.set("importer", context.selectedImporter);
-
-  const query = params.toString();
-  return query ? `/trade-map/assistant?${query}` : "/trade-map/assistant";
+export function buildTradeMapAssistantHref() {
+  return "/trade-map/assistant";
 }
 
-export function getTradeMapAssistantSuggestions(context: TradeMapAssistantContext) {
-  return getFallbackTradeMapAssistantSuggestions(context);
+export function getTradeMapAssistantSuggestions() {
+  return getFallbackTradeMapAssistantSuggestions();
 }
 
 const CLAWD_ASSET_BY_MOOD: Record<ClawdMood, string> = {
@@ -141,8 +130,6 @@ const CLAWD_BUTTON_ASSET_BY_MOOD: Record<ClawdMood, string> = {
   hover: "/clawd/clawd-working-typing-button.svg",
   error: "/clawd/clawd-working-typing-button.svg",
 };
-
-const CLAWD_IDLE_MOODS: ClawdMood[] = ["idle", "happy", "notify"];
 
 export function ClawdAvatar({
   size = 58,
@@ -255,14 +242,10 @@ function EmptyFloatingState({
 }
 
 function EmptyPageState({
-  selectedCountryName,
-  selectedYear,
   pageLead,
   suggestions,
   onAsk,
 }: {
-  selectedCountryName: string | null;
-  selectedYear: number;
   pageLead?: React.ReactNode;
   suggestions: string[];
   onAsk: (question: string) => void;
@@ -277,10 +260,10 @@ function EmptyPageState({
               <MessagesSquare className="h-6 w-6" />
             </div>
             <div className="space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-sky-600">当前上下文</div>
-              <h2 className="text-2xl font-semibold text-slate-950">围绕贸易地图当前筛选继续深挖</h2>
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-sky-600">完整数据检索</div>
+              <h2 className="text-2xl font-semibold text-slate-950">基于 6 个数据表回答问题</h2>
               <p className="max-w-[42ch] text-sm leading-7 text-slate-600">
-                助手会优先读取你当前聚焦的国家、年份和方向，用同一套证据回答问题并生成图表。
+                助手不会被当前地图选中状态限制，会按用户问题检索服务端 evidence 并生成答案和图表。
               </p>
             </div>
           </div>
@@ -290,12 +273,12 @@ function EmptyPageState({
           <div className="mb-4 text-sm font-semibold text-slate-900">分析面板</div>
           <dl className="space-y-3 text-sm text-slate-600">
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50/80 px-4 py-3">
-              <dt>聚焦国家</dt>
-              <dd className="font-medium text-slate-900">{selectedCountryName || "全局视角"}</dd>
+              <dt>数据来源</dt>
+              <dd className="font-medium text-slate-900">完整 JSON</dd>
             </div>
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50/80 px-4 py-3">
-              <dt>默认年份</dt>
-              <dd className="font-medium text-slate-900">{selectedYear}</dd>
+              <dt>检索范围</dt>
+              <dd className="font-medium text-slate-900">全量数据</dd>
             </div>
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50/80 px-4 py-3">
               <dt>回答形态</dt>
@@ -327,15 +310,42 @@ function EmptyPageState({
   );
 }
 
+/** Claude 风格简约空状态：居中头像 + 欢迎语 + 建议问题 */
+function ClaudeEmptyState({
+  suggestions,
+  onAsk,
+}: {
+  suggestions: string[];
+  onAsk: (question: string) => void;
+}) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center px-6 py-12">
+      <div className="mb-6">
+        <ClawdAvatar size={96} mood="happy" centered />
+      </div>
+      <h1 className="mb-2 text-3xl font-semibold tracking-tight text-slate-900">
+        贸易地图 AI 助手
+      </h1>
+      <p className="mb-8 max-w-md text-center text-base leading-7 text-slate-500">
+        基于 al_result_v18.8.xlsx 完整数据分析，解答贸易趋势、双边比较等问题
+      </p>
+      <div className="flex w-full max-w-lg flex-wrap justify-center gap-2">
+        {suggestions.slice(0, 6).map((question) => (
+          <button
+            key={question}
+            type="button"
+            onClick={() => onAsk(question)}
+            className="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
+          >
+            {question}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function TradeMapAssistantConversation({
-  selectedCountryIso3,
-  selectedCountryName,
-  selectedYear,
-  selectedCommodity,
-  selectedDataField,
-  tradeDirection,
-  selectedExporter,
-  selectedImporter,
   variant,
   onMessagesChange,
   onSuggestionsChange,
@@ -343,12 +353,11 @@ export function TradeMapAssistantConversation({
   pendingQuestion,
   initialMessages,
   activeSessionId,
+  simpleEmptyState = false,
 }: TradeMapAssistantConversationProps) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
-  const [avatarMood, setAvatarMood] = useState<ClawdMood>("idle");
-  const [idleMoodIndex, setIdleMoodIndex] = useState(0);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   // 🔥 用于检测会话是否切换
@@ -377,27 +386,7 @@ export function TradeMapAssistantConversation({
     }
   }, [activeSessionId, initialMessages]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const context = useMemo<TradeMapAssistantContext>(() => ({
-    selectedCountryIso3,
-    selectedCountryName,
-    selectedYear,
-    selectedCommodity,
-    selectedDataField,
-    tradeDirection,
-    selectedExporter,
-    selectedImporter,
-  }), [
-    selectedCommodity,
-    selectedCountryIso3,
-    selectedCountryName,
-    selectedDataField,
-    selectedExporter,
-    selectedImporter,
-    selectedYear,
-    tradeDirection,
-  ]);
-
-  const fallbackSuggestionQuestions = useMemo(() => getTradeMapAssistantSuggestions(context), [context]);
+  const fallbackSuggestionQuestions = useMemo(() => getTradeMapAssistantSuggestions(), []);
   const [suggestionQuestions, setSuggestionQuestions] = useState<string[]>(fallbackSuggestionQuestions);
 
   const onMessagesChangeRef = useRef(onMessagesChange);
@@ -413,15 +402,13 @@ export function TradeMapAssistantConversation({
     });
   }, []);
 
-  useEffect(() => {
-    setSuggestionQuestions(fallbackSuggestionQuestions);
-  }, [fallbackSuggestionQuestions]);
-
   // 处理从外部传入的待发送问题（例如点击最近提问）
   useEffect(() => {
     if (pendingQuestion && pendingQuestion.question.trim() && !isSending) {
       sendQuestion(pendingQuestion.question.trim());
     }
+    // pendingQuestion is an external trigger; sendQuestion intentionally uses the latest render state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingQuestion]);
 
   useEffect(() => {
@@ -437,30 +424,6 @@ export function TradeMapAssistantConversation({
     if (!el) return;
     el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, variant]);
-
-  useEffect(() => {
-    if (isSending) {
-      setAvatarMood("working");
-      return;
-    }
-
-    const lastAssistantMessage = [...messages].reverse().find((message) => message.role === "assistant");
-    if (lastAssistantMessage?.error) {
-      setAvatarMood("error");
-      const timer = window.setTimeout(() => setAvatarMood("idle"), 2800);
-      return () => window.clearTimeout(timer);
-    }
-
-    setAvatarMood(CLAWD_IDLE_MOODS[idleMoodIndex]);
-  }, [idleMoodIndex, isSending, messages]);
-
-  useEffect(() => {
-    if (isSending) return;
-    const timer = window.setInterval(() => {
-      setIdleMoodIndex((current) => (current + 1) % CLAWD_IDLE_MOODS.length);
-    }, 3600);
-    return () => window.clearInterval(timer);
-  }, [isSending]);
 
   async function sendQuestion(question: string) {
     const trimmed = question.trim();
@@ -494,16 +457,6 @@ export function TradeMapAssistantConversation({
             role: message.role,
             content: message.content,
           })),
-          context: {
-            selectedCountryIso3,
-            selectedCountryName,
-            selectedYear,
-            selectedCommodity,
-            selectedDataField,
-            tradeDirection,
-            selectedExporter,
-            selectedImporter,
-          },
         }),
       });
 
@@ -633,7 +586,7 @@ export function TradeMapAssistantConversation({
   }
 
   const shellClassName = variant === "page"
-    ? "flex h-full min-h-0 flex-col rounded-[32px] border border-white/70 bg-white/74 shadow-[0_28px_70px_rgba(15,23,42,0.08)] backdrop-blur-xl"
+    ? "flex h-full min-h-0 flex-col"
     : "flex h-full min-h-0 flex-col";
 
   const scrollClassName = variant === "page"
@@ -641,19 +594,22 @@ export function TradeMapAssistantConversation({
     : "flex-1 space-y-4 overflow-y-auto px-4 py-4";
 
   const inputWrapClassName = variant === "page"
-    ? "border-t border-slate-200/70 bg-white/68 px-6 py-5"
+    ? "border-t border-slate-200/50 bg-white/50 px-6 py-4"
     : "border-t border-sky-100/80 bg-white/70 p-4";
 
-  const inputMinHeightStyle = { minHeight: variant === "page" ? "128px" : "48px" };
+  const inputMinHeightStyle = { minHeight: variant === "page" ? "52px" : "48px" };
 
   return (
     <div className={shellClassName}>
       <div ref={scrollerRef} className={scrollClassName}>
         {messages.length === 0 && (
-          variant === "page" ? (
+          variant === "page" && simpleEmptyState ? (
+            <ClaudeEmptyState
+              suggestions={suggestionQuestions}
+              onAsk={sendQuestion}
+            />
+          ) : variant === "page" ? (
             <EmptyPageState
-              selectedCountryName={selectedCountryName}
-              selectedYear={selectedYear}
               pageLead={pageLead}
               suggestions={suggestionQuestions}
               onAsk={sendQuestion}
@@ -750,13 +706,13 @@ export function TradeMapAssistantConversation({
 
       <div className={inputWrapClassName}>
         {variant === "page" ? (
-          <div className="mb-3 flex flex-wrap gap-2">
-            {suggestionQuestions.slice(0, 4).map((question) => (
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {suggestionQuestions.slice(0, 3).map((question) => (
               <button
                 key={question}
                 type="button"
                 onClick={() => sendQuestion(question)}
-                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-50"
+                className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-600"
               >
                 {question}
               </button>
@@ -764,15 +720,8 @@ export function TradeMapAssistantConversation({
           </div>
         ) : null}
 
-        <div className={`rounded-[28px] border ${variant === "page" ? "border-sky-300/80 bg-white shadow-[0_16px_42px_rgba(37,99,235,0.08)]" : "border-sky-200 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"} px-4 py-3`}>
-          <div className="flex items-end gap-3">
-            {variant === "page" ? (
-              <div className="hidden self-stretch md:flex">
-                <div className="flex w-14 items-start justify-center pt-2">
-                  <ClawdAvatar size={52} mood={avatarMood} centered />
-                </div>
-              </div>
-            ) : null}
+        <div className={`rounded-2xl border ${variant === "page" ? "border-slate-200/80 bg-white shadow-sm focus-within:border-sky-400 focus-within:shadow-[0_0_0_2px_rgba(56,189,248,0.15)]" : "border-sky-200 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"} px-4 py-2.5 transition-all`}>
+          <div className="flex items-end gap-2">
             <textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
@@ -782,29 +731,24 @@ export function TradeMapAssistantConversation({
                   sendQuestion(input);
                 }
               }}
-              rows={variant === "page" ? 4 : 1}
-              placeholder="输入你的问题"
-              className="flex-1 resize-none bg-transparent text-sm leading-7 text-slate-800 outline-none placeholder:text-slate-400"
+              rows={1}
+              placeholder="输入你的问题..."
+              className="flex-1 resize-none bg-transparent text-sm leading-6 text-slate-800 outline-none placeholder:text-slate-400"
               style={inputMinHeightStyle}
             />
             <button
               type="button"
               onClick={() => sendQuestion(input)}
               disabled={isSending || !input.trim()}
-              className={`flex shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#7dd3fc,#2563eb)] text-white shadow-[0_14px_26px_rgba(37,99,235,0.22)] transition-opacity disabled:cursor-not-allowed disabled:opacity-45 ${variant === "page" ? "h-14 w-14" : "h-12 w-12"}`}
+              className={`flex shrink-0 items-center justify-center rounded-full transition-all disabled:cursor-not-allowed disabled:opacity-40 ${variant === "page" ? "h-9 w-9 bg-sky-500 text-white hover:bg-sky-600 shadow-sm" : "h-12 w-12 bg-[linear-gradient(135deg,#7dd3fc,#2563eb)] text-white shadow-[0_14px_26px_rgba(37,99,235,0.22)]"}`}
               aria-label="发送消息"
             >
-              <Send className={variant === "page" ? "h-5 w-5" : "h-4 w-4"} />
+              <Send className={variant === "page" ? "h-4 w-4" : "h-4 w-4"} />
             </button>
           </div>
           {variant === "page" ? (
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-3.5 w-3.5 text-sky-500" />
-                输出会严格基于当前页面证据生成，不会编造不存在的数据口径。
-              </div>
-              <Link href="/trade-map" prefetch={false} className="hidden items-center gap-1 text-slate-500 transition-colors hover:text-slate-900 sm:inline-flex">
-                <ArrowLeft className="h-3.5 w-3.5" />
+            <div className="mt-2 flex items-center justify-end gap-3 text-xs text-slate-400">
+              <Link href="/trade-map" prefetch={false} className="transition-colors hover:text-sky-600">
                 返回地图
               </Link>
             </div>

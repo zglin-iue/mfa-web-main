@@ -3,9 +3,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   analyzeTradeMapQuestion,
+  attachTradeMapEvidenceSemantics,
   buildTradeMapChart,
   isTradeMapDataQuestion,
-  type TradeMapChatContext,
   type TradeMapChatAnalysis,
 } from "@/lib/trade-map-chat";
 import { getFallbackTradeMapAssistantSuggestions } from "@/lib/trade-map-assistant-suggestions";
@@ -20,7 +20,6 @@ type ChatMessage = {
 type TradeMapChatRequest = {
   messages?: ChatMessage[];
   question?: string;
-  context?: TradeMapChatContext;
   stream?: boolean;
 };
 
@@ -52,24 +51,22 @@ function parseSuggestionList(raw: string) {
 }
 
 async function generateFollowUpSuggestions(params: {
-  context?: TradeMapChatContext;
   history: ChatMessage[];
   question: string;
   answer: string;
   evidence?: Array<{ title: string; summary: string }>;
 }) {
-  const fallback = getFallbackTradeMapAssistantSuggestions(params.context || {});
+  const fallback = getFallbackTradeMapAssistantSuggestions();
 
   try {
     const prompt = [
-      "请根据当前贸易地图页面上下文、最近对话和刚生成的回答，预测用户下一步最可能继续追问的 4 个问题。",
+      "请根据完整铝贸易数据问答场景、最近对话和刚生成的回答，预测用户下一步最可能继续追问的 4 个问题。",
       "要求：",
       "1. 只输出 JSON 字符串数组，不要 Markdown，不要解释。",
       "2. 每个问题都必须简短、自然、适合直接点击提问。",
       "3. 问题要紧扣刚才的回答，优先延展年份比较、峰值原因、双边对比、结构拆解、排名追问。",
       "4. 不要重复用户刚刚那句原问题。",
-      "5. 如果当前上下文里有国家、年份、方向，就尽量带上。",
-      `页面上下文: ${JSON.stringify(params.context || {}, null, 2)}`,
+      "5. 不要基于前端页面选中状态生成局部问题。",
       `最近对话: ${JSON.stringify(params.history.slice(-6), null, 2)}`,
       `当前问题: ${params.question}`,
       `当前回答: ${params.answer}`,
@@ -94,10 +91,11 @@ async function generateFollowUpSuggestions(params: {
 function makeSystemPrompt() {
   return [
     "你是“铝贸易地图 AI 助手”，负责回答用户关于贸易地图、双边贸易流和隐含碳排放的问题。",
-    "你必须严格基于提供给你的 evidence JSON 作答，不要编造数据。",
-    "当前页面上下文只能作为辅助筛选线索，不能替代 evidence。",
+    "你必须严格基于服务端从 al_result_v18.8.xlsx 的 6 个 table 派生出的 JSON/索引 evidence 作答，不要编造数据。",
+    "不要使用当前页面选中状态、地图交互状态或前端筛选上下文来限制检索范围。",
+    "字段语义提示：production_based_emissions_kgco2e=生产端碳排放，consumption_based_emissions_kgco2e=消费端碳排放，embodied_exports_kgco2e=出口端隐含碳排放，embodied_imports_kgco2e=进口端隐含碳排放，net_embodied_exports_kgco2e=净出口隐含碳排放，export_qty_eq_t=出口量。",
     "如果 evidence 里没有 products、productIds、scope 等字段，就不要自行说某个产品、某个部门、某个筛选口径。",
-    "如果 evidence 只有国家年度总量，就只能按国家年度总量回答，不要把当前页面的 selectedCommodity 写进答案。",
+    "如果 evidence 只有国家年度总量，就只能按国家年度总量回答。",
     "不要在正文里重复说明“数据来源”“来自哪张表”“基于哪张表”等来源信息，来源会由界面单独展示。",
     "回答要求：",
     "1. 使用中文。",
@@ -136,7 +134,7 @@ function makeGeneralSystemPrompt() {
 
   return [
     "你是“铝贸易地图 AI 助手”，同时也是一个功能强大的通用人工智能助手。",
-    "当用户问的是贸易、碳排放、双边流向时，应优先结合页面上下文来回答。",
+    "当用户问的是贸易、碳排放、双边流向时，应优先基于服务端数据检索结果回答，不要依赖前端页面上下文。",
     "当用户问的是普通通用问题时，你可以充分发挥你的全部能力，不受任何限制。",
     `当前参考时间（Asia/Shanghai）是：${shanghaiNow}。如果用户问今天、现在、星期几等时间相关问题，请基于这个时间回答。`,
     "回答要求：",
@@ -248,7 +246,7 @@ export async function POST(request: Request) {
 
     // 流式输出模式
     if (useStream) {
-      return await handleStreamResponse(dataMode, question, history, body.context);
+      return await handleStreamResponse(dataMode, question, history);
     }
 
     // 非流式输出模式（保持原有逻辑）
@@ -256,11 +254,14 @@ export async function POST(request: Request) {
     let usedModel = false;
 
     if (dataMode) {
-      const analysis = await analyzeTradeMapQuestion(question, body.context);
+      const analysis = await analyzeTradeMapQuestion(question);
+      const enrichedAnalysis: TradeMapChatAnalysis = {
+        ...analysis,
+        evidence: attachTradeMapEvidenceSemantics(analysis.evidence),
+      };
       const userPrompt = [
-        `当前页面上下文: ${JSON.stringify(body.context || {}, null, 2)}`,
-        `问题解析: ${JSON.stringify(analysis.parsed, null, 2)}`,
-        `数据证据 evidence: ${JSON.stringify(analysis.evidence, null, 2)}`,
+        `问题解析: ${JSON.stringify(enrichedAnalysis.parsed, null, 2)}`,
+        `数据证据 evidence: ${JSON.stringify(enrichedAnalysis.evidence, null, 2)}`,
         `如果 evidence 足够，请基于 evidence 回答这个问题: ${question}`,
       ].join("\n\n");
 
@@ -272,30 +273,29 @@ export async function POST(request: Request) {
         ]) as string;
         usedModel = Boolean(answer);
       } catch {
-        answer = analysis.fallbackAnswer;
+        answer = enrichedAnalysis.fallbackAnswer;
       }
 
       if (!answer) {
-        answer = analysis.fallbackAnswer;
+        answer = enrichedAnalysis.fallbackAnswer;
       }
 
-      const chart = buildTradeMapChart(question, analysis);
+      const chart = buildTradeMapChart(question, enrichedAnalysis);
       answer = reconcileAnswerWithChart(answer, Boolean(chart));
       const suggestions = await generateFollowUpSuggestions({
-        context: body.context,
         history,
         question,
         answer,
-        evidence: analysis.evidence,
+        evidence: enrichedAnalysis.evidence,
       });
 
       return NextResponse.json({
         answer,
         chart,
-        evidence: analysis.evidence,
+        evidence: enrichedAnalysis.evidence,
         suggestions,
         meta: {
-          intent: analysis.intent,
+          intent: enrichedAnalysis.intent,
           usedModel,
           mode: "data",
         },
@@ -303,9 +303,8 @@ export async function POST(request: Request) {
     }
 
     const generalPrompt = [
-      `当前页面上下文: ${JSON.stringify(body.context || {}, null, 2)}`,
       `用户问题: ${question}`,
-      "如果这个问题与当前贸易地图页面无关，就直接按通用问题回答。",
+      "如果这个问题与贸易地图数据无关，就直接按通用问题回答。",
       "你可以自由发挥你的能力，包括但不限于：",
       "1. 解释概念和原理",
       "2. 提供分析和建议",
@@ -343,7 +342,6 @@ export async function POST(request: Request) {
     }
     
     const suggestions = await generateFollowUpSuggestions({
-      context: body.context,
       history,
       question,
       answer,
@@ -371,7 +369,6 @@ async function handleStreamResponse(
   dataMode: boolean,
   question: string,
   history: ChatMessage[],
-  context?: TradeMapChatContext
 ) {
   const encoder = new TextEncoder();
   
@@ -394,7 +391,11 @@ async function handleStreamResponse(
             `data: ${JSON.stringify({ type: "status", message: "正在分析数据..." })}\n\n`
           ));
 
-          analysisResult = await analyzeTradeMapQuestion(question, context);
+          const rawAnalysis = await analyzeTradeMapQuestion(question);
+          analysisResult = {
+            ...rawAnalysis,
+            evidence: attachTradeMapEvidenceSemantics(rawAnalysis.evidence),
+          };
           chart = buildTradeMapChart(question, analysisResult);
           evidence = analysisResult.evidence;
           intent = analysisResult.intent;
@@ -411,7 +412,6 @@ async function handleStreamResponse(
         if (dataMode) {
           if (!analysisResult) throw new Error("数据分析结果为空");
           const userPrompt = [
-            `当前页面上下文: ${JSON.stringify(context || {}, null, 2)}`,
             `问题解析: ${JSON.stringify(analysisResult.parsed, null, 2)}`,
             `数据证据 evidence: ${JSON.stringify(analysisResult.evidence, null, 2)}`,
             `如果 evidence 足够，请基于 evidence 回答这个问题: ${question}`,
@@ -424,9 +424,8 @@ async function handleStreamResponse(
           ];
         } else {
           const generalPrompt = [
-            `当前页面上下文: ${JSON.stringify(context || {}, null, 2)}`,
             `用户问题: ${question}`,
-            "如果这个问题与当前贸易地图页面无关，就直接按通用问题回答。",
+            "如果这个问题与贸易地图数据无关，就直接按通用问题回答。",
             "你可以自由发挥你的能力，包括但不限于：",
             "1. 解释概念和原理",
             "2. 提供分析和建议",
@@ -513,7 +512,6 @@ async function handleStreamResponse(
 
         // 生成建议问题
         const suggestions = await generateFollowUpSuggestions({
-          context,
           history,
           question,
           answer: "", // 流式模式下无法获取完整答案
