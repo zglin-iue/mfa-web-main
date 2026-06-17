@@ -6,6 +6,7 @@ import {
   buildTradeMapChart,
   isTradeMapDataQuestion,
   type TradeMapChatContext,
+  type TradeMapChatAnalysis,
 } from "@/lib/trade-map-chat";
 import { getFallbackTradeMapAssistantSuggestions } from "@/lib/trade-map-assistant-suggestions";
 
@@ -385,8 +386,7 @@ async function handleStreamResponse(
         let chart = null;
         let evidence: Array<{ title: string; summary: string; sourceTable?: string | string[]; data: Record<string, unknown> }> = [];
         let intent = "";
-        let fallbackAnswer = "";
-        let analysisResult = null;
+        let analysisResult: TradeMapChatAnalysis | null = null;
 
         if (dataMode) {
           // 发送 "正在分析数据..." 状态，让用户感知到进度
@@ -398,7 +398,6 @@ async function handleStreamResponse(
           chart = buildTradeMapChart(question, analysisResult);
           evidence = analysisResult.evidence;
           intent = analysisResult.intent;
-          fallbackAnswer = analysisResult.fallbackAnswer;
 
           // 发送元数据
           controller.enqueue(encoder.encode(
@@ -410,6 +409,7 @@ async function handleStreamResponse(
         let messages: Array<{ role: string; content: string }>;
         
         if (dataMode) {
+          if (!analysisResult) throw new Error("数据分析结果为空");
           const userPrompt = [
             `当前页面上下文: ${JSON.stringify(context || {}, null, 2)}`,
             `问题解析: ${JSON.stringify(analysisResult.parsed, null, 2)}`,

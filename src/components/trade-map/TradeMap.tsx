@@ -174,6 +174,8 @@ function getQuadraticBezierPoint(
   return [x, y];
 }
 
+const MAP_ANIMATION_FRAME_MS = 1000 / 30;
+
 // ── Table options for country panel ──────────────────────────────────
 
 const ENGLISH_TO_CHINESE: Record<string, string> = {
@@ -1512,12 +1514,14 @@ export default function TradeMap() {
     if (animatedIcons.length > 0) {
       // Cache DOM nodes to avoid repeated .node() calls in the hot animation loop
       const iconNodes: SVGGElement[] = animatedIcons.map(icon => icon.movingIcon.node() as SVGGElement);
+      let lastAnimationFrame = 0;
 
       const animateAllIcons = (timestamp: number) => {
-        if (isDraggingRef.current) {
+        if (document.hidden || isDraggingRef.current || timestamp - lastAnimationFrame < MAP_ANIMATION_FRAME_MS) {
           animationFrameIdRef.current = requestAnimationFrame(animateAllIcons);
           return;
         }
+        lastAnimationFrame = timestamp;
 
         for (let i = 0; i < animatedIcons.length; i++) {
           const icon = animatedIcons[i];
@@ -1792,12 +1796,14 @@ export default function TradeMap() {
     if (animatedIcons.length > 0) {
       // Cache DOM nodes to avoid repeated .node() calls in the hot animation loop
       const iconNodes: SVGGElement[] = animatedIcons.map(icon => icon.movingIcon.node() as SVGGElement);
+      let lastAnimationFrame = 0;
 
       const animateAllIcons = (timestamp: number) => {
-        if (isDraggingRef.current) {
+        if (document.hidden || isDraggingRef.current || timestamp - lastAnimationFrame < MAP_ANIMATION_FRAME_MS) {
           animationFrameIdRef.current = requestAnimationFrame(animateAllIcons);
           return;
         }
+        lastAnimationFrame = timestamp;
 
         for (let i = 0; i < animatedIcons.length; i++) {
           const icon = animatedIcons[i];

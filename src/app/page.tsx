@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Sphere, Line } from '@react-three/drei';
 import * as THREE from 'three';
 import {
@@ -14,7 +14,6 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { countries, tradeRoutes } from '@/data/mock-data';
-import FilterPanel, { defaultFilters, type FilterState } from '@/components/filters/FilterPanel';
 import { KPICards } from '@/components/dashboard/DashboardCharts';
 
 interface StatsData {
@@ -25,13 +24,8 @@ interface StatsData {
 }
 
 function MiniGlobe() {
-  const meshRef = useRef<THREE.Mesh>(null);
-  useFrame(() => {
-    if (meshRef.current) meshRef.current.rotation.y += 0.003;
-  });
-
   return (
-    <Sphere ref={meshRef} args={[1.2, 48, 48]}>
+    <Sphere args={[1.2, 48, 48]}>
       <meshPhongMaterial color="#0080ff" emissive="#004d99" emissiveIntensity={0.4} transparent opacity={0.9} />
     </Sphere>
   );
@@ -77,7 +71,14 @@ function MiniArcs() {
 }
 
 function MiniStars() {
-  const positions = useMemo(() => new Float32Array(Array.from({ length: 600 }, () => (Math.random() - 0.5) * 100)), []);
+  const positions = useMemo(() => {
+    const values = Array.from({ length: 600 }, (_, index) => {
+      const wave = Math.sin(index * 12.9898) * 43758.5453;
+      return (wave - Math.floor(wave) - 0.5) * 100;
+    });
+    return new Float32Array(values);
+  }, []);
+
   return (
     <points>
       <bufferGeometry>
@@ -95,7 +96,6 @@ function latLonToPos(lat: number, lon: number, r: number): [number, number, numb
 }
 
 export default function HomePage() {
-  const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [stats, setStats] = useState<StatsData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -132,7 +132,7 @@ export default function HomePage() {
       <section className="relative h-[70vh] min-h-[500px] overflow-hidden">
         {/* 3D Globe Background */}
         <div className="absolute inset-0 z-0">
-          <Canvas camera={{ position: [0, 0, 4], fov: 45 }} gl={{ antialias: true, alpha: true }}>
+          <Canvas frameloop="demand" camera={{ position: [0, 0, 4], fov: 45 }} gl={{ antialias: true, alpha: true }}>
             <ambientLight intensity={0.4} />
             <directionalLight position={[5, 3, 5]} intensity={1.2} />
             <pointLight position={[-5, -3, -5]} intensity={0.5} color="#0080ff" />
@@ -140,7 +140,7 @@ export default function HomePage() {
             <MiniMarkers />
             <MiniArcs />
             <MiniStars />
-            <OrbitControls enablePan={false} minDistance={2.5} maxDistance={6} autoRotate autoRotateSpeed={0.5} rotateSpeed={0.5} />
+            <OrbitControls enablePan={false} minDistance={2.5} maxDistance={6} enableZoom={false} rotateSpeed={0.5} />
           </Canvas>
         </div>
 
@@ -160,6 +160,7 @@ export default function HomePage() {
             <div className="flex items-center justify-center gap-3 flex-wrap">
               <Link
                 href="/globe"
+                prefetch={false}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0080ff] to-[#8b00ff] text-white text-base font-semibold hover:opacity-90 transition-all cursor-pointer"
               >
                 探索 3D 地球 <ArrowRight className="w-4 h-4" />
@@ -210,7 +211,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto">
           <h2 className="text-lg font-bold mb-6">探索平台</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link href="/globe" className="group glow-card p-6 hover:border-[#0080ff]/40 transition-all cursor-pointer">
+            <Link href="/globe" prefetch={false} className="group glow-card p-6 hover:border-[#0080ff]/40 transition-all cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4">
                 <Globe className="w-6 h-6 text-[#0080ff]" />
               </div>
@@ -221,7 +222,7 @@ export default function HomePage() {
               </span>
             </Link>
 
-            <Link href="/trade-map" className="group glow-card p-6 hover:border-[#0080ff]/40 transition-all cursor-pointer">
+            <Link href="/trade-map" prefetch={false} className="group glow-card p-6 hover:border-[#0080ff]/40 transition-all cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-[#8b00ff]/10 flex items-center justify-center mb-4">
                 <Map className="w-6 h-6 text-[#8b00ff]" />
               </div>

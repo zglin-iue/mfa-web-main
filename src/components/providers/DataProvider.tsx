@@ -1,6 +1,7 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import {
   loadAluminumCarbonData,
   getAvailableYears,
@@ -43,12 +44,20 @@ interface DataContextType {
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export function DataProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [data, setData] = useState<AluminumCarbonEmissionsData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState(2024);
+  const shouldLoadData = pathname
+    ? pathname.startsWith('/trade-map') || pathname.startsWith('/globe') || pathname.startsWith('/dashboard')
+    : false;
 
   useEffect(() => {
+    if (!shouldLoadData) {
+      return;
+    }
+
     async function loadData() {
       try {
         setLoading(true);
@@ -67,24 +76,25 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
     }
     loadData();
-  }, []);
+  }, [selectedYear, shouldLoadData]);
 
-  const availableYears = data ? getAvailableYears(data) : [];
-  const productionData = data ? getProductionDataByYear(data, selectedYear) : [];
-  const productionDataAll = data ? getAllTable1Data(data) : [];
-  const tradeData = data ? getTradeDataByYear(data, selectedYear) : [];
-  const bilateralFlows = data ? getBilateralFlowsByYear(data, selectedYear) : [];
-  const tradeDataAll = data ? getAllTable2Data(data) : [];
-  const prodStructureDataAll = data ? getAllTable3Data(data) : [];
-  const consStructureDataAll = data ? getAllTable4Data(data) : [];
-  const exportStructureDataAll = data ? getAllTable5Data(data) : [];
-  const bilateralFlowsAll = data ? getAllTable6Data(data) : [];
+  const visibleData = shouldLoadData ? data : null;
+  const availableYears = useMemo(() => visibleData ? getAvailableYears(visibleData) : [], [visibleData]);
+  const productionData = useMemo(() => visibleData ? getProductionDataByYear(visibleData, selectedYear) : [], [visibleData, selectedYear]);
+  const productionDataAll = useMemo(() => visibleData ? getAllTable1Data(visibleData) : [], [visibleData]);
+  const tradeData = useMemo(() => visibleData ? getTradeDataByYear(visibleData, selectedYear) : [], [visibleData, selectedYear]);
+  const bilateralFlows = useMemo(() => visibleData ? getBilateralFlowsByYear(visibleData, selectedYear) : [], [visibleData, selectedYear]);
+  const tradeDataAll = useMemo(() => visibleData ? getAllTable2Data(visibleData) : [], [visibleData]);
+  const prodStructureDataAll = useMemo(() => visibleData ? getAllTable3Data(visibleData) : [], [visibleData]);
+  const consStructureDataAll = useMemo(() => visibleData ? getAllTable4Data(visibleData) : [], [visibleData]);
+  const exportStructureDataAll = useMemo(() => visibleData ? getAllTable5Data(visibleData) : [], [visibleData]);
+  const bilateralFlowsAll = useMemo(() => visibleData ? getAllTable6Data(visibleData) : [], [visibleData]);
 
   return (
     <DataContext.Provider
       value={{
-        data,
-        loading,
+        data: visibleData,
+        loading: shouldLoadData ? loading : false,
         error,
         availableYears,
         selectedYear,

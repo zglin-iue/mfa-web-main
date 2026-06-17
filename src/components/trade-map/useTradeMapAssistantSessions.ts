@@ -1,11 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { ChatMessage } from "./TradeMapAssistantConversation";
 
 const TRADE_MAP_ASSISTANT_STORAGE_KEY = "trade-map-assistant-sessions-v2";
 const TRADE_MAP_ASSISTANT_LEGACY_STORAGE_KEY = "trade-map-assistant-chat-v1";
 const MAX_SAVED_SESSIONS = 20;
+const EMPTY_SESSION_STORE: TradeMapAssistantSessionStore = {
+  currentSessionId: null,
+  sessions: [],
+};
 
 export type TradeMapAssistantSession = {
   id: string;
@@ -140,6 +144,41 @@ function readStore(): TradeMapAssistantSessionStore {
 
 function writeStore(store: TradeMapAssistantSessionStore) {
   window.localStorage.setItem(TRADE_MAP_ASSISTANT_STORAGE_KEY, JSON.stringify(store));
+  emitStoreChange();
+}
+
+const storeListeners = new Set<() => void>();
+let cachedStore: TradeMapAssistantSessionStore | null = null;
+
+function emitStoreChange() {
+  storeListeners.forEach((listener) => listener());
+}
+
+function getStoreSnapshot() {
+  if (typeof window === "undefined") return EMPTY_SESSION_STORE;
+  if (!cachedStore) cachedStore = readStore();
+  return cachedStore;
+}
+
+function getServerStoreSnapshot() {
+  return EMPTY_SESSION_STORE;
+}
+
+function subscribeStore(listener: () => void) {
+  if (typeof window === "undefined") return () => {};
+
+  storeListeners.add(listener);
+  function handleStorage(event: StorageEvent) {
+    if (event.key !== TRADE_MAP_ASSISTANT_STORAGE_KEY) return;
+    cachedStore = readStore();
+    listener();
+  }
+
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    storeListeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
+  };
 }
 
 function applyUpdater(messages: ChatMessage[], updater: MessageStateUpdater) {
@@ -159,30 +198,18 @@ export function formatSessionTime(value: string) {
 }
 
 export function useTradeMapAssistantSessions() {
-  const [store, setStore] = useState<TradeMapAssistantSessionStore>(() =>
-    typeof window === "undefined"
-      ? ensureStore({ currentSessionId: null, sessions: [] })
-      : readStore(),
-  );
-
-  useEffect(() => {
-    writeStore(store);
-    function handleStorage(event: StorageEvent) {
-      if (event.key !== TRADE_MAP_ASSISTANT_STORAGE_KEY) return;
-      setStore(readStore());
-    }
-
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, [store]);
+  const store = useSyncExternalStore(subscribeStore, getStoreSnapshot, getServerStoreSnapshot);
 
   const commitStore = useCallback((updater: (current: TradeMapAssistantSessionStore) => TradeMapAssistantSessionStore) => {
-    setStore((current) => {
-      const base = current || ensureStore({ currentSessionId: null, sessions: [] });
-      const next = ensureStore(updater(base));
+    const current = getStoreSnapshot();
+    const base = current.sessions.length || current.currentSessionId
+      ? current
+      : ensureStore(EMPTY_SESSION_STORE);
+    const next = ensureStore(updater(base));
+    if (typeof window !== "undefined") {
+      cachedStore = next;
       writeStore(next);
-      return next;
-    });
+    }
   }, []);
 
   const currentSession = useMemo(() => {

@@ -14,7 +14,6 @@ import {
 import {
   ClawdAvatar,
   getTradeMapAssistantSuggestions,
-  TRADE_MAP_ASSISTANT_STORAGE_KEY,
   TradeMapAssistantConversation,
   type ChatMessage,
   type TradeMapAssistantContext,
@@ -22,7 +21,6 @@ import {
 import {
   useTradeMapAssistantSessions,
   formatSessionTime,
-  type TradeMapAssistantSession,
 } from "./useTradeMapAssistantSessions";
 
 type TradeMapAssistantPageProps = TradeMapAssistantContext;
@@ -133,6 +131,7 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
         </div>
         <Link
           href="/trade-map"
+          prefetch={false}
           className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-slate-200/80 bg-white/88 text-slate-500 shadow-[0_10px_26px_rgba(15,23,42,0.06)] transition-colors hover:text-slate-900"
           aria-label="关闭助手页面"
           title="关闭助手页面"

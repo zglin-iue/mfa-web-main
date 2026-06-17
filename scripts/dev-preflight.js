@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-unused-vars */
 /**
  * dev-preflight.js
  * 在 npm run dev 启动前执行：
@@ -9,7 +10,6 @@
 
 const { execSync, spawn } = require('node:child_process');
 const fs = require('node:fs');
-const path = require('node:path');
 
 const TMP_PID = '/tmp/data-clean-pipeline.pid';
 const TMP_FLASK_PID = '/tmp/data-download-flask.pid';
@@ -77,7 +77,7 @@ function startNextDev() {
   // 通过 npm 启动 next dev，这样 npm 的退出信号能正确传到 child
   const isWin = process.platform === 'win32';
   const cmd = isWin ? 'npx.cmd' : 'npx';
-  const child = spawn(cmd, ['next', 'dev'], {
+  const child = spawn(cmd, ['next', 'dev', '--webpack'], {
     stdio: 'inherit',
     env: process.env,
   });

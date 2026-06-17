@@ -26,6 +26,7 @@ const CLOUD_RADIUS = 1.018;
 const MARKER_RADIUS = 1.012;
 const ARC_RADIUS = 1.014;
 const COUNTRY_OVERLAY_RADIUS = 1.0045;
+const EARTH_ANIMATION_FRAME_MS = 1000 / 30;
 
 const CITIES: CityData[] = [
   { name: 'Beijing', label: 'BEIJING', iso3: 'CHN', lat: 39.9042, lng: 116.4074, size: 0.017, color: '#ffb74d', featured: true },
@@ -697,8 +698,12 @@ export default function Globe3D({ selectedCountryIso, showInfoPanel = true, onCo
     renderer.domElement.addEventListener('wheel', handleWheel, { passive: false });
 
     const frameId = { current: 0 };
-    const animate = () => {
+    let lastAnimationFrame = 0;
+    const animate = (timestamp = 0) => {
       frameId.current = requestAnimationFrame(animate);
+      if (document.hidden || timestamp - lastAnimationFrame < EARTH_ANIMATION_FRAME_MS) return;
+      lastAnimationFrame = timestamp;
+
       const dt = Math.min(clock.getDelta(), 0.05);
       elapsed += dt * 4.8;
       cloudMesh.rotation.y += dt * 0.456;

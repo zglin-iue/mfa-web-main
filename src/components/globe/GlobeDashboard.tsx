@@ -112,6 +112,7 @@ type GlobeInstance = {
     maxDistance?: number;
   } | null;
   pauseAnimation?: () => GlobeInstance;
+  resumeAnimation?: () => GlobeInstance;
   _destructor?: () => void;
 };
 
@@ -289,6 +290,7 @@ const GlobeView = memo(function GlobeView({
   /* ---- 1. Initialise globe IMMEDIATELY (no data dependency) ---- */
   useEffect(() => {
     let alive = true;
+    let handleVisibilityChange: (() => void) | null = null;
     const el = containerRef.current;
     if (!el || globeRef.current) return;
 
@@ -365,6 +367,14 @@ const GlobeView = memo(function GlobeView({
         ctrl.maxDistance = 320;
       }
 
+      handleVisibilityChange = () => {
+        const c = globeRef.current?.controls();
+        if (c) c.autoRotate = !document.hidden;
+        if (document.hidden) globeRef.current?.pauseAnimation?.();
+        else globeRef.current?.resumeAnimation?.();
+      };
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+
       resizeRef.current = new ResizeObserver(() => {
         if (!containerRef.current || !globeRef.current) return;
         globeRef.current!.width(containerRef.current.clientWidth).height(containerRef.current.clientHeight);
@@ -377,6 +387,9 @@ const GlobeView = memo(function GlobeView({
 
     return () => {
       alive = false;
+      if (handleVisibilityChange) {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
       if (autoRotateTimer.current) { clearTimeout(autoRotateTimer.current); autoRotateTimer.current = null; }
       resizeRef.current?.disconnect(); resizeRef.current = null;
       const g = globeRef.current;

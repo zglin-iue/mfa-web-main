@@ -174,7 +174,7 @@ export function ClawdAvatar({
         }}
       >
         <div
-          className="flex h-full w-full items-center justify-center"
+          className="relative flex h-full w-full items-center justify-center"
           style={{
             transform: compact || centered ? "scale(1.18)" : "scale(1.34)",
             transformOrigin: "center center",
@@ -803,7 +803,7 @@ export function TradeMapAssistantConversation({
                 <Sparkles className="h-3.5 w-3.5 text-sky-500" />
                 输出会严格基于当前页面证据生成，不会编造不存在的数据口径。
               </div>
-              <Link href="/trade-map" className="hidden items-center gap-1 text-slate-500 transition-colors hover:text-slate-900 sm:inline-flex">
+              <Link href="/trade-map" prefetch={false} className="hidden items-center gap-1 text-slate-500 transition-colors hover:text-slate-900 sm:inline-flex">
                 <ArrowLeft className="h-3.5 w-3.5" />
                 返回地图
               </Link>
