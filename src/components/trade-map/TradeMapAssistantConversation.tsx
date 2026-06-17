@@ -710,18 +710,18 @@ export function TradeMapAssistantConversation({
             className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`text-sm leading-7 shadow-sm ${
+              className={`text-sm leading-7 ${
                 variant === "page"
                   ? message.role === "user"
-                    ? "max-w-[62%] rounded-[24px] px-4 py-3 bg-[linear-gradient(135deg,#0ea5e9,#2563eb)] text-white"
+                    ? "max-w-[62%] rounded-3xl px-5 py-3.5 bg-slate-200 text-slate-800"
                     : message.error
-                      ? "w-full rounded-[28px] border border-rose-200 bg-rose-50 px-5 py-4 text-rose-700"
-                      : "w-full rounded-[28px] border border-slate-200/80 bg-white/96 px-5 py-5 text-slate-800 shadow-[0_20px_50px_rgba(15,23,42,0.05)]"
+                      ? "w-full rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-rose-700"
+                      : "w-full px-5 py-5 text-slate-800"
                   : message.role === "user"
-                    ? "max-w-[88%] rounded-[24px] px-4 py-3 bg-[linear-gradient(135deg,#0ea5e9,#2563eb)] text-white"
+                    ? "max-w-[88%] rounded-3xl px-4 py-3 bg-slate-200 text-slate-800"
                     : message.error
-                      ? "max-w-[88%] rounded-[24px] border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700"
-                      : "max-w-[88%] rounded-[24px] border border-white/70 bg-white/92 px-4 py-3 text-slate-800"
+                      ? "max-w-[88%] rounded-3xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700"
+                      : "max-w-[88%] px-4 py-3 text-slate-800"
               }`}
             >
               {/* 🔥 AI 思考过程（ChatGPT 风格可折叠） */}
