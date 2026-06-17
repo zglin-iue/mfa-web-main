@@ -75,6 +75,14 @@ function ensureStore(store: TradeMapAssistantSessionStore) {
     };
   }
 
+  // 如果没有当前会话且已有会话列表，选择第一个会话作为当前会话
+  if (sessions.length > 0) {
+    return {
+      currentSessionId: sessions[0].id,
+      sessions,
+    };
+  }
+
   const existingDraft = sessions.find((item) => item.messages.length === 0);
   if (existingDraft) {
     return {

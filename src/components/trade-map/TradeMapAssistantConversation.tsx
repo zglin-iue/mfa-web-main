@@ -6,6 +6,10 @@ import Image from "next/image";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import rehypeKatex from "rehype-katex";
+// 引入KaTeX样式
+import "katex/dist/katex.min.css";
+import remarkMath from "remark-math";
 import {
   BarChart3,
   BrainCircuit,
@@ -204,7 +208,7 @@ function ThinkingBlock({ thinking }: { thinking: string }) {
       {expanded && (
         <div className="mt-2 overflow-hidden">
           <div className="rounded-xl border border-indigo-100 bg-white/70 px-3 py-2.5 text-xs leading-6 text-slate-500 shadow-sm">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{thinking}</ReactMarkdown>
+            <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{thinking}</ReactMarkdown>
           </div>
         </div>
       )}
@@ -315,7 +319,11 @@ function ClaudeEmptyState() {
   return (
     <div className="flex flex-col items-center">
       <div className="mb-4">
-        <ClawdAvatar size={64} mood="happy" centered />
+        <img 
+          src="/clawd/clawd-working-typing.svg" 
+          alt="AI 助手" 
+          className="h-32 w-auto"
+        />
       </div>
       <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
         AI 助手
@@ -734,7 +742,7 @@ export function TradeMapAssistantConversation({
 
               {message.content && (
               <div className="markdown-content">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{message.content}</ReactMarkdown>
               </div>
               )}
 
