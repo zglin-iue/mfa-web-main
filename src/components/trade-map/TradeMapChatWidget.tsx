@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Expand, X } from "lucide-react";
 import {
   buildTradeMapAssistantHref,
   ClawdAvatar,
   TradeMapAssistantConversation,
+  type ChatMessage,
   type ClawdMood,
   type TradeMapAssistantContext,
 } from "./TradeMapAssistantConversation";
+import { useTradeMapAssistantSessions } from "./useTradeMapAssistantSessions";
 
 type TradeMapChatWidgetProps = TradeMapAssistantContext;
 
@@ -67,6 +69,20 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
   const [isHoveringLauncher, setIsHoveringLauncher] = useState(false);
   const [panelRect, setPanelRect] = useState<PanelRect>(() => getDefaultPanelRect());
   const [isResizing, setIsResizing] = useState(false);
+
+  // 🔥 浮窗模式也接入会话管理，确保对话持久化并与独立助手页共享
+  const {
+    currentMessages,
+    currentSessionId,
+    setCurrentMessages,
+  } = useTradeMapAssistantSessions();
+
+  const handleMessagesChange = useCallback(
+    (messages: ChatMessage[]) => {
+      setCurrentMessages(messages);
+    },
+    [setCurrentMessages],
+  );
   const resizeStateRef = useRef<{
     startX: number;
     startY: number;
@@ -237,7 +253,13 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
             </div>
           </div>
 
-          <TradeMapAssistantConversation {...props} variant="floating" />
+          <TradeMapAssistantConversation
+            {...props}
+            variant="floating"
+            initialMessages={currentMessages}
+            activeSessionId={currentSessionId}
+            onMessagesChange={handleMessagesChange}
+          />
 
           <button
             type="button"

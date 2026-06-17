@@ -9,6 +9,9 @@ import remarkGfm from "remark-gfm";
 import {
   ArrowLeft,
   BarChart3,
+  BrainCircuit,
+  ChevronDown,
+  ChevronUp,
   MessagesSquare,
   Send,
   Sparkles,
@@ -49,6 +52,8 @@ export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  /** AI 思考/推理过程内容（流式） */
+  thinking?: string;
   evidence?: EvidenceBlock[];
   chart?: ChartPayload | null;
   pending?: boolean;
@@ -74,6 +79,10 @@ type TradeMapAssistantConversationProps = TradeMapAssistantContext & {
   onSuggestionsChange?: (suggestions: string[]) => void;
   pageLead?: React.ReactNode;
   pendingQuestion?: { question: string; timestamp: number } | null;
+  /** 外部传入的初始消息（用于会话切换时恢复上下文） */
+  initialMessages?: ChatMessage[];
+  /** 当前活跃会话 ID（用于检测会话是否发生切换） */
+  activeSessionId?: string | null;
 };
 
 function makeMessageId() {
@@ -180,6 +189,38 @@ export function ClawdAvatar({
           />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** AI 思考过程可折叠组件（ChatGPT 风格） */
+function ThinkingBlock({ thinking }: { thinking: string }) {
+  const [expanded, setExpanded] = useState(true);
+
+  return (
+    <div className="my-2 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 to-purple-50/60 px-4 py-3">
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        className="flex w-full items-center gap-2 text-left transition-colors hover:text-indigo-700"
+      >
+        {expanded ? (
+          <ChevronUp className="h-4 w-4 shrink-0 text-indigo-400" />
+        ) : (
+          <ChevronDown className="h-4 w-4 shrink-0 text-indigo-400" />
+        )}
+        <BrainCircuit className="h-4 w-4 shrink-0 text-indigo-500" />
+        <span className="text-xs font-semibold tracking-wide text-indigo-600">
+          AI 思考过程
+        </span>
+      </button>
+      {expanded && (
+        <div className="mt-2 overflow-hidden">
+          <div className="rounded-xl border border-indigo-100 bg-white/70 px-3 py-2.5 text-xs leading-6 text-slate-500 shadow-sm">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{thinking}</ReactMarkdown>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -300,6 +341,8 @@ export function TradeMapAssistantConversation({
   onSuggestionsChange,
   pageLead,
   pendingQuestion,
+  initialMessages,
+  activeSessionId,
 }: TradeMapAssistantConversationProps) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -307,6 +350,32 @@ export function TradeMapAssistantConversation({
   const [avatarMood, setAvatarMood] = useState<ClawdMood>("idle");
   const [idleMoodIndex, setIdleMoodIndex] = useState(0);
   const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // 🔥 用于检测会话是否切换
+  const prevSessionIdRef = useRef<string | null | undefined>(activeSessionId);
+
+  // 🔥 会话切换时，恢复该会话的消息（核心：不触发 sendQuestion）
+  useEffect(() => {
+    const prevId = prevSessionIdRef.current;
+    prevSessionIdRef.current = activeSessionId;
+
+    // 首次挂载或会话 ID 变化时同步消息
+    if (activeSessionId && initialMessages) {
+      if (prevId !== activeSessionId) {
+        // 会话发生了切换 → 直接替换消息列表
+        setMessages(initialMessages);
+      }
+      // 同一个会话但外部有更新（比如从其他窗口同步过来）
+      else if (prevId === activeSessionId && initialMessages.length > messages.length) {
+        setMessages(initialMessages);
+      }
+    } else if (!activeSessionId && initialMessages && initialMessages.length > messages.length) {
+      // 无 sessionId 但有初始消息（兼容旧模式），首次加载时同步
+      if (!prevId && messages.length === 0) {
+        setMessages(initialMessages);
+      }
+    }
+  }, [activeSessionId, initialMessages]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const context = useMemo<TradeMapAssistantContext>(() => ({
     selectedCountryIso3,
@@ -413,14 +482,7 @@ export function TradeMapAssistantConversation({
     setIsSending(true);
 
     try {
-      // 显示思考过程
-      setMessages((current) =>
-        current.map((message) =>
-          message.id === pendingId
-            ? { ...message, content: "正在分析问题..." }
-            : message,
-        ),
-      );
+      // 立即发起请求，不设占位文字——后续由 thinking/content 事件驱动内容
 
       const response = await fetch("/api/trade-map-chat", {
         method: "POST",
@@ -459,12 +521,14 @@ export function TradeMapAssistantConversation({
       }
 
       let fullAnswer = "";
+      let fullThinking = "";  // 累积思考内容
       let chart: ChartPayload | null = null;
       let evidence: EvidenceBlock[] = [];
       let buffer = "";
+      let hasReceivedContent = false;
 
-      // 更新消息内容
-      const updateMessage = (content: string, isComplete = false) => {
+      // 更新消息内容（含思考过程）
+      const updateMessage = (content: string, isComplete = false, thinking?: string) => {
         setMessages((current) =>
           current.map((message) =>
             message.id === pendingId
@@ -472,6 +536,7 @@ export function TradeMapAssistantConversation({
                   id: pendingId,
                   role: "assistant",
                   content,
+                  thinking: thinking ?? message.thinking,
                   chart: isComplete ? chart : null,
                   evidence: isComplete ? evidence : [],
                   pending: !isComplete,
@@ -481,7 +546,8 @@ export function TradeMapAssistantConversation({
         );
       };
 
-      updateMessage("正在生成回答...");
+      // 初始状态：显示"思考中"占位符（类似ChatGPT）
+      updateMessage("");
 
       while (true) {
         const { done, value } = await reader.read();
@@ -501,16 +567,26 @@ export function TradeMapAssistantConversation({
             try {
               const parsed = JSON.parse(data);
               
-              if (parsed.type === "meta") {
-                // 接收元数据（图表、证据等）
+              if (parsed.type === "start") {
+                // 请求已受理 - 保持空内容，等待思考过程
+              } else if (parsed.type === "status") {
+                // 已有 ThinkingBlock 展示思考过程，不再显示文字状态
+              } else if (parsed.type === "meta") {
                 chart = parsed.chart;
                 evidence = parsed.evidence || [];
+              } else if (parsed.type === "thinking") {
+                // 🔥 核心：实时追加 AI 思考/推理过程
+                fullThinking += parsed.content;
+                // 思考过程中，content 保持为空或显示省略号
+                updateMessage("", false, fullThinking);
               } else if (parsed.type === "content") {
-                // 实时追加内容
+                // 🔥 实时追加最终答案内容（流式输出）
+                if (!hasReceivedContent) {
+                  hasReceivedContent = true;
+                }
                 fullAnswer += parsed.content;
-                updateMessage(fullAnswer);
+                updateMessage(fullAnswer, false, fullThinking);
               } else if (parsed.type === "suggestions") {
-                // 更新建议问题
                 if (Array.isArray(parsed.suggestions) && parsed.suggestions.length) {
                   const nextSuggestions = parsed.suggestions
                     .filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
@@ -520,7 +596,6 @@ export function TradeMapAssistantConversation({
                   }
                 }
               } else if (parsed.type === "done") {
-                // 流结束
                 break;
               } else if (parsed.type === "error") {
                 throw new Error(parsed.error);
@@ -535,7 +610,7 @@ export function TradeMapAssistantConversation({
       }
 
       // 最终更新完整消息
-      updateMessage(fullAnswer || "我拿到数据了，但这次没有生成文字回答。", true);
+      updateMessage(fullAnswer || "我拿到数据了，但这次没有生成文字回答。", true, fullThinking);
     } catch (error) {
       const errorText = error instanceof Error ? error.message : "聊天服务暂时不可用";
       
@@ -569,7 +644,7 @@ export function TradeMapAssistantConversation({
     ? "border-t border-slate-200/70 bg-white/68 px-6 py-5"
     : "border-t border-sky-100/80 bg-white/70 p-4";
 
-  const inputMinHeightStyle = { minHeight: variant === "page" ? "128px" : "72px" };
+  const inputMinHeightStyle = { minHeight: variant === "page" ? "128px" : "48px" };
 
   return (
     <div className={shellClassName}>
@@ -608,9 +683,27 @@ export function TradeMapAssistantConversation({
                       : "max-w-[88%] rounded-[24px] border border-white/70 bg-white/92 px-4 py-3 text-slate-800"
               }`}
             >
+              {/* 🔥 AI 思考过程（ChatGPT 风格可折叠） */}
+              {message.thinking ? (
+                <ThinkingBlock thinking={message.thinking} />
+              ) : null}
+
+              {/* pending 且无内容时显示打字动画 */}
+              {message.pending && !message.content ? (
+                <div className="flex items-center gap-2 py-1">
+                  <span className="inline-flex gap-0.5">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:0ms]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:150ms]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:300ms]" />
+                  </span>
+                </div>
+              ) : null}
+
+              {message.content && (
               <div className="markdown-content">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
               </div>
+              )}
 
               {message.evidence?.length ? (
                 <div className="mt-3 rounded-2xl border border-sky-100 bg-sky-50/70 p-3 text-xs text-slate-600">
@@ -689,7 +782,7 @@ export function TradeMapAssistantConversation({
                   sendQuestion(input);
                 }
               }}
-              rows={variant === "page" ? 4 : 3}
+              rows={variant === "page" ? 4 : 1}
               placeholder="输入你的问题"
               className="flex-1 resize-none bg-transparent text-sm leading-7 text-slate-800 outline-none placeholder:text-slate-400"
               style={inputMinHeightStyle}

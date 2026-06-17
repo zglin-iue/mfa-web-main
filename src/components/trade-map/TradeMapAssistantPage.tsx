@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Compass,
   FileBarChart2,
   LayoutPanelLeft,
   MessageSquareMore,
+  Plus,
   Sparkles,
   X,
 } from "lucide-react";
@@ -18,6 +19,11 @@ import {
   type ChatMessage,
   type TradeMapAssistantContext,
 } from "./TradeMapAssistantConversation";
+import {
+  useTradeMapAssistantSessions,
+  formatSessionTime,
+  type TradeMapAssistantSession,
+} from "./useTradeMapAssistantSessions";
 
 type TradeMapAssistantPageProps = TradeMapAssistantContext;
 
@@ -32,17 +38,6 @@ function getDirectionLabel(value: TradeMapAssistantContext["tradeDirection"]) {
 }
 
 export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps) {
-  const [history, setHistory] = useState<ChatMessage[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const raw = window.localStorage.getItem(TRADE_MAP_ASSISTANT_STORAGE_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw) as ChatMessage[];
-      return Array.isArray(parsed) ? parsed.filter((item) => item.role === "user") : [];
-    } catch {
-      return [];
-    }
-  });
   const [pendingQuestion, setPendingQuestion] = useState<{ question: string; timestamp: number } | null>(null);
   const suggestions = useMemo(() => getTradeMapAssistantSuggestions(props), [props]);
   const contextKey = useMemo(
@@ -74,11 +69,32 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
       ? modelSuggestionState.items
       : suggestions;
 
+  // 🔥 使用多会话管理 Hook（替代原来的扁平 history）
+  const {
+    currentMessages: sessionMessages,
+    currentSessionId,
+    sessions,
+    createNewSession,
+    selectSession,
+    deleteSession,
+    setCurrentMessages,
+  } = useTradeMapAssistantSessions();
+
+  // 当 contextKey 变化（筛选条件改变），自动创建新会话（跳过首次挂载）
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    createNewSession();
+  }, [contextKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleMessagesChange = useCallback(
     (messages: ChatMessage[]) => {
-      setHistory(messages.filter((item) => item.role === "user"));
+      setCurrentMessages(messages);
     },
-    [],
+    [setCurrentMessages],
   );
 
   const handleSuggestionsChange = useCallback(
@@ -88,7 +104,15 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
     [contextKey],
   );
 
-  const historyPreview = history.slice(-6).reverse();
+  // 🔥 最近提问 = 有消息的会话列表（按更新时间倒序）
+  const sessionPreview = useMemo(
+    () => sessions.filter((s) => s.messages.length > 0).slice(0, 8),
+    [sessions],
+  );
+
+  const handleNewChat = () => {
+    createNewSession();
+  };
 
   const pageLead = (
     <header className="rounded-[34px] border border-white/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(245,250,255,0.82))] p-6 shadow-[0_30px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl">
@@ -180,23 +204,57 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
             </section>
 
             <section className="rounded-[26px] border border-slate-200/80 bg-white/84 p-4">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <LayoutPanelLeft className="h-4 w-4 text-sky-600" />
-                最近提问
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <LayoutPanelLeft className="h-4 w-4 text-sky-600" />
+                  最近对话
+                </div>
+                <button
+                  type="button"
+                  onClick={handleNewChat}
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-sky-100 hover:text-sky-600"
+                  title="新建对话"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
               </div>
               <div className="space-y-2">
-                {historyPreview.length ? historyPreview.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setPendingQuestion({ question: item.content, timestamp: Date.now() })}
-                    className="w-full rounded-2xl bg-slate-50 px-3 py-3 text-left text-sm leading-6 text-slate-700 transition-colors hover:bg-sky-50 hover:text-sky-700"
+                {sessionPreview.length ? sessionPreview.map((session) => (
+                  <div
+                    key={session.id}
+                    className={`group relative rounded-2xl transition-colors ${
+                      session.id === currentSessionId
+                        ? "border border-sky-200 bg-sky-50"
+                        : "bg-slate-50 hover:bg-sky-50"
+                    }`}
                   >
-                    {item.content}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => selectSession(session.id)}
+                      className="w-full px-3 py-3 pr-10 text-left text-sm leading-6"
+                    >
+                      <div className={`truncate ${session.id === currentSessionId ? "text-sky-800 font-medium" : "text-slate-700 hover:text-sky-700"}`}>
+                        {session.title}
+                      </div>
+                      <div className={`mt-1 text-xs ${session.id === currentSessionId ? "text-sky-500" : "text-slate-400"}`}>
+                        {formatSessionTime(session.updatedAt)}
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteSession(session.id);
+                      }}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-lg text-slate-300 opacity-0 transition-all hover:bg-red-100 hover:text-red-500 group-hover:opacity-100"
+                      title="删除对话"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 )) : (
                   <div className="rounded-2xl bg-slate-50 px-3 py-4 text-sm text-slate-500">
-                    这里会显示你最近在助手里问过的问题。
+                    暂无历史对话。
                   </div>
                 )}
               </div>
@@ -239,9 +297,11 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
 
           <div className="min-h-0 flex-1">
             <TradeMapAssistantConversation
-              key={contextKey}
+              key={currentSessionId || contextKey}  // 🔥 用 sessionId 做 key 切换会话
               {...props}
               variant="page"
+              initialMessages={sessionMessages}    // 🔥 传入当前会话消息
+              activeSessionId={currentSessionId}   // 🔥 用于检测 session 变化
               onMessagesChange={handleMessagesChange}
               onSuggestionsChange={handleSuggestionsChange}
               pendingQuestion={pendingQuestion}

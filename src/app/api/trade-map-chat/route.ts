@@ -377,7 +377,11 @@ async function handleStreamResponse(
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        // 先发送元数据（图表、证据等）
+        // 🔥 关键优化：立即发送 "开始" 信号，让前端知道请求已受理
+        controller.enqueue(encoder.encode(
+          `data: ${JSON.stringify({ type: "start" })}\n\n`
+        ));
+
         let chart = null;
         let evidence: Array<{ title: string; summary: string; sourceTable?: string | string[]; data: Record<string, unknown> }> = [];
         let intent = "";
@@ -385,6 +389,11 @@ async function handleStreamResponse(
         let analysisResult = null;
 
         if (dataMode) {
+          // 发送 "正在分析数据..." 状态，让用户感知到进度
+          controller.enqueue(encoder.encode(
+            `data: ${JSON.stringify({ type: "status", message: "正在分析数据..." })}\n\n`
+          ));
+
           analysisResult = await analyzeTradeMapQuestion(question, context);
           chart = buildTradeMapChart(question, analysisResult);
           evidence = analysisResult.evidence;
@@ -433,6 +442,11 @@ async function handleStreamResponse(
           ];
         }
 
+        // 通知前端即将开始生成回答
+        controller.enqueue(encoder.encode(
+          `data: ${JSON.stringify({ type: "status", message: "正在生成回答..." })}\n\n`
+        ));
+
         // 调用模型流式输出
         const response = await callChatModel(messages, true);
         
@@ -463,9 +477,21 @@ async function handleStreamResponse(
                   
                   try {
                     const parsed = JSON.parse(data);
-                    const content = parsed.choices?.[0]?.delta?.content;
+                    const delta = parsed.choices?.[0]?.delta;
+                    
+                    // 🔥 关键：提取推理/思考过程（DeepSeek/Claude 等模型支持）
+                    const reasoningContent = delta?.reasoning_content;
+                    const content = delta?.content;
+                    
+                    if (reasoningContent) {
+                      // 流式发送思考/推理过程
+                      controller.enqueue(encoder.encode(
+                        `data: ${JSON.stringify({ type: "thinking", content: reasoningContent })}\n\n`
+                      ));
+                    }
                     
                     if (content) {
+                      // 流式发送最终答案内容
                       controller.enqueue(encoder.encode(
                         `data: ${JSON.stringify({ type: "content", content })}\n\n`
                       ));
