@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Expand, X } from "lucide-react";
+import { Expand, Plus, X } from "lucide-react";
 import {
   buildTradeMapAssistantHref,
   ClawdAvatar,
@@ -74,6 +74,7 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
   const {
     currentMessages,
     currentSessionId,
+    createNewSession,
     setCurrentMessages,
   } = useTradeMapAssistantSessions();
 
@@ -232,6 +233,15 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => createNewSession()}
+                className="rounded-full border border-sky-100 bg-white/82 p-2 text-slate-500 transition-colors hover:text-slate-900"
+                aria-label="新建对话"
+                title="新建对话"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
               <button
                 type="button"
                 onClick={openFullPage}

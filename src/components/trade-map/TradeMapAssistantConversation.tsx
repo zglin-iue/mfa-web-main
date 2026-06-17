@@ -310,36 +310,89 @@ function EmptyPageState({
   );
 }
 
-/** Claude 风格简约空状态：居中头像 + 欢迎语 + 建议问题 */
-function ClaudeEmptyState({
-  suggestions,
+/** Claude 风格简约空状态：居中头像 + 欢迎语 */
+function ClaudeEmptyState() {
+  return (
+    <div className="flex flex-col items-center">
+      <div className="mb-4">
+        <ClawdAvatar size={64} mood="happy" centered />
+      </div>
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+        AI 助手
+      </h1>
+    </div>
+  );
+}
+
+function InputArea({
+  variant,
+  input,
+  setInput,
+  isSending,
+  onSend,
+  suggestionQuestions,
   onAsk,
+  isSimpleEmpty = false,
 }: {
-  suggestions: string[];
-  onAsk: (question: string) => void;
+  variant: "floating" | "page";
+  input: string;
+  setInput: (v: string) => void;
+  isSending: boolean;
+  onSend: () => void;
+  suggestionQuestions: string[];
+  onAsk: (q: string) => void;
+  isSimpleEmpty?: boolean;
 }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center px-6 py-12">
-      <div className="mb-6">
-        <ClawdAvatar size={96} mood="happy" centered />
-      </div>
-      <h1 className="mb-2 text-3xl font-semibold tracking-tight text-slate-900">
-        贸易地图 AI 助手
-      </h1>
-      <p className="mb-8 max-w-md text-center text-base leading-7 text-slate-500">
-        基于 al_result_v18.8.xlsx 完整数据分析，解答贸易趋势、双边比较等问题
-      </p>
-      <div className="flex w-full max-w-lg flex-wrap justify-center gap-2">
-        {suggestions.slice(0, 6).map((question) => (
+    <div className={isSimpleEmpty ? "w-full" : undefined}>
+      {variant === "page" && !isSimpleEmpty ? (
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {suggestionQuestions.slice(0, 3).map((question) => (
+            <button
+              key={question}
+              type="button"
+              onClick={() => onAsk(question)}
+              className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-600"
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div className={`rounded-2xl border ${variant === "page" ? (isSimpleEmpty ? "border-slate-200/80 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)] focus-within:border-sky-400 focus-within:shadow-[0_0_0_2px_rgba(56,189,248,0.15)]" : "border-slate-200/80 bg-white shadow-sm focus-within:border-sky-400 focus-within:shadow-[0_0_0_2px_rgba(56,189,248,0.15)]") : "border-sky-200 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"} px-4 py-2.5 transition-all`}>
+        <div className="flex items-end gap-2">
+          <textarea
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                onSend();
+              }
+            }}
+            rows={1}
+            placeholder="输入你的问题..."
+            className="flex-1 resize-none bg-transparent text-sm leading-6 text-slate-800 outline-none placeholder:text-slate-400"
+            style={{ minHeight: variant === "page" ? "52px" : "48px" }}
+          />
           <button
-            key={question}
             type="button"
-            onClick={() => onAsk(question)}
-            className="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
+            onClick={onSend}
+            disabled={isSending || !input.trim()}
+            className={`flex shrink-0 items-center justify-center rounded-full transition-all disabled:cursor-not-allowed disabled:opacity-40 ${variant === "page" ? "h-9 w-9 bg-sky-500 text-white hover:bg-sky-600 shadow-sm" : "h-12 w-12 bg-[linear-gradient(135deg,#7dd3fc,#2563eb)] text-white shadow-[0_14px_26px_rgba(37,99,235,0.22)]"}`}
+            aria-label="发送消息"
           >
-            {question}
+            <Send className="h-4 w-4" />
           </button>
-        ))}
+        </div>
+        {variant === "page" && !isSimpleEmpty ? (
+          <div className="mt-2 flex items-center justify-end gap-3 text-xs text-slate-400">
+            <Link href="/trade-map" prefetch={false} className="transition-colors hover:text-sky-600">
+              返回地图
+            </Link>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -593,33 +646,57 @@ export function TradeMapAssistantConversation({
     ? "flex-1 space-y-4 overflow-y-auto px-6 py-6"
     : "flex-1 space-y-4 overflow-y-auto px-4 py-4";
 
-  const inputWrapClassName = variant === "page"
-    ? "border-t border-slate-200/50 bg-white/50 px-6 py-4"
-    : "border-t border-sky-100/80 bg-white/70 p-4";
+  // When in simple empty state, the input goes in the centered block
+  const isSimpleEmpty = variant === "page" && simpleEmptyState && messages.length === 0;
 
-  const inputMinHeightStyle = { minHeight: variant === "page" ? "52px" : "48px" };
+  const inputWrapClassName = isSimpleEmpty
+    ? "w-full max-w-2xl"
+    : variant === "page"
+      ? "border-t border-slate-200/50 bg-white/50 px-6 py-4"
+      : "border-t border-sky-100/80 bg-white/70 p-4";
 
   return (
     <div className={shellClassName}>
-      <div ref={scrollerRef} className={scrollClassName}>
-        {messages.length === 0 && (
-          variant === "page" && simpleEmptyState ? (
-            <ClaudeEmptyState
-              suggestions={suggestionQuestions}
+      {/* Simple empty state: centered hero + input together */}
+      {isSimpleEmpty ? (
+        <div className="flex-1 flex min-h-0 items-center justify-center px-6 py-8">
+          <div className="flex w-full max-w-2xl flex-col items-center gap-2">
+            <ClaudeEmptyState />
+            <InputArea
+              variant="page"
+              input={input}
+              setInput={setInput}
+              isSending={isSending}
+              onSend={() => sendQuestion(input)}
+              suggestionQuestions={suggestionQuestions}
               onAsk={sendQuestion}
+              isSimpleEmpty
             />
-          ) : variant === "page" ? (
-            <EmptyPageState
-              pageLead={pageLead}
-              suggestions={suggestionQuestions}
-              onAsk={sendQuestion}
-            />
-          ) : (
-            <EmptyFloatingState suggestions={suggestionQuestions} onAsk={sendQuestion} />
-          )
-        )}
+          </div>
+        </div>
+      ) : null}
 
-        {messages.map((message) => (
+      {/* Empty state (non-simple) */}
+      {messages.length === 0 && variant === "page" && !simpleEmptyState ? (
+        <div ref={scrollerRef} className={scrollClassName}>
+          <EmptyPageState
+            pageLead={pageLead}
+            suggestions={suggestionQuestions}
+            onAsk={sendQuestion}
+          />
+        </div>
+      ) : null}
+
+      {messages.length === 0 && variant !== "page" ? (
+        <div ref={scrollerRef} className={scrollClassName}>
+          <EmptyFloatingState suggestions={suggestionQuestions} onAsk={sendQuestion} />
+        </div>
+      ) : null}
+
+      {/* Messages scrollable area */}
+      {messages.length > 0 ? (
+        <div ref={scrollerRef} className={scrollClassName}>
+          {messages.map((message) => (
           <div
             key={message.id}
             className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
@@ -702,59 +779,22 @@ export function TradeMapAssistantConversation({
             </div>
           </div>
         ))}
-      </div>
-
-      <div className={inputWrapClassName}>
-        {variant === "page" ? (
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {suggestionQuestions.slice(0, 3).map((question) => (
-              <button
-                key={question}
-                type="button"
-                onClick={() => sendQuestion(question)}
-                className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-600"
-              >
-                {question}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        <div className={`rounded-2xl border ${variant === "page" ? "border-slate-200/80 bg-white shadow-sm focus-within:border-sky-400 focus-within:shadow-[0_0_0_2px_rgba(56,189,248,0.15)]" : "border-sky-200 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"} px-4 py-2.5 transition-all`}>
-          <div className="flex items-end gap-2">
-            <textarea
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  sendQuestion(input);
-                }
-              }}
-              rows={1}
-              placeholder="输入你的问题..."
-              className="flex-1 resize-none bg-transparent text-sm leading-6 text-slate-800 outline-none placeholder:text-slate-400"
-              style={inputMinHeightStyle}
-            />
-            <button
-              type="button"
-              onClick={() => sendQuestion(input)}
-              disabled={isSending || !input.trim()}
-              className={`flex shrink-0 items-center justify-center rounded-full transition-all disabled:cursor-not-allowed disabled:opacity-40 ${variant === "page" ? "h-9 w-9 bg-sky-500 text-white hover:bg-sky-600 shadow-sm" : "h-12 w-12 bg-[linear-gradient(135deg,#7dd3fc,#2563eb)] text-white shadow-[0_14px_26px_rgba(37,99,235,0.22)]"}`}
-              aria-label="发送消息"
-            >
-              <Send className={variant === "page" ? "h-4 w-4" : "h-4 w-4"} />
-            </button>
-          </div>
-          {variant === "page" ? (
-            <div className="mt-2 flex items-center justify-end gap-3 text-xs text-slate-400">
-              <Link href="/trade-map" prefetch={false} className="transition-colors hover:text-sky-600">
-                返回地图
-              </Link>
-            </div>
-          ) : null}
         </div>
-      </div>
+      ) : null}
+
+      {!isSimpleEmpty ? (
+        <div className={inputWrapClassName}>
+          <InputArea
+            variant={variant}
+            input={input}
+            setInput={setInput}
+            isSending={isSending}
+            onSend={() => sendQuestion(input)}
+            suggestionQuestions={suggestionQuestions}
+            onAsk={sendQuestion}
+          />
+        </div>
+      ) : null}
 
 
     </div>

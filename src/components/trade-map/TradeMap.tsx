@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useRef, useEffect, useCallback, useState } from "react";
-import "./podium-styles.css";
 import * as d3 from "d3";
 import { geoNaturalEarth1, geoPath, geoCentroid, geoGraticule } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
@@ -89,22 +88,29 @@ interface TradePartnerPodiumProps {
 }
 
 function PodiumItem({ item, position }: { item: PodiumItemData; position: "first" | "second" | "third" }) {
+  const fillClass =
+    position === "first"
+      ? "from-sky-300 to-indigo-200"
+      : position === "second"
+        ? "from-sky-200 to-blue-100"
+        : "from-slate-300 to-indigo-100";
+
   return (
-    <div className={`podium-item ${position}`}>
-      <div className={`rank-label rank-${item.rank}`}>{item.rank}</div>
-      <div className="flag" aria-hidden="true">{item.flag}</div>
-      <div className="country">{item.country}</div>
-      <div className="mini-bar" aria-label={`${item.country} 占比 ${item.percent}%`}>
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-slate-300 hover:shadow-[0_8px_24px_rgba(15,23,42,0.06)] sm:flex-nowrap sm:gap-4 sm:px-5 sm:py-4">
+      <div className="w-5 shrink-0 text-left text-base font-extrabold text-slate-500">{item.rank}</div>
+      <div className="shrink-0 text-[1.65rem] leading-none" aria-hidden="true">{item.flag}</div>
+      <div className="min-w-[88px] flex-1 text-base font-bold text-slate-900 sm:text-[1.05rem]">{item.country}</div>
+      <div className="order-last h-2 w-full overflow-hidden rounded-full bg-slate-200 sm:order-none sm:max-w-[180px] sm:flex-1" aria-label={`${item.country} 占比 ${item.percent}%`}>
         <div
-          className={`mini-bar-fill rank-${item.rank}`}
+          className={`h-full rounded-full bg-gradient-to-r ${fillClass} transition-[width] duration-500 ease-out`}
           style={{ width: `${Math.min(item.percent, 100)}%` }}
         />
       </div>
-      <div className="value">
+      <div className="ml-auto whitespace-nowrap text-base font-extrabold text-slate-900 sm:ml-3 sm:text-[1.05rem]">
         {Math.round(parseFloat(item.value))}
-        <span>{item.unit}</span>
+        <span className="ml-0.5 text-sm font-semibold text-slate-900">{item.unit}</span>
       </div>
-      <div className="percent">{Math.round(item.percent)}%</div>
+      <div className="w-[52px] shrink-0 text-right text-base font-bold text-slate-500 sm:ml-2 sm:text-[1.05rem]">{Math.round(item.percent)}%</div>
     </div>
   );
 }
@@ -120,17 +126,28 @@ function TradePartnerPodium({ exportData, importData, showExport, showImport }: 
   const positionMap = ["first", "second", "third"] as const;
 
   return (
-    <section className="podium-card" aria-label="贸易伙伴排名">
-      <div className="podium-header">
+    <section
+      className="relative w-full overflow-visible rounded-[20px] border border-[rgba(120,140,180,0.18)] bg-white p-5 shadow-[0_18px_48px_rgba(37,72,128,0.12)] sm:p-6"
+      aria-label="贸易伙伴排名"
+    >
+      <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="podium-kicker">贸易伙伴</div>
+          <div className="text-[1.125rem] font-extrabold tracking-[0.02em] text-slate-900">贸易伙伴</div>
         </div>
 
-        <div className="podium-tabs" role="tablist" aria-label="贸易方向切换">
+        <div
+          className="flex shrink-0 rounded-xl bg-slate-100 p-1 shadow-[inset_0_0_0_1px_rgba(148,163,184,0.18)]"
+          role="tablist"
+          aria-label="贸易方向切换"
+        >
           {showExport && (
             <button
               type="button"
-              className={type === "export" ? "active" : ""}
+              className={`rounded-[9px] px-4 py-2 text-sm font-bold transition-all ${
+                type === "export"
+                  ? "bg-white text-blue-600 shadow-[0_4px_12px_rgba(15,23,42,0.06)]"
+                  : "text-slate-500"
+              }`}
               onClick={() => setType("export")}
             >
               出口
@@ -139,7 +156,11 @@ function TradePartnerPodium({ exportData, importData, showExport, showImport }: 
           {showImport && (
             <button
               type="button"
-              className={type === "import" ? "active" : ""}
+              className={`rounded-[9px] px-4 py-2 text-sm font-bold transition-all ${
+                type === "import"
+                  ? "bg-white text-blue-600 shadow-[0_4px_12px_rgba(15,23,42,0.06)]"
+                  : "text-slate-500"
+              }`}
               onClick={() => setType("import")}
             >
               进口
@@ -148,7 +169,7 @@ function TradePartnerPodium({ exportData, importData, showExport, showImport }: 
         </div>
       </div>
 
-      <div className="podium-body">
+      <div className="flex flex-col gap-3">
         {sortedData.map((item, index) => (
           <PodiumItem
             key={item.countryCode}
@@ -157,8 +178,6 @@ function TradePartnerPodium({ exportData, importData, showExport, showImport }: 
           />
         ))}
       </div>
-
-      <div className="podium-base" />
     </section>
   );
 }

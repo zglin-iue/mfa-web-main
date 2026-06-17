@@ -54,7 +54,7 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
           <div className="flex h-10 w-10 items-center justify-center">
             <ClawdAvatar size={40} mood="happy" centered />
           </div>
-          <span className="text-base font-semibold text-slate-900">贸易地图 AI</span>
+          <span className="text-base font-semibold text-slate-900">最近对话</span>
         </div>
 
         {/* New chat button */}
@@ -121,7 +121,7 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
       </aside>
 
       {/* Main chat area */}
-      <main className="flex flex-1 flex-col min-w-0">
+      <main className="flex h-full flex-1 flex-col min-w-0">
         <TradeMapAssistantConversation
           key={currentSessionId || "full-aluminum-dataset"}
           {...props}
