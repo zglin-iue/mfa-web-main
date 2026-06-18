@@ -1261,7 +1261,7 @@ function buildChartOption(
 }
 
 function shouldRenderChart(question: string) {
-  return /(柱状图|条形图|折线图|图表|chart|graph|plot|可视化|生成图)/i.test(question);
+  return /(柱状图|条形图|折线图|图表|chart|graph|plot|可视化|生成图|生成一张图|绘图|画图|作图|出图|python)/i.test(question);
 }
 
 export function buildTradeMapChart(

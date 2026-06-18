@@ -3,14 +3,12 @@
 import { useCallback, useMemo, useState } from "react";
 import { MessageSquarePlus, X } from "lucide-react";
 import {
-  ClawdAvatar,
   TradeMapAssistantConversation,
   type ChatMessage,
   type TradeMapAssistantContext,
 } from "./TradeMapAssistantConversation";
 import {
   useTradeMapAssistantSessions,
-  formatSessionTime,
 } from "./useTradeMapAssistantSessions";
 
 type TradeMapAssistantPageProps = TradeMapAssistantContext;

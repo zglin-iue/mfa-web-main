@@ -9,6 +9,15 @@ import {
   type TradeMapChatAnalysis,
 } from "@/lib/trade-map-chat";
 import { getFallbackTradeMapAssistantSuggestions } from "@/lib/trade-map-assistant-suggestions";
+import type { AssistantArtifact } from "@/lib/assistant-message-types";
+import {
+  buildPythonPlotSpecFromChart,
+  isRenderablePythonPlotSpec,
+  parseJsonObjectFromModel,
+  renderPythonPlotArtifact,
+  shouldGeneratePythonPlot,
+  type PythonPlotSpec,
+} from "@/lib/assistant-python-plot";
 
 export const runtime = "nodejs";
 
@@ -21,6 +30,22 @@ type TradeMapChatRequest = {
   messages?: ChatMessage[];
   question?: string;
   stream?: boolean;
+};
+
+type AssistantChartPayload = {
+  type: "bar" | "line";
+  title: string;
+  subtitle?: string;
+  unit: string;
+  categories: string[];
+  series: Array<{
+    name: string;
+    data: number[];
+    type?: "bar" | "line";
+    yAxisIndex?: number;
+  }>;
+  option: Record<string, unknown>;
+  mermaid?: string;
 };
 
 function summarizeEvidenceForSuggestions(evidence: Array<{ title: string; summary: string }>) {
@@ -47,6 +72,86 @@ function parseSuggestionList(raw: string) {
       .map((line) => line.replace(/^[-*\d.\s]+/, "").trim())
       .filter(Boolean)
       .slice(0, 4);
+  }
+}
+
+async function buildPythonPlotSpecForGeneralQuestion(params: {
+  history: ChatMessage[];
+  question: string;
+  answer: string;
+}) {
+  const prompt = [
+    "请根据用户问题和你的回答，判断是否能生成一个 Python matplotlib 图表。",
+    "要求：",
+    "1. 只输出 JSON 对象，不要 Markdown，不要解释。",
+    "2. 如果无法从问题和回答中提取出明确的类别和数值，请输出 {\"renderable\":false,\"reason\":\"...\"}。",
+    "3. 如果可以绘图，输出格式必须为：",
+    "{\"renderable\":true,\"title\":\"...\",\"chartType\":\"bar或line\",\"categories\":[\"...\"],\"series\":[{\"name\":\"...\",\"data\":[1,2,3]}],\"xLabel\":\"...\",\"yLabel\":\"...\",\"unit\":\"...\",\"note\":\"...\"}",
+    "4. 每个 series.data 长度必须和 categories 完全一致，且只能包含数字。",
+    "5. 不要凭空编造数据；只能使用用户明确提供或你刚刚在回答中明确列出的数值。",
+    `最近对话: ${JSON.stringify(params.history.slice(-6), null, 2)}`,
+    `用户问题: ${params.question}`,
+    `当前回答: ${params.answer}`,
+  ].join("\n\n");
+
+  const raw = await callChatModel([
+    {
+      role: "system",
+      content: "你是一个严格的图表结构化助手。输出必须是合法 JSON 对象。",
+    },
+    { role: "user", content: prompt },
+  ]) as string;
+
+  const parsed = parseJsonObjectFromModel(raw) as
+    | (PythonPlotSpec & { renderable?: true })
+    | { renderable?: false; reason?: string }
+    | null;
+
+  if (!parsed || (typeof parsed === "object" && "renderable" in parsed && parsed.renderable === false)) {
+    return null;
+  }
+
+  if (!isRenderablePythonPlotSpec(parsed)) {
+    return null;
+  }
+
+  return parsed;
+}
+
+async function maybeRenderPythonArtifact(params: {
+  question: string;
+  chart?: AssistantChartPayload | null;
+  history: ChatMessage[];
+  answer: string;
+}) {
+  if (!shouldGeneratePythonPlot(params.question)) {
+    return [] as AssistantArtifact[];
+  }
+
+  try {
+    if (params.chart) {
+      const spec = buildPythonPlotSpecFromChart(params.chart);
+      if (spec) {
+        const artifact = await renderPythonPlotArtifact(spec);
+        return artifact ? [artifact] : [];
+      }
+    }
+
+    const generalSpec = await buildPythonPlotSpecForGeneralQuestion({
+      history: params.history,
+      question: params.question,
+      answer: params.answer,
+    });
+
+    if (!generalSpec) {
+      return [];
+    }
+
+    const artifact = await renderPythonPlotArtifact(generalSpec);
+    return artifact ? [artifact] : [];
+  } catch (error) {
+    console.error("Python plot rendering failed:", error);
+    return [];
   }
 }
 
@@ -252,6 +357,7 @@ export async function POST(request: Request) {
     // 非流式输出模式（保持原有逻辑）
     let answer = "";
     let usedModel = false;
+    let artifacts: AssistantArtifact[] = [];
 
     if (dataMode) {
       const analysis = await analyzeTradeMapQuestion(question);
@@ -282,6 +388,12 @@ export async function POST(request: Request) {
 
       const chart = buildTradeMapChart(question, enrichedAnalysis);
       answer = reconcileAnswerWithChart(answer, Boolean(chart));
+      artifacts = await maybeRenderPythonArtifact({
+        question,
+        chart: chart as AssistantChartPayload | null,
+        history,
+        answer,
+      });
       const suggestions = await generateFollowUpSuggestions({
         history,
         question,
@@ -292,6 +404,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         answer,
         chart,
+        artifacts,
         evidence: enrichedAnalysis.evidence,
         suggestions,
         meta: {
@@ -340,6 +453,13 @@ export async function POST(request: Request) {
         };
       }
     }
+
+    artifacts = await maybeRenderPythonArtifact({
+      question,
+      chart: chart as AssistantChartPayload | null,
+      history,
+      answer,
+    });
     
     const suggestions = await generateFollowUpSuggestions({
       history,
@@ -350,6 +470,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       answer,
       chart,
+      artifacts,
       evidence: [],
       suggestions,
       meta: {
@@ -384,6 +505,8 @@ async function handleStreamResponse(
         let evidence: Array<{ title: string; summary: string; sourceTable?: string | string[]; data: Record<string, unknown> }> = [];
         let intent = "";
         let analysisResult: TradeMapChatAnalysis | null = null;
+        let artifacts: AssistantArtifact[] = [];
+        let fullAnswer = "";
 
         if (dataMode) {
           // 发送 "正在分析数据..." 状态，让用户感知到进度
@@ -399,10 +522,16 @@ async function handleStreamResponse(
           chart = buildTradeMapChart(question, analysisResult);
           evidence = analysisResult.evidence;
           intent = analysisResult.intent;
+          artifacts = await maybeRenderPythonArtifact({
+            question,
+            chart: chart as AssistantChartPayload | null,
+            history,
+            answer: "",
+          });
 
           // 发送元数据
           controller.enqueue(encoder.encode(
-            `data: ${JSON.stringify({ type: "meta", chart, evidence, intent })}\n\n`
+            `data: ${JSON.stringify({ type: "meta", chart, evidence, intent, artifacts })}\n\n`
           ));
         }
 
@@ -470,7 +599,6 @@ async function handleStreamResponse(
                   const data = line.slice(6);
                   
                   if (data === "[DONE]") {
-                    controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
                     break;
                   }
                   
@@ -490,6 +618,7 @@ async function handleStreamResponse(
                     }
                     
                     if (content) {
+                      fullAnswer += content;
                       // 流式发送最终答案内容
                       controller.enqueue(encoder.encode(
                         `data: ${JSON.stringify({ type: "content", content })}\n\n`
@@ -507,14 +636,29 @@ async function handleStreamResponse(
           controller.enqueue(encoder.encode(
             `data: ${JSON.stringify({ type: "content", content: response })}\n\n`
           ));
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
+          fullAnswer += response;
+        }
+
+        if (!artifacts.length) {
+          artifacts = await maybeRenderPythonArtifact({
+            question,
+            chart: chart as AssistantChartPayload | null,
+            history,
+            answer: fullAnswer,
+          });
+
+          if (artifacts.length) {
+            controller.enqueue(encoder.encode(
+              `data: ${JSON.stringify({ type: "artifact", artifacts })}\n\n`
+            ));
+          }
         }
 
         // 生成建议问题
         const suggestions = await generateFollowUpSuggestions({
           history,
           question,
-          answer: "", // 流式模式下无法获取完整答案
+          answer: fullAnswer,
           evidence: evidence as Array<{ title: string; summary: string }>,
         });
 

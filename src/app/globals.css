@@ -492,10 +492,42 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-muted);
 }
 
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4 {
+  margin: 1em 0 0.45em;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.markdown-content h1 {
+  font-size: 1.4em;
+}
+
+.markdown-content h2 {
+  font-size: 1.24em;
+}
+
+.markdown-content h3 {
+  font-size: 1.12em;
+}
+
+.markdown-content hr {
+  margin: 1em 0;
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+
 .markdown-content table {
   border-collapse: collapse;
   margin: 0.75em 0;
   font-size: 0.875em;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
 }
 
 .markdown-content th,
@@ -516,4 +548,28 @@ h1, h2, h3, h4, h5, h6 {
 
 .dark .markdown-content th {
   background: rgba(255, 255, 255, 0.03);
+}
+
+.markdown-content img,
+.markdown-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 560px;
+  object-fit: contain;
+  border-radius: 18px;
+  background: rgba(248, 250, 252, 0.9);
+}
+
+.markdown-image-wrap {
+  display: block;
+  margin: 0.9em 0;
+}
+
+.markdown-image-caption {
+  display: block;
+  margin-top: 0.45em;
+  font-size: 0.78em;
+  line-height: 1.5;
+  color: #64748b;
 }

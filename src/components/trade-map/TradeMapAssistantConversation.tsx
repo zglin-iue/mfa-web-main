@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeKatex from "rehype-katex";
 // 引入KaTeX样式
@@ -15,11 +15,13 @@ import {
   BrainCircuit,
   ChevronDown,
   ChevronUp,
+  Download,
   MessagesSquare,
   Send,
   Sparkles,
 } from "lucide-react";
 import { getFallbackTradeMapAssistantSuggestions } from "@/lib/trade-map-assistant-suggestions";
+import type { AssistantArtifact } from "@/lib/assistant-message-types";
 import mermaid from "mermaid";
 
 const ReactECharts = dynamic(() => import("echarts-for-react"), { ssr: false });
@@ -59,6 +61,7 @@ export type ChatMessage = {
   thinking?: string;
   evidence?: EvidenceBlock[];
   chart?: ChartPayload | null;
+  artifacts?: AssistantArtifact[];
   pending?: boolean;
   error?: boolean;
 };
@@ -116,6 +119,23 @@ export function buildTradeMapAssistantHref() {
 export function getTradeMapAssistantSuggestions() {
   return getFallbackTradeMapAssistantSuggestions();
 }
+
+const markdownComponents: Components = {
+  a: (props) => (
+    <a {...props} target="_blank" rel="noreferrer" />
+  ),
+  img: ({ alt, src, ...props }) => {
+    if (!src) return null;
+
+    return (
+      <span className="markdown-image-wrap">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img {...props} src={src} alt={alt || "assistant image"} className="markdown-image" loading="lazy" />
+        {alt ? <span className="markdown-image-caption">{alt}</span> : null}
+      </span>
+    );
+  },
+};
 
 const CLAWD_ASSET_BY_MOOD: Record<ClawdMood, string> = {
   idle: "/clawd/clawd-idle-follow.svg",
@@ -319,9 +339,11 @@ function ClaudeEmptyState() {
   return (
     <div className="flex flex-col items-center">
       <div className="mb-4">
-        <img 
-          src="/clawd/clawd-working-typing.svg" 
-          alt="AI 助手" 
+        <Image
+          src="/clawd/clawd-working-typing.svg"
+          alt="AI 助手"
+          width={180}
+          height={128}
           className="h-32 w-auto"
         />
       </div>
@@ -546,6 +568,7 @@ export function TradeMapAssistantConversation({
       let fullThinking = "";  // 累积思考内容
       let chart: ChartPayload | null = null;
       let evidence: EvidenceBlock[] = [];
+      let artifacts: AssistantArtifact[] = [];
       let buffer = "";
       let hasReceivedContent = false;
 
@@ -561,6 +584,7 @@ export function TradeMapAssistantConversation({
                   thinking: thinking ?? message.thinking,
                   chart: isComplete ? chart : null,
                   evidence: isComplete ? evidence : [],
+                  artifacts: artifacts.length ? artifacts : [],
                   pending: !isComplete,
                 }
               : message,
@@ -596,6 +620,13 @@ export function TradeMapAssistantConversation({
               } else if (parsed.type === "meta") {
                 chart = parsed.chart;
                 evidence = parsed.evidence || [];
+                artifacts = Array.isArray(parsed.artifacts) ? parsed.artifacts : artifacts;
+                updateMessage(fullAnswer, false, fullThinking);
+              } else if (parsed.type === "artifact") {
+                if (Array.isArray(parsed.artifacts)) {
+                  artifacts = parsed.artifacts;
+                  updateMessage(fullAnswer, false, fullThinking);
+                }
               } else if (parsed.type === "thinking") {
                 // 🔥 核心：实时追加 AI 思考/推理过程
                 fullThinking += parsed.content;
@@ -740,9 +771,11 @@ export function TradeMapAssistantConversation({
               {/* pending 且无内容且无思考过程时显示打字动画 */}
               {message.pending && !message.content && !message.thinking ? (
                 <div className="flex items-center py-6">
-                  <img 
-                    src="/clawd/clawd-working-typing.svg" 
-                    alt="思考中..." 
+                  <Image
+                    src="/clawd/clawd-working-typing.svg"
+                    alt="思考中..."
+                    width={180}
+                    height={128}
                     className="h-32 w-auto"
                   />
                 </div>
@@ -750,9 +783,56 @@ export function TradeMapAssistantConversation({
 
               {message.content && (
               <div className="markdown-content">
-                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{message.content}</ReactMarkdown>
+                <ReactMarkdown
+                  components={markdownComponents}
+                  remarkPlugins={[remarkGfm, remarkMath]}
+                  rehypePlugins={[rehypeKatex]}
+                >
+                  {message.content}
+                </ReactMarkdown>
               </div>
               )}
+
+              {message.artifacts?.length ? (
+                <div className="mt-4 space-y-3">
+                  {message.artifacts.map((artifact) => (
+                    artifact.kind === "image" ? (
+                      <figure
+                        key={artifact.url}
+                        className="overflow-hidden rounded-[24px] border border-sky-100 bg-white/95 shadow-[0_12px_30px_rgba(14,165,233,0.08)]"
+                      >
+                        <div className="border-b border-sky-100/80 px-4 py-3">
+                          <div className="text-sm font-semibold text-slate-900">
+                            {artifact.title || "图像产物"}
+                          </div>
+                          {artifact.caption ? (
+                            <div className="mt-1 text-xs leading-5 text-slate-500">{artifact.caption}</div>
+                          ) : null}
+                        </div>
+                        <Image
+                          src={artifact.url}
+                          alt={artifact.alt}
+                          width={artifact.width || 1400}
+                          height={artifact.height || 900}
+                          className="block h-auto max-h-[560px] w-full object-contain bg-slate-50"
+                        />
+                        <figcaption className="flex items-center justify-between gap-3 px-4 py-3 text-xs text-slate-500">
+                          <span>{artifact.source === "python" ? "Python 绘图" : "图像附件"}</span>
+                          <a
+                            href={artifact.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 text-sky-600 transition-colors hover:text-sky-700"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            打开原图
+                          </a>
+                        </figcaption>
+                      </figure>
+                    ) : null
+                  ))}
+                </div>
+              ) : null}
 
               {message.evidence?.length ? (
                 <div className="mt-3 rounded-2xl border border-sky-100 bg-sky-50/70 p-3 text-xs text-slate-600">
