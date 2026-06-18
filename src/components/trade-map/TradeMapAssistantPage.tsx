@@ -21,6 +21,7 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
   const {
     currentMessages: sessionMessages,
     currentSessionId,
+    isReady,
     sessions,
     createNewSession,
     selectSession,
@@ -115,12 +116,12 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
       {/* Main chat area */}
       <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
         <TradeMapAssistantConversation
-          key={currentSessionId || "full-aluminum-dataset"}
+          key={isReady ? (currentSessionId || "full-aluminum-dataset") : "trade-map-assistant-loading"}
           {...props}
           variant="page"
-          initialMessages={sessionMessages}
-          activeSessionId={currentSessionId}
-          onMessagesChange={handleMessagesChange}
+          initialMessages={isReady ? sessionMessages : []}
+          activeSessionId={isReady ? currentSessionId : null}
+          onMessagesChange={isReady ? handleMessagesChange : undefined}
           pendingQuestion={pendingQuestion}
           simpleEmptyState
         />

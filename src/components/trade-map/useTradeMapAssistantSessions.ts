@@ -173,6 +173,18 @@ function getServerStoreSnapshot() {
   return EMPTY_SESSION_STORE;
 }
 
+function subscribeHydration() {
+  return () => {};
+}
+
+function getHydrationSnapshot() {
+  return true;
+}
+
+function getServerHydrationSnapshot() {
+  return false;
+}
+
 function subscribeStore(listener: () => void) {
   if (typeof window === "undefined") return () => {};
 
@@ -208,6 +220,7 @@ export function formatSessionTime(value: string) {
 
 export function useTradeMapAssistantSessions() {
   const store = useSyncExternalStore(subscribeStore, getStoreSnapshot, getServerStoreSnapshot);
+  const isReady = useSyncExternalStore(subscribeHydration, getHydrationSnapshot, getServerHydrationSnapshot);
 
   const commitStore = useCallback((updater: (current: TradeMapAssistantSessionStore) => TradeMapAssistantSessionStore) => {
     const current = getStoreSnapshot();
@@ -312,7 +325,7 @@ export function useTradeMapAssistantSessions() {
     currentMessages,
     currentSession,
     currentSessionId: currentSession?.id || null,
-    isReady: true,
+    isReady,
     sessions: store.sessions,
     createNewSession,
     deleteSession,

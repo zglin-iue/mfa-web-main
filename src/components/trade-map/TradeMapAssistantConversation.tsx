@@ -420,6 +420,7 @@ export function TradeMapAssistantConversation({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSending, setIsSending] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const hasSyncedInitialMessagesRef = useRef(false);
 
   // 🔥 用于检测会话是否切换
   const prevSessionIdRef = useRef<string | null | undefined>(activeSessionId);
@@ -433,17 +434,24 @@ export function TradeMapAssistantConversation({
     if (activeSessionId && initialMessages) {
       if (prevId !== activeSessionId) {
         // 会话发生了切换 → 直接替换消息列表
+        hasSyncedInitialMessagesRef.current = true;
         setMessages(initialMessages);
       }
       // 同一个会话但外部有更新（比如从其他窗口同步过来）
       else if (prevId === activeSessionId && initialMessages.length > messages.length) {
+        hasSyncedInitialMessagesRef.current = true;
         setMessages(initialMessages);
+      } else if (!hasSyncedInitialMessagesRef.current) {
+        hasSyncedInitialMessagesRef.current = true;
       }
     } else if (!activeSessionId && initialMessages && initialMessages.length > messages.length) {
       // 无 sessionId 但有初始消息（兼容旧模式），首次加载时同步
       if (!prevId && messages.length === 0) {
+        hasSyncedInitialMessagesRef.current = true;
         setMessages(initialMessages);
       }
+    } else if (!hasSyncedInitialMessagesRef.current) {
+      hasSyncedInitialMessagesRef.current = true;
     }
   }, [activeSessionId, initialMessages]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -477,6 +485,9 @@ export function TradeMapAssistantConversation({
   }, [suggestionQuestions]);
 
   useEffect(() => {
+    if (!hasSyncedInitialMessagesRef.current) {
+      return;
+    }
     onMessagesChangeRef.current?.(messages.filter((item) => !item.pending));
   }, [messages]);
 

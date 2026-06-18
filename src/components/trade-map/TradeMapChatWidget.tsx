@@ -74,6 +74,7 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
   const {
     currentMessages,
     currentSessionId,
+    isReady,
     createNewSession,
     setCurrentMessages,
   } = useTradeMapAssistantSessions();
@@ -264,11 +265,12 @@ export default function TradeMapChatWidget(props: TradeMapChatWidgetProps) {
           </div>
 
           <TradeMapAssistantConversation
+            key={isReady ? (currentSessionId || "trade-map-widget-session") : "trade-map-widget-loading"}
             {...props}
             variant="floating"
-            initialMessages={currentMessages}
-            activeSessionId={currentSessionId}
-            onMessagesChange={handleMessagesChange}
+            initialMessages={isReady ? currentMessages : []}
+            activeSessionId={isReady ? currentSessionId : null}
+            onMessagesChange={isReady ? handleMessagesChange : undefined}
           />
 
           <button
