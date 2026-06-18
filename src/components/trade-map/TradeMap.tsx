@@ -87,30 +87,42 @@ interface TradePartnerPodiumProps {
   showImport: boolean;
 }
 
-function PodiumItem({ item, position }: { item: PodiumItemData; position: "first" | "second" | "third" }) {
-  const fillClass =
-    position === "first"
-      ? "from-sky-300 to-indigo-200"
-      : position === "second"
-        ? "from-sky-200 to-blue-100"
-        : "from-slate-300 to-indigo-100";
+function PodiumItem({
+  item,
+  position,
+}: {
+  item: PodiumItemData;
+  position: "first" | "second" | "third";
+}) {
+  const barColor = "#2f6fd6";
+  const clampedPercent = Math.max(0, Math.min(item.percent, 100));
+  const percentLabel = `${Math.round(item.percent)}%`;
+  const labelInsideBar = clampedPercent >= 16;
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-slate-300 hover:shadow-[0_8px_24px_rgba(15,23,42,0.06)] sm:flex-nowrap sm:gap-4 sm:px-5 sm:py-4">
+    <div className="grid min-w-0 grid-cols-[24px_38px_minmax(76px,1fr)_96px] items-center gap-3 overflow-hidden rounded-2xl border border-slate-200/70 bg-[linear-gradient(180deg,#ffffff,#fbfdff)] px-4 py-3 shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-sky-200 hover:shadow-[0_10px_28px_rgba(15,23,42,0.07)] sm:grid-cols-[24px_38px_minmax(76px,1fr)_minmax(88px,130px)_112px] sm:gap-3 sm:px-4 sm:py-4">
       <div className="w-5 shrink-0 text-left text-base font-extrabold text-slate-500">{item.rank}</div>
       <div className="shrink-0 text-[1.65rem] leading-none" aria-hidden="true">{item.flag}</div>
-      <div className="min-w-[88px] flex-1 text-base font-bold text-slate-900 sm:text-[1.05rem]">{item.country}</div>
-      <div className="order-last h-2 w-full overflow-hidden rounded-full bg-slate-200 sm:order-none sm:max-w-[180px] sm:flex-1" aria-label={`${item.country} 占比 ${item.percent}%`}>
+      <div className="min-w-0 truncate text-base font-bold text-slate-900 sm:text-[1.05rem]">{item.country}</div>
+      <div
+        className="relative col-span-4 order-last mt-1 h-7 min-w-0 overflow-hidden rounded-md border border-[#d8e4f2] bg-[#f1f5f9] shadow-[inset_0_1px_2px_rgba(148,163,184,0.12)] sm:order-none sm:col-span-1 sm:mt-0"
+        aria-label={`${item.country} 占比 ${item.percent}%`}
+      >
         <div
-          className={`h-full rounded-full bg-gradient-to-r ${fillClass} transition-[width] duration-500 ease-out`}
-          style={{ width: `${Math.min(item.percent, 100)}%` }}
+          className="absolute inset-y-0 left-0 rounded-md transition-[width] duration-700 ease-out"
+          style={{ width: `${clampedPercent}%`, backgroundColor: barColor }}
         />
+        <span
+          className={`absolute inset-y-0 flex items-center font-mono text-[11px] font-semibold text-black`}
+          style={{ left: labelInsideBar ? "0.75rem" : "1rem" }}
+        >
+          {percentLabel}
+        </span>
       </div>
-      <div className="ml-auto whitespace-nowrap text-base font-extrabold text-slate-900 sm:ml-3 sm:text-[1.05rem]">
+      <div className="min-w-0 whitespace-nowrap text-right text-base font-extrabold text-slate-900 sm:text-[1.02rem]">
         {Math.round(parseFloat(item.value))}
         <span className="ml-0.5 text-sm font-semibold text-slate-900">{item.unit}</span>
       </div>
-      <div className="w-[52px] shrink-0 text-right text-base font-bold text-slate-500 sm:ml-2 sm:text-[1.05rem]">{Math.round(item.percent)}%</div>
     </div>
   );
 }
@@ -300,22 +312,60 @@ const GLOBAL_COVERAGE_REGIONS: Array<{ name: string; countries: string[]; limit:
   },
 ];
 
+const GLOBAL_FLOW_LIMIT = 100;
+const GLOBAL_MIN_REGION_COVERAGE = 6;
+const GLOBAL_PANEL_LABEL = "全球";
+const GLOBAL_PANEL_CODE = "GLOBAL";
+const EXCLUDED_ROUTE_COUNTRIES = new Set(["HKG", "MAC"]);
+
 // ── ISO3 → flag emoji mapping ──────────────────────────────────────
 
 const ISO3_TO_FLAG: Record<string, string> = {
-  USA: "🇺🇸", CHN: "🇨🇳", JPN: "🇯🇵", DEU: "🇩🇪", GBR: "🇬🇧",
-  FRA: "🇫🇷", ITA: "🇮🇹", CAN: "🇨🇦", KOR: "🇰🇷", RUS: "🇷🇺",
-  IND: "🇮🇳", BRA: "🇧🇷", AUS: "🇦🇺", ESP: "🇪🇸", MEX: "🇲🇽",
-  IDN: "🇮🇩", NLD: "🇳🇱", SAU: "🇸🇦", TUR: "🇹🇷", CHE: "🇨🇭",
-  ARE: "🇦🇪", SGP: "🇸🇬", THA: "🇹🇭", ZAF: "🇿🇦", EGY: "🇪🇬",
-  NGA: "🇳🇬", ARG: "🇦🇷", MYS: "🇲🇾", POL: "🇵🇱", SWE: "🇸🇪",
-  BEL: "🇧🇪", AUT: "🇦🇹", NOR: "🇳🇴", VNM: "🇻🇳", PHL: "🇵🇭",
-  PAK: "🇵🇰", ISR: "🇮🇱", CHL: "🇨🇱", PER: "🇵🇪", COL: "🇨🇴",
-  MAR: "🇲🇦", KEN: "🇰🇪", ETH: "🇪🇹", DZA: "🇩🇿", GHA: "🇬🇭",
-  IRL: "🇮🇪", DNK: "🇩🇰", FIN: "🇫🇮", CZE: "🇨🇿", ROU: "🇷🇴",
-  PRT: "🇵🇹", GRC: "🇬🇷", HUN: "🇭🇺", UKR: "🇺🇦", NZL: "🇳🇿",
-  VEN: "🇻🇪", ECU: "🇪🇨", TZN: "🇹🇿", AGO: "🇦🇴", CMR: "🇨🇲",
-  CIV: "🇨🇮", SEN: "🇸🇳", UGA: "🇺🇬", TUN: "🇹🇳", BAN: "🇧🇩",
+  ABW: "🇦🇼", AFG: "🇦🇫", AGO: "🇦🇴", AIA: "🇦🇮", ALB: "🇦🇱",
+  AND: "🇦🇩", ARE: "🇦🇪", ARG: "🇦🇷", ARM: "🇦🇲", ASM: "🇦🇸",
+  ATA: "🇦🇶", ATF: "🇹🇫", ATG: "🇦🇬", AUS: "🇦🇺", AUT: "🇦🇹",
+  AZE: "🇦🇿", BDI: "🇧🇮", BEL: "🇧🇪", BEN: "🇧🇯", BFA: "🇧🇫",
+  BGD: "🇧🇩", BGR: "🇧🇬", BHR: "🇧🇭", BHS: "🇧🇸", BIH: "🇧🇦",
+  BLM: "🇧🇱", BLR: "🇧🇾", BLZ: "🇧🇿", BMU: "🇧🇲", BOL: "🇧🇴", BRA: "🇧🇷",
+  BRB: "🇧🇧", BRN: "🇧🇳", BTN: "🇧🇹", BWA: "🇧🇼", CAF: "🇨🇫",
+  CAN: "🇨🇦", CHE: "🇨🇭", CHL: "🇨🇱", CHN: "🇨🇳", CIV: "🇨🇮",
+  CMR: "🇨🇲", COD: "🇨🇩", COG: "🇨🇬", COK: "🇨🇰", COL: "🇨🇴",
+  COM: "🇰🇲", CPV: "🇨🇻", CRI: "🇨🇷", CUB: "🇨🇺", CUW: "🇨🇼",
+  CYM: "🇰🇾", CYP: "🇨🇾", CZE: "🇨🇿", DEU: "🇩🇪", DJI: "🇩🇯",
+  DMA: "🇩🇲", DNK: "🇩🇰", DOM: "🇩🇴", DZA: "🇩🇿", ECU: "🇪🇨",
+  EGY: "🇪🇬", ERI: "🇪🇷", ESP: "🇪🇸", EST: "🇪🇪", ETH: "🇪🇹",
+  FIN: "🇫🇮", FJI: "🇫🇯", FLK: "🇫🇰", FRO: "🇫🇴", FSM: "🇫🇲",
+  GAB: "🇬🇦", GBR: "🇬🇧", GEO: "🇬🇪", GHA: "🇬🇭", GIB: "🇬🇮",
+  GIN: "🇬🇳", GMB: "🇬🇲", GNB: "🇬🇼", GNQ: "🇬🇶", GRC: "🇬🇷",
+  GRD: "🇬🇩", GRL: "🇬🇱", GTM: "🇬🇹", GUM: "🇬🇺", GUY: "🇬🇾",
+  HKG: "🇭🇰", HMD: "🇭🇲", HND: "🇭🇳", HRV: "🇭🇷", HTI: "🇭🇹",
+  HUN: "🇭🇺", IDN: "🇮🇩", IND: "🇮🇳", IOT: "🇮🇴", IRL: "🇮🇪",
+  IRN: "🇮🇷", IRQ: "🇮🇶", ISL: "🇮🇸", ISR: "🇮🇱", ITA: "🇮🇹",
+  JAM: "🇯🇲", JOR: "🇯🇴", JPN: "🇯🇵", KAZ: "🇰🇿", KEN: "🇰🇪",
+  KGZ: "🇰🇬", KHM: "🇰🇭", KIR: "🇰🇮", KNA: "🇰🇳", KOR: "🇰🇷",
+  KWT: "🇰🇼", LAO: "🇱🇦", LBN: "🇱🇧", LBR: "🇱🇷", LBY: "🇱🇾",
+  LCA: "🇱🇨", LKA: "🇱🇰", LSO: "🇱🇸", LTU: "🇱🇹", LUX: "🇱🇺",
+  LVA: "🇱🇻", MAC: "🇲🇴", MAR: "🇲🇦", MDA: "🇲🇩", MDG: "🇲🇬",
+  MDV: "🇲🇻", MEX: "🇲🇽", MHL: "🇲🇭", MKD: "🇲🇰", MLI: "🇲🇱",
+  MLT: "🇲🇹", MMR: "🇲🇲", MNE: "🇲🇪", MNG: "🇲🇳", MNP: "🇲🇵",
+  MOZ: "🇲🇿", MRT: "🇲🇷", MSR: "🇲🇸", MUS: "🇲🇺", MWI: "🇲🇼",
+  MYS: "🇲🇾", NAM: "🇳🇦", NCL: "🇳🇨", NER: "🇳🇪", NFK: "🇳🇫",
+  NGA: "🇳🇬", NIC: "🇳🇮", NLD: "🇳🇱", NOR: "🇳🇴", NPL: "🇳🇵",
+  NRU: "🇳🇷", NZL: "🇳🇿", OMN: "🇴🇲", PAK: "🇵🇰", PAN: "🇵🇦",
+  PER: "🇵🇪", PHL: "🇵🇭", PLW: "🇵🇼", PNG: "🇵🇬", POL: "🇵🇱",
+  PRK: "🇰🇵", PRT: "🇵🇹", PRY: "🇵🇾", PSE: "🇵🇸", PYF: "🇵🇫",
+  QAT: "🇶🇦", ROU: "🇷🇴", RUS: "🇷🇺", RWA: "🇷🇼", SAU: "🇸🇦",
+  SDN: "🇸🇩", SEN: "🇸🇳", SGP: "🇸🇬", SHN: "🇸🇭", SLB: "🇸🇧",
+  SLE: "🇸🇱", SLV: "🇸🇻", SMR: "🇸🇲", SOM: "🇸🇴", SPM: "🇵🇲",
+  SRB: "🇷🇸", SSD: "🇸🇸", STP: "🇸🇹", SUR: "🇸🇷", SVK: "🇸🇰",
+  SVN: "🇸🇮", SWE: "🇸🇪", SWZ: "🇸🇿", SXM: "🇸🇽", SYC: "🇸🇨",
+  SYR: "🇸🇾", TCA: "🇹🇨", TCD: "🇹🇩", TGO: "🇹🇬", THA: "🇹🇭",
+  TJK: "🇹🇯", TKM: "🇹🇲", TLS: "🇹🇱", TON: "🇹🇴", TTO: "🇹🇹",
+  TUN: "🇹🇳", TUR: "🇹🇷", TUV: "🇹🇻", TZA: "🇹🇿", UGA: "🇺🇬",
+  UKR: "🇺🇦", UMI: "🇺🇲", URY: "🇺🇾", USA: "🇺🇸", UZB: "🇺🇿",
+  VAT: "🇻🇦", VCT: "🇻🇨", VEN: "🇻🇪", VGB: "🇻🇬", VNM: "🇻🇳",
+  VUT: "🇻🇺", WLF: "🇼🇫", WSM: "🇼🇸", YEM: "🇾🇪", ZAF: "🇿🇦",
+  ZMB: "🇿🇲", ZWE: "🇿🇼",
 };
 
 function findCountryByName(features: Array<Feature<Geometry, Record<string, unknown>>>, name: string) {
@@ -812,6 +862,7 @@ export default function TradeMap() {
 
   const [hoverCard, setHoverCard] = useState<{ flow: AggFlow; x: number; y: number } | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<{ iso3: string; name: string } | null>({ iso3: 'CHN', name: 'China' });
+  const [isGlobalView, setIsGlobalView] = useState(false);
   const [countryTable, setCountryTableRaw] = useState<TableKey>("table6");
   const [searchCountryCode, setSearchCountryCode] = useState<string>("");
 
@@ -826,6 +877,20 @@ export default function TradeMap() {
     setCountryTableRaw(table);
     setSelectedCommodity('all');
   }, []);
+  const handleExporterChange = useCallback((value: string | null) => {
+    if (value) {
+      setIsGlobalView(false);
+      setSelectedCountry({ iso3: value, name: ISO3_TO_LABEL[value] || value });
+    }
+    setSelectedExporter(value);
+  }, []);
+  const handleImporterChange = useCallback((value: string | null) => {
+    if (value) {
+      setIsGlobalView(false);
+      setSelectedCountry({ iso3: value, name: ISO3_TO_LABEL[value] || value });
+    }
+    setSelectedImporter(value);
+  }, []);
 
   // Listen for country selection events from filters
   useEffect(() => {
@@ -833,6 +898,7 @@ export default function TradeMap() {
       const countryCode = event.detail;
       // Use ISO3_TO_LABEL to find country name
       if (ISO3_TO_LABEL[countryCode]) {
+        setIsGlobalView(false);
         setSelectedCountry({ iso3: countryCode, name: ISO3_TO_LABEL[countryCode] });
       }
     };
@@ -845,14 +911,6 @@ export default function TradeMap() {
 
   // Sync selectedCountry from filter dropdowns (for side panel display)
   // When exporter/importer filters are used, update the side panel to show that country
-  useEffect(() => {
-    if (selectedExporter) {
-      setSelectedCountry({ iso3: selectedExporter, name: ISO3_TO_LABEL[selectedExporter] || selectedExporter });
-    } else if (selectedImporter) {
-      setSelectedCountry({ iso3: selectedImporter, name: ISO3_TO_LABEL[selectedImporter] || selectedImporter });
-    }
-  }, [selectedExporter, selectedImporter]);
-
   const selectedCountryRef = useRef(selectedCountry);
   const { selectedYear, setYear } = useTradeStore();
 
@@ -962,6 +1020,7 @@ export default function TradeMap() {
 
   const handleCountrySearch = useCallback((code: string) => {
     if (ISO3_TO_LABEL[code]) {
+      setIsGlobalView(false);
       setSelectedCountry({ iso3: code, name: ISO3_TO_LABEL[code] });
       setCountryTable("table6");
     } else {
@@ -969,11 +1028,23 @@ export default function TradeMap() {
     }
   }, []);
 
+  const activateGlobalView = useCallback(() => {
+    setIsGlobalView(true);
+    setSelectedCountry(null);
+    setSelectedExporter(null);
+    setSelectedImporter(null);
+    setCountryTable("table6");
+  }, [setCountryTable]);
+
   // ── Build aggregated flows from table 6 ──
   const allBilateralFlows: AggFlow[] = useMemo(() => {
     const byPair = new Map<string, AggFlow>();
     bilateralFlowsAll
-      .filter(r => r.year === selectedYear)
+      .filter(r =>
+        r.year === selectedYear &&
+        !EXCLUDED_ROUTE_COUNTRIES.has(r.exporter_location_code) &&
+        !EXCLUDED_ROUTE_COUNTRIES.has(r.importer_location_code)
+      )
       .forEach(r => {
         const key = `${r.exporter_location_code}|${r.importer_location_code}`;
         const product = r["product_id / sector"];
@@ -1020,7 +1091,12 @@ export default function TradeMap() {
   // Calculate all-years aggregated flows (2005-2024)
   const allBilateralFlowsAllYears = useMemo(() => {
     const byPair = new Map<string, AggFlow>();
-    bilateralFlowsAll.forEach(r => {
+    bilateralFlowsAll
+      .filter(r =>
+        !EXCLUDED_ROUTE_COUNTRIES.has(r.exporter_location_code) &&
+        !EXCLUDED_ROUTE_COUNTRIES.has(r.importer_location_code)
+      )
+      .forEach(r => {
       const key = `${r.exporter_location_code}|${r.importer_location_code}`;
       const product = r["product_id / sector"];
       const existing = byPair.get(key);
@@ -1049,7 +1125,7 @@ export default function TradeMap() {
           }
         });
       }
-    });
+      });
     // Add methods to all flows
     return Array.from(byPair.values()).map(flow => ({
       ...flow,
@@ -1169,7 +1245,7 @@ export default function TradeMap() {
 
     let flows: typeof activeBilateralFlows;
 
-    // Priority: filter dropdowns > map-selected country > default core countries
+    // Priority: explicit country filters > global mode > map-selected country > generic overview
     if (selectedExporter || selectedImporter) {
       // Filter dropdowns are active — search all flows so the chosen scope is complete.
       flows = activeBilateralFlows;
@@ -1188,6 +1264,8 @@ export default function TradeMap() {
         const ref = selectedImporter || selectedExporter;
         if (ref) flows = flows.filter(f => f.importer === ref);
       }
+    } else if (isGlobalView) {
+      flows = activeBilateralFlows;
     } else if (selectedCountry) {
       // Map-selected country
       if (tradeDirection === 'export') {
@@ -1222,7 +1300,7 @@ export default function TradeMap() {
           : f.getActiveValue();
         return value > 0;
       });
-  }, [activeBilateralFlows, countryTable, selectedCountry, selectedExporter, selectedImporter, tradeDirection, selectedCommodity]);
+  }, [activeBilateralFlows, countryTable, isGlobalView, selectedCountry, selectedExporter, selectedImporter, tradeDirection, selectedCommodity]);
 
   const getVisibleFlowValue = useCallback((flow: AggFlow) => {
     return selectedCommodity !== 'all' ? flow.getActiveProductValue(selectedCommodity) : flow.getActiveValue();
@@ -1233,35 +1311,102 @@ export default function TradeMap() {
       .slice()
       .sort((a, b) => getVisibleFlowValue(b) - getVisibleFlowValue(a));
 
-    const topFlows = sortedFlows.slice(0, 30);
-    const shouldAddCoverage = !selectedExporter && !selectedImporter && !selectedCountry;
-    if (!shouldAddCoverage) return topFlows;
+    if (isGlobalView && !selectedExporter && !selectedImporter && !selectedCountry) {
+      const selectedKeys = new Set<string>();
+      const selectedFlows: AggFlow[] = [];
 
-    const visibleKeys = new Set(topFlows.map(f => `${f.exporter}|${f.importer}`));
-    const coverageFlows: AggFlow[] = [];
+      GLOBAL_COVERAGE_REGIONS.forEach(region => {
+        const regionCountries = new Set(region.countries);
+        let addedForRegion = 0;
 
-    GLOBAL_COVERAGE_REGIONS.forEach(region => {
-      const regionCountries = new Set(region.countries);
-      let addedForRegion = 0;
+        for (const flow of sortedFlows) {
+          if (selectedFlows.length >= GLOBAL_FLOW_LIMIT || addedForRegion >= GLOBAL_MIN_REGION_COVERAGE) break;
+
+          const key = `${flow.exporter}|${flow.importer}`;
+          const touchesRegion = regionCountries.has(flow.exporter) || regionCountries.has(flow.importer);
+          if (!touchesRegion || selectedKeys.has(key)) continue;
+
+          selectedKeys.add(key);
+          selectedFlows.push(flow);
+          addedForRegion++;
+        }
+      });
 
       for (const flow of sortedFlows) {
-        if (addedForRegion >= region.limit) break;
+        if (selectedFlows.length >= GLOBAL_FLOW_LIMIT) break;
         const key = `${flow.exporter}|${flow.importer}`;
-        const touchesRegion = regionCountries.has(flow.exporter) || regionCountries.has(flow.importer);
-
-        if (!touchesRegion || visibleKeys.has(key)) continue;
-        visibleKeys.add(key);
-        coverageFlows.push(flow);
-        addedForRegion++;
+        if (selectedKeys.has(key)) continue;
+        selectedKeys.add(key);
+        selectedFlows.push(flow);
       }
+
+      return selectedFlows;
+    }
+
+    return sortedFlows.slice(0, 30);
+  }, [scopedBilateralFlows, getVisibleFlowValue, isGlobalView, selectedExporter, selectedImporter, selectedCountry]);
+
+  const globalPanelData = useMemo((): PanelRow[] => {
+    if (!isGlobalView || countryTable !== "table6") return [];
+
+    const totalValue = visibleFlows.reduce((sum, flow) => sum + getVisibleFlowValue(flow), 0);
+    const exporterTotals = new Map<string, number>();
+    const importerTotals = new Map<string, number>();
+
+    visibleFlows.forEach((flow) => {
+      const value = getVisibleFlowValue(flow);
+      exporterTotals.set(flow.exporter, (exporterTotals.get(flow.exporter) || 0) + value);
+      importerTotals.set(flow.importer, (importerTotals.get(flow.importer) || 0) + value);
     });
 
-    // Keep the top routes for magnitude, then add a few real routes that make global coverage explicit.
-    return [...topFlows, ...coverageFlows];
-  }, [scopedBilateralFlows, getVisibleFlowValue, selectedExporter, selectedImporter, selectedCountry]);
+    const buildPartnerItems = (totals: Map<string, number>) => {
+      return Array.from(totals.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([countryCode, value]) => ({
+          countryCode,
+          countryName: ISO3_TO_LABEL[countryCode] || countryCode,
+          value,
+          percentage: totalValue > 0 ? (value / totalValue) * 100 : 0,
+        }));
+    };
+
+    return [
+      {
+        label: selectedDataField === 'emissions' ? "全球线路碳排放" : "全球线路出口量",
+        value: selectedDataField === 'emissions' ? formatEmissionsByUnitCompact(totalValue, 'ton') : `${formatChineseQuantity(totalValue)}吨`,
+        type: 'metric',
+      },
+      {
+        label: "展示线路",
+        value: `${visibleFlows.length} / ${GLOBAL_FLOW_LIMIT}`,
+        type: 'metric',
+      },
+      {
+        label: "贸易伙伴数",
+        value: JSON.stringify({
+          tradeDirection: 'both',
+          selectedDataField,
+          viewMode,
+          selectedCommodity,
+          selectedCommodityLabel: selectedCommodity === 'all'
+            ? '全部产品'
+            : ENGLISH_TO_CHINESE[selectedCommodity] || selectedCommodity,
+          metricLabel: selectedDataField === 'emissions' ? '碳排放' : '出口量',
+          exportCount: exporterTotals.size,
+          importCount: importerTotals.size,
+          exportPartners: buildPartnerItems(exporterTotals),
+          importPartners: buildPartnerItems(importerTotals),
+        } satisfies PartnerPanelData),
+        type: 'partners',
+      },
+    ];
+  }, [countryTable, getVisibleFlowValue, isGlobalView, selectedCommodity, selectedDataField, viewMode, visibleFlows]);
 
   // ── Build panel data for selected country & table ──
   const countryPanelData = useMemo((): PanelRow[] => {
+    if (globalPanelData.length > 0) return globalPanelData;
+
     const iso = selectedCountry?.iso3;
     if (!iso) return [{ label: "无数据", value: "点击地图上的国家查看数据" }];
 
@@ -1383,7 +1528,7 @@ export default function TradeMap() {
       default:
         return [{ label: "无数据", value: "当前表暂不支持展示" }];
     }
-  }, [selectedCountry, selectedYear, countryTable, productionDataAll, tradeDataAll, prodStructureDataAll, consStructureDataAll, exportStructureDataAll, allBilateralFlows, allBilateralFlowsAllYears, viewMode, formatChineseNumber, selectedDataField, selectedCommodity, selectedEmissionsUnit, tradeDirection]);
+  }, [selectedCountry, selectedYear, countryTable, productionDataAll, tradeDataAll, prodStructureDataAll, consStructureDataAll, exportStructureDataAll, allBilateralFlows, allBilateralFlowsAllYears, viewMode, formatChineseNumber, selectedDataField, selectedCommodity, selectedEmissionsUnit, tradeDirection, globalPanelData]);
 
   // ── Update flows only (for performance - doesn't redraw map base) ──
   const updateFlowsOnly = useCallback(() => {
@@ -1410,6 +1555,7 @@ export default function TradeMap() {
     const minValue = Math.min(...allValues.filter(v => v > 0), 1);
     const defs = svg.select("defs");
     defs.selectAll('[id^="flow-gradient-"]').remove();
+    const disableFlowAnimation = isGlobalView && !selectedExporter && !selectedImporter && !selectedCountry;
 
     const animatedIcons: AnimatedFlowIcon[] = [];
 
@@ -1448,36 +1594,37 @@ export default function TradeMap() {
         .attr("stroke-linecap", "round");
       if (visualWeight.dashArray) flowLine.attr("stroke-dasharray", visualWeight.dashArray);
 
-      const currentIconSize = visualWeight.iconSize;
-      const duration = visualWeight.duration;
-      const delay = idx * 50;
+      if (!disableFlowAnimation) {
+        const currentIconSize = visualWeight.iconSize;
+        const duration = visualWeight.duration;
+        const delay = idx * 50;
 
-      const movingIcon = flowPathGroup.append("g").attr("class", "moving-flow-icon").style("opacity", "0");
-      const arrowSize = tier === 'small' || tier === 'tiny' ? 10 : 8;
-      const arrowGroup = movingIcon.append("g").attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
+        const movingIcon = flowPathGroup.append("g").attr("class", "moving-flow-icon").style("opacity", "0");
+        const arrowSize = tier === 'small' || tier === 'tiny' ? 10 : 8;
+        const arrowGroup = movingIcon.append("g").attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
 
-      const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
-      arrowGroup.append("path")
-        .attr("d", getArrowPath(tier, arrowSize))
-        .attr("fill", tierColors[tier].primary)
-        .attr("fill-opacity", arrowMaxOpacity)
-        .style("will-change", "transform, opacity")
-        .style("transform", "translateZ(0)");
-      
-      // Add stroke only for large arrows where it's visually necessary
-      if (tier === 'large') {
+        const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
         arrowGroup.append("path")
           .attr("d", getArrowPath(tier, arrowSize))
-          .attr("fill", "none")
-          .attr("stroke", tierColors[tier].primary)
-          .attr("stroke-opacity", 1)
-          .attr("stroke-width", 0.8)
-          .attr("stroke-linejoin", "round")
+          .attr("fill", tierColors[tier].primary)
+          .attr("fill-opacity", arrowMaxOpacity)
           .style("will-change", "transform, opacity")
           .style("transform", "translateZ(0)");
-      }
 
-      animatedIcons.push({ delay, duration, fx, fy, movingIcon, mx, my, startTime: null, tx, ty, maxOpacity: arrowMaxOpacity });
+        if (tier === 'large') {
+          arrowGroup.append("path")
+            .attr("d", getArrowPath(tier, arrowSize))
+            .attr("fill", "none")
+            .attr("stroke", tierColors[tier].primary)
+            .attr("stroke-opacity", 1)
+            .attr("stroke-width", 0.8)
+            .attr("stroke-linejoin", "round")
+            .style("will-change", "transform, opacity")
+            .style("transform", "translateZ(0)");
+        }
+
+        animatedIcons.push({ delay, duration, fx, fy, movingIcon, mx, my, startTime: null, tx, ty, maxOpacity: arrowMaxOpacity });
+      }
 
       flowPathGroup.append("path")
         .attr("d", pathD)
@@ -1580,7 +1727,7 @@ export default function TradeMap() {
       }
       renderCountryLabels(labelGroupRef.current, projection, isoMap, activeCountryCodes, selectedCountryMetricBadge);
     }
-  }, [visibleFlows, selectedDataField, getVisibleFlowValue, selectedCountry, selectedCountryMetricBadge]);
+  }, [visibleFlows, selectedDataField, getVisibleFlowValue, isGlobalView, selectedCountry, selectedCountryMetricBadge, selectedExporter, selectedImporter]);
 
   // ── Draw map ──
   const drawMap = useCallback(async () => {
@@ -1604,7 +1751,6 @@ export default function TradeMap() {
     svg.attr("width", width).attr("height", height).style("cursor", "grab");
 
     const defs = svg.append("defs");
-    const viewport = svg.append("g").attr("class", "map-viewport");
 
     defs.append("radialGradient").attr("id", "og").attr("cx", "50%").attr("cy", "38%").attr("r", "82%")
       .selectAll("stop").data([["0%", "#f8fcff"], ["42%", "#edf4fb"], ["72%", "#e3eef9"], ["100%", "#dbe8f5"]])
@@ -1617,6 +1763,11 @@ export default function TradeMap() {
       .enter().append("stop").attr("offset", d => d[0]).attr("stop-color", d => d[1]);
     defs.append("filter").attr("id", "ls").append("feDropShadow").attr("dx", 0).attr("dy", 1).attr("stdDeviation", 2).attr("flood-color", "#0f172a").attr("flood-opacity", 0.04);
     defs.append("filter").attr("id", "fg").append("feDropShadow").attr("dx", 0).attr("dy", 0).attr("stdDeviation", 2).attr("flood-color", "#7aa9ff").attr("flood-opacity", 0.18);
+
+    svg.append("rect").attr("width", width).attr("height", height).attr("fill", "url(#og)");
+    svg.append("rect").attr("width", width).attr("height", height).attr("fill", "url(#mg)");
+
+    const viewport = svg.append("g").attr("class", "map-viewport");
 
     const response = await fetch("/data/world-countries-10m.geojson");
     const worldData = (await response.json()) as FeatureCollection<Geometry, Record<string, unknown>>;
@@ -1636,9 +1787,6 @@ export default function TradeMap() {
     projection.translate([width / 2, height / 2 + height * 0.02]);
     const pathGen = geoPath().projection(projection);
 
-    viewport.append("rect").attr("width", width).attr("height", height).attr("fill", "url(#og)");
-    viewport.append("rect").attr("width", width).attr("height", height).attr("fill", "url(#mg)");
-
     const graticule = geoGraticule().step([20, 20]);
     viewport.append("path").datum(graticule()).attr("d", pathGen as any)
       .attr("fill", "none").attr("stroke", "#8fb0d2").attr("stroke-opacity", 0.18).attr("stroke-width", 0.65).attr("stroke-dasharray", "3 5");
@@ -1650,7 +1798,12 @@ export default function TradeMap() {
       .style("cursor", "pointer")
       .on("click", (_event, data) => {
         const iso = getFeatureIso(data);
-        if (iso && iso !== "-99") setSelectedCountry({ iso3: iso, name: getFeatureName(data) });
+        if (iso && iso !== "-99") {
+          setIsGlobalView(false);
+          setSelectedExporter(null);
+          setSelectedImporter(null);
+          setSelectedCountry({ iso3: iso, name: getFeatureName(data) });
+        }
       })
       .on("mouseenter", function () { d3.select(this).attr("fill", "#d8f1ff").attr("stroke", "#38bdf8").attr("stroke-width", 1.2); })
       .on("mouseleave", function (_event, data) {
@@ -1682,9 +1835,7 @@ export default function TradeMap() {
     const minValue = Math.min(...allValues.filter(v => v > 0), 1);
     const flowGroup = viewport.append("g").attr("class", "tf");
     flowGroupRef.current = flowGroup;
-
-    // Define transport icons in SVG defs (base size 28px, will be scaled dynamically)
-    const baseIconSize = 28;
+    const disableFlowAnimation = isGlobalView && !selectedExporter && !selectedImporter && !selectedCountry;
 
     if (animationFrameIdRef.current !== null) {
       cancelAnimationFrame(animationFrameIdRef.current);
@@ -1734,53 +1885,53 @@ export default function TradeMap() {
         .attr("stroke-linecap", "round");
       if (visualWeight.dashArray) flowLine.attr("stroke-dasharray", visualWeight.dashArray);
 
-      // Create animated icon with dynamic size
-      const currentIconSize = visualWeight.iconSize;
-      const duration = visualWeight.duration;
-      const delay = 0;
+      if (!disableFlowAnimation) {
+        const currentIconSize = visualWeight.iconSize;
+        const duration = visualWeight.duration;
+        const delay = 0;
 
-      const movingIcon = flowGroup.append("g")
-        .attr("class", "moving-flow-icon")
-        .style("opacity", "0");
+        const movingIcon = flowGroup.append("g")
+          .attr("class", "moving-flow-icon")
+          .style("opacity", "0");
 
-      const arrowSize = tier === 'small' || tier === 'tiny' ? 10 : 8;
-      const arrowGroup = movingIcon.append("g")
-        .attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
+        const arrowSize = tier === 'small' || tier === 'tiny' ? 10 : 8;
+        const arrowGroup = movingIcon.append("g")
+          .attr("transform", `translate(${currentIconSize * 0.5}, 0)`);
 
-      const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
-      arrowGroup.append("path")
-        .attr("d", getArrowPath(tier, arrowSize))
-        .attr("fill", tierColors[tier].primary)
-        .attr("fill-opacity", arrowMaxOpacity)
-        .style("will-change", "transform, opacity")
-        .style("transform", "translateZ(0)");
-      
-      // Add stroke only for large arrows where it's visually necessary
-      if (tier === 'large') {
+        const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
         arrowGroup.append("path")
           .attr("d", getArrowPath(tier, arrowSize))
-          .attr("fill", "none")
-          .attr("stroke", tierColors[tier].primary)
-          .attr("stroke-opacity", 1)
-          .attr("stroke-width", 0.8)
-          .attr("stroke-linejoin", "round")
+          .attr("fill", tierColors[tier].primary)
+          .attr("fill-opacity", arrowMaxOpacity)
           .style("will-change", "transform, opacity")
           .style("transform", "translateZ(0)");
-      }
 
-      animatedIcons.push({
-        delay,
-        duration,
-        fx,
-        fy,
-        movingIcon,
-        mx,
-        my,
-        startTime: null,
-        tx,
-        ty,
-        maxOpacity: arrowMaxOpacity,
-      });
+        if (tier === 'large') {
+          arrowGroup.append("path")
+            .attr("d", getArrowPath(tier, arrowSize))
+            .attr("fill", "none")
+            .attr("stroke", tierColors[tier].primary)
+            .attr("stroke-opacity", 1)
+            .attr("stroke-width", 0.8)
+            .attr("stroke-linejoin", "round")
+            .style("will-change", "transform, opacity")
+            .style("transform", "translateZ(0)");
+        }
+
+        animatedIcons.push({
+          delay,
+          duration,
+          fx,
+          fy,
+          movingIcon,
+          mx,
+          my,
+          startTime: null,
+          tx,
+          ty,
+          maxOpacity: arrowMaxOpacity,
+        });
+      }
 
       // Invisible interaction area for hover
       flowGroup.append("path")
@@ -1891,7 +2042,7 @@ export default function TradeMap() {
     countriesRef.current = countries;
     mapInitializedRef.current = true;
 
-  }, [visibleFlows, selectedDataField, updateFlowsOnly, getVisibleFlowValue, selectedCountryMetricBadge]);
+  }, [visibleFlows, selectedDataField, updateFlowsOnly, getVisibleFlowValue, isGlobalView, selectedCountry, selectedCountryMetricBadge, selectedExporter, selectedImporter]);
 
   useEffect(() => {
     let mounted = true;
@@ -2006,15 +2157,26 @@ export default function TradeMap() {
     return { Icon: BarChart3, color: 'bg-sky-100 text-sky-600' };
   };
 
+  const showGlobalPanel = isGlobalView && countryTable === "table6";
+  const hasPanelSelection = showGlobalPanel || Boolean(selectedCountry);
+  const panelTitle = showGlobalPanel
+    ? GLOBAL_PANEL_LABEL
+    : selectedCountry
+      ? (ISO3_TO_LABEL[selectedCountry.iso3] || selectedCountry.name)
+      : "";
+  const panelCode = showGlobalPanel ? GLOBAL_PANEL_CODE : (selectedCountry?.iso3 || "");
+
   return (
     <section className="w-full">
       <div className="relative overflow-hidden rounded-[24px] border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(244,249,255,0.96))] shadow-[0_22px_60px_rgba(15,23,42,0.07)] flex flex-col">
         {/* ── Filter Bar ── */}
         <TradeMapFilters
+          isGlobalView={isGlobalView}
+          onActivateGlobalView={activateGlobalView}
           selectedExporter={selectedExporter}
-          setSelectedExporter={setSelectedExporter}
+          setSelectedExporter={handleExporterChange}
           selectedImporter={selectedImporter}
-          setSelectedImporter={setSelectedImporter}
+          setSelectedImporter={handleImporterChange}
           tradeDirection={tradeDirection}
           setTradeDirection={setTradeDirection}
           selectedCommodity={selectedCommodity}
@@ -2033,7 +2195,7 @@ export default function TradeMap() {
         {/* ── Map & Panel ── */}
         <div className="flex">
           {/* ── Map area ── */}
-          <div ref={containerRef} className="relative flex-1 trade-map-container bg-[radial-gradient(circle_at_top_left,rgba(125,211,252,0.15),transparent_32%),linear-gradient(180deg,rgba(236,245,255,0.7),rgba(245,249,255,0.88))]" style={{ aspectRatio: '1.85 / 1' }}>
+          <div ref={containerRef} className="relative flex-1 trade-map-container overflow-hidden bg-[#ecf3f9]" style={{ aspectRatio: '1.85 / 1' }}>
 
 
             <svg ref={svgRef} className="h-full w-full gpu-accelerate" />
@@ -2196,17 +2358,17 @@ export default function TradeMap() {
 
           {/* ── Country Info Side Panel ── */}
           <div className="flex w-[500px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-sky-100/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(247,251,255,0.96))] p-5">
-            {selectedCountry ? (
+            {hasPanelSelection ? (
               <div className="flex flex-col gap-4">
                 <div className="rounded-[28px] border border-white/80 bg-white/90 p-4 shadow-[0_14px_38px_rgba(15,23,42,0.06)]">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h4 className="truncate text-[2rem] font-bold leading-none tracking-tight text-gray-950">
-                        {ISO3_TO_LABEL[selectedCountry.iso3] || selectedCountry.name}
+                        {panelTitle}
                       </h4>
                     </div>
                     <span className="shrink-0 rounded-full border border-sky-100 bg-sky-50 px-3 py-1.5 font-mono text-sm font-semibold text-[#0080ff]">
-                      {selectedCountry.iso3}
+                      {panelCode}
                     </span>
                   </div>
 

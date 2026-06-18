@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { ChevronDown, Search, X, ArrowRightLeft, TrendingUp, TrendingDown, Calendar, Package, BarChart3, Factory, ShoppingCart, Truck } from 'lucide-react';
+import { ChevronDown, Search, X, ArrowRightLeft, TrendingUp, TrendingDown, Calendar, Package, BarChart3, Factory, ShoppingCart, Truck, Globe2 } from 'lucide-react';
 import { ISO3_TO_LABEL } from '@/lib/iso3-labels';
 
 const ENGLISH_TO_CHINESE: Record<string, string> = {
@@ -58,6 +58,8 @@ function getCountriesList(): CountryOption[] {
 }
 
 interface TradeMapFiltersProps {
+  isGlobalView: boolean;
+  onActivateGlobalView: () => void;
   selectedExporter: string | null;
   setSelectedExporter: (value: string | null) => void;
   selectedImporter: string | null;
@@ -78,6 +80,8 @@ interface TradeMapFiltersProps {
 }
 
 export default function TradeMapFilters({
+  isGlobalView,
+  onActivateGlobalView,
   selectedExporter,
   setSelectedExporter,
   selectedImporter,
@@ -180,6 +184,19 @@ export default function TradeMapFilters({
 
       {countryTable === 'table6' && (
       <>
+      <button
+        type="button"
+        onClick={onActivateGlobalView}
+        className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold shadow-sm transition-all ${
+          isGlobalView
+            ? 'border-sky-300 bg-[linear-gradient(135deg,#eff8ff,#dbeafe)] text-[#0f6fe8]'
+            : 'border-gray-200 bg-white text-gray-700 hover:border-sky-200 hover:bg-sky-50/40'
+        }`}
+      >
+        <Globe2 className={`h-4 w-4 ${isGlobalView ? 'text-[#0f6fe8]' : 'text-sky-500'}`} strokeWidth={2.25} />
+        <span>全球</span>
+      </button>
+
       {/* 出口国选择器 */}
       <div ref={exporterRef} className="relative">
         <button

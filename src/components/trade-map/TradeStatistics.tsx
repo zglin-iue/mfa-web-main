@@ -6,29 +6,56 @@ import dynamic from 'next/dynamic';
 import { useAluminumData } from '@/components/providers/DataProvider';
 import { useTradeStore } from '@/store/useTradeStore';
 import { getSectorColor } from './sectorColors';
-import { TrendingUp, BarChart3, PieChart, Activity, Factory, ShoppingCart, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
+import { TrendingUp, BarChart3, LayoutGrid, Activity, Factory, ShoppingCart, ArrowUpRight, ArrowDownLeft, Orbit } from 'lucide-react';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 
-const COUNTRY_COLORS = [
-  '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#06b6d4', '#ec4899', '#f97316', '#84cc16', '#6366f1',
-];
-
 const ISO3_TO_FLAG: Record<string, string> = {
-  USA: '🇺🇸', CHN: '🇨🇳', JPN: '🇯🇵', DEU: '🇩🇪', GBR: '🇬🇧',
-  FRA: '🇫🇷', ITA: '🇮🇹', CAN: '🇨🇦', KOR: '🇰🇷', RUS: '🇷🇺',
-  IND: '🇮🇳', BRA: '🇧🇷', AUS: '🇦🇺', ESP: '🇪🇸', MEX: '🇲🇽',
-  IDN: '🇮🇩', NLD: '🇳🇱', SAU: '🇸🇦', TUR: '🇹🇷', CHE: '🇨🇭',
-  ARE: '🇦🇪', SGP: '🇸🇬', THA: '🇹🇭', ZAF: '🇿🇦', EGY: '🇪🇬',
-  NGA: '🇳🇬', ARG: '🇦🇷', MYS: '🇲🇾', POL: '🇵🇱', SWE: '🇸🇪',
-  BEL: '🇧🇪', AUT: '🇦🇹', NOR: '🇳🇴', VNM: '🇻🇳', PHL: '🇵🇭',
-  PAK: '🇵🇰', ISR: '🇮🇱', CHL: '🇨🇱', PER: '🇵🇪', COL: '🇨🇴',
-  MAR: '🇲🇦', KEN: '🇰🇪', ETH: '🇪🇹', DZA: '🇩🇿', GHA: '🇬🇭',
-  IRL: '🇮🇪', DNK: '🇩🇰', FIN: '🇫🇮', CZE: '🇨🇿', ROU: '🇷🇴',
-  PRT: '🇵🇹', GRC: '🇬🇷', HUN: '🇭🇺', UKR: '🇺🇦', NZL: '🇳🇿',
-  VEN: '🇻🇪', ECU: '🇪🇨', TZA: '🇹🇿', AGO: '🇦🇴', CMR: '🇨🇲',
-  CIV: '🇨🇮', SEN: '🇸🇳', UGA: '🇺🇬', TUN: '🇹🇳', BGD: '🇧🇩',
+  ABW: "🇦🇼", AFG: "🇦🇫", AGO: "🇦🇴", AIA: "🇦🇮", ALB: "🇦🇱",
+  AND: "🇦🇩", ARE: "🇦🇪", ARG: "🇦🇷", ARM: "🇦🇲", ASM: "🇦🇸",
+  ATA: "🇦🇶", ATF: "🇹🇫", ATG: "🇦🇬", AUS: "🇦🇺", AUT: "🇦🇹",
+  AZE: "🇦🇿", BDI: "🇧🇮", BEL: "🇧🇪", BEN: "🇧🇯", BFA: "🇧🇫",
+  BGD: "🇧🇩", BGR: "🇧🇬", BHR: "🇧🇭", BHS: "🇧🇸", BIH: "🇧🇦",
+  BLM: "🇧🇱", BLR: "🇧🇾", BLZ: "🇧🇿", BMU: "🇧🇲", BOL: "🇧🇴",
+  BRA: "🇧🇷", BRB: "🇧🇧", BRN: "🇧🇳", BTN: "🇧🇹", BWA: "🇧🇼",
+  CAF: "🇨🇫", CAN: "🇨🇦", CHE: "🇨🇭", CHL: "🇨🇱", CHN: "🇨🇳",
+  CIV: "🇨🇮", CMR: "🇨🇲", COD: "🇨🇩", COG: "🇨🇬", COK: "🇨🇰",
+  COL: "🇨🇴", COM: "🇰🇲", CPV: "🇨🇻", CRI: "🇨🇷", CUB: "🇨🇺",
+  CUW: "🇨🇼", CYM: "🇰🇾", CYP: "🇨🇾", CZE: "🇨🇿", DEU: "🇩🇪",
+  DJI: "🇩🇯", DMA: "🇩🇲", DNK: "🇩🇰", DOM: "🇩🇴", DZA: "🇩🇿",
+  ECU: "🇪🇨", EGY: "🇪🇬", ERI: "🇪🇷", ESP: "🇪🇸", EST: "🇪🇪",
+  ETH: "🇪🇹", FIN: "🇫🇮", FJI: "🇫🇯", FLK: "🇫🇰", FRO: "🇫🇴",
+  FSM: "🇫🇲", GAB: "🇬🇦", GBR: "🇬🇧", GEO: "🇬🇪", GHA: "🇬🇭",
+  GIB: "🇬🇮", GIN: "🇬🇳", GMB: "🇬🇲", GNB: "🇬🇼", GNQ: "🇬🇶",
+  GRC: "🇬🇷", GRD: "🇬🇩", GRL: "🇬🇱", GTM: "🇬🇹", GUM: "🇬🇺",
+  GUY: "🇬🇾", HKG: "🇭🇰", HMD: "🇭🇲", HND: "🇭🇳", HRV: "🇭🇷",
+  HTI: "🇭🇹", HUN: "🇭🇺", IDN: "🇮🇩", IND: "🇮🇳", IOT: "🇮🇴",
+  IRL: "🇮🇪", IRN: "🇮🇷", IRQ: "🇮🇶", ISL: "🇮🇸", ISR: "🇮🇱",
+  ITA: "🇮🇹", JAM: "🇯🇲", JOR: "🇯🇴", JPN: "🇯🇵", KAZ: "🇰🇿",
+  KEN: "🇰🇪", KGZ: "🇰🇬", KHM: "🇰🇭", KIR: "🇰🇮", KNA: "🇰🇳",
+  KOR: "🇰🇷", KWT: "🇰🇼", LAO: "🇱🇦", LBN: "🇱🇧", LBR: "🇱🇷",
+  LBY: "🇱🇾", LCA: "🇱🇨", LKA: "🇱🇰", LSO: "🇱🇸", LTU: "🇱🇹",
+  LUX: "🇱🇺", LVA: "🇱🇻", MAC: "🇲🇴", MAR: "🇲🇦", MDA: "🇲🇩",
+  MDG: "🇲🇬", MDV: "🇲🇻", MEX: "🇲🇽", MHL: "🇲🇭", MKD: "🇲🇰",
+  MLI: "🇲🇱", MLT: "🇲🇹", MMR: "🇲🇲", MNE: "🇲🇪", MNG: "🇲🇳",
+  MNP: "🇲🇵", MOZ: "🇲🇿", MRT: "🇲🇷", MSR: "🇲🇸", MUS: "🇲🇺",
+  MWI: "🇲🇼", MYS: "🇲🇾", NAM: "🇳🇦", NCL: "🇳🇨", NER: "🇳🇪",
+  NFK: "🇳🇫", NGA: "🇳🇬", NIC: "🇳🇮", NLD: "🇳🇱", NOR: "🇳🇴",
+  NPL: "🇳🇵", NRU: "🇳🇷", NZL: "🇳🇿", OMN: "🇴🇲", PAK: "🇵🇰",
+  PAN: "🇵🇦", PER: "🇵🇪", PHL: "🇵🇭", PLW: "🇵🇼", PNG: "🇵🇬",
+  POL: "🇵🇱", PRK: "🇰🇵", PRT: "🇵🇹", PRY: "🇵🇾", PSE: "🇵🇸",
+  PYF: "🇵🇫", QAT: "🇶🇦", ROU: "🇷🇴", RUS: "🇷🇺", RWA: "🇷🇼",
+  SAU: "🇸🇦", SDN: "🇸🇩", SEN: "🇸🇳", SGP: "🇸🇬", SHN: "🇸🇭",
+  SLB: "🇸🇧", SLE: "🇸🇱", SLV: "🇸🇻", SMR: "🇸🇲", SOM: "🇸🇴",
+  SPM: "🇵🇲", SRB: "🇷🇸", SSD: "🇸🇸", STP: "🇸🇹", SUR: "🇸🇷",
+  SVK: "🇸🇰", SVN: "🇸🇮", SWE: "🇸🇪", SWZ: "🇸🇿", SXM: "🇸🇽",
+  SYC: "🇸🇨", SYR: "🇸🇾", TCA: "🇹🇨", TCD: "🇹🇩", TGO: "🇹🇬",
+  THA: "🇹🇭", TJK: "🇹🇯", TKM: "🇹🇲", TLS: "🇹🇱", TON: "🇹🇴",
+  TTO: "🇹🇹", TUN: "🇹🇳", TUR: "🇹🇷", TUV: "🇹🇻", TZA: "🇹🇿",
+  UGA: "🇺🇬", UKR: "🇺🇦", UMI: "🇺🇲", URY: "🇺🇾", USA: "🇺🇸",
+  UZB: "🇺🇿", VAT: "🇻🇦", VCT: "🇻🇨", VEN: "🇻🇪", VGB: "🇻🇬",
+  VNM: "🇻🇳", VUT: "🇻🇺", WLF: "🇼🇫", WSM: "🇼🇸", YEM: "🇾🇪",
+  ZAF: "🇿🇦", ZMB: "🇿🇲", ZWE: "🇿🇼",
 };
 
 function compactValue(value: number) {
@@ -128,6 +155,7 @@ export function StructureYoYChart({
       animationDuration: 800,
       tooltip: {
         trigger: 'item',
+        triggerOn: 'mousemove',
         backgroundColor: 'rgba(255, 255, 255, 0.96)',
         borderColor: 'rgba(226, 232, 240, 0.8)',
         borderWidth: 1,
@@ -135,6 +163,9 @@ export function StructureYoYChart({
         shadowColor: 'rgba(15, 23, 42, 0.08)',
         shadowBlur: 12,
         textStyle: { color: '#1e293b', fontSize: 13 },
+        axisPointer: {
+          type: 'cross',
+        },
         formatter: (params: { name: string; value: number; percent: number; data: { yoyChange: number; currentValue: number; prevValue: number } }) => {
           const { yoyChange, currentValue, prevValue } = params.data;
           const changeColor = yoyChange > 0 ? '#10b981' : yoyChange < 0 ? '#ef4444' : '#94a3b8';
@@ -167,6 +198,37 @@ export function StructureYoYChart({
         textStyle: { color: '#475569', fontSize: 11 },
         pageIconColor: '#64748b',
         pageTextStyle: { color: '#64748b' },
+        legendHoverLink: true,
+        tooltip: {
+          show: true,
+          backgroundColor: 'rgba(255, 255, 255, 0.96)',
+          borderColor: 'rgba(226, 232, 240, 0.8)',
+          borderWidth: 1,
+          padding: [12, 16],
+          shadowColor: 'rgba(15, 23, 42, 0.08)',
+          shadowBlur: 12,
+          textStyle: { color: '#1e293b', fontSize: 13 },
+          formatter: (params: { name: string }) => {
+            const item = data.find((d) => d.name === params.name);
+            if (!item) return params.name;
+            const { yoyChange, currentValue, prevValue } = item;
+            const changeColor = yoyChange > 0 ? '#10b981' : yoyChange < 0 ? '#ef4444' : '#94a3b8';
+            const changeSign = yoyChange > 0 ? '+' : '';
+            return `<div style="font-weight:700;margin-bottom:4px">${params.name}</div>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span style="color:#64748b">${selectedYear}年碳排放:</span>
+                      <strong>${compactTonValue(currentValue)} 吨</strong>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+                      <span style="color:#64748b">${prevYear}年碳排放:</span>
+                      <strong>${compactTonValue(prevValue)} 吨</strong>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+                      <span style="color:#64748b">同比变化:</span>
+                      <strong style="color:${changeColor}">${changeSign}${yoyChange.toFixed(1)}%</strong>
+                    </div>`;
+          },
+        },
         formatter: (name: string) => {
           const item = data.find((d) => d.name === name);
           if (item && item.yoyChange !== 0) {
@@ -193,11 +255,10 @@ export function StructureYoYChart({
           },
           emphasis: {
             label: {
-              show: true,
-              fontSize: 13,
-              fontWeight: 'bold',
-              color: '#1e293b',
-              formatter: '{b}\n{d}%',
+              show: false,
+            },
+            labelLine: {
+              show: false,
             },
             itemStyle: {
               shadowBlur: 16,
@@ -616,138 +677,78 @@ function SectorEmissionsChart({
     });
 
     const total = Array.from(byProduct.values()).reduce((sum, v) => sum + v, 0);
+    if (total <= 0) return null;
+
+    // 计算每个部门的原始占比
     const data = Array.from(byProduct.entries())
       .map(([productId, value]) => ({
         productId,
         name: commodityLabelMap[productId] || productId,
         value,
-        percent: ((value / total) * 100).toFixed(1),
+        rawPercent: (value / total) * 100,
       }))
       .sort((a, b) => b.value - a.value);
 
-    return data;
+    // 将占比 < 1% 的部门合并为"其他"，避免小扇区标签重叠
+    const MIN_DISPLAY_PERCENT = 1;
+    const mainSectors = data.filter((d) => d.rawPercent >= MIN_DISPLAY_PERCENT);
+    const otherSectors = data.filter((d) => d.rawPercent < MIN_DISPLAY_PERCENT);
+    const otherTotal = otherSectors.reduce((sum, d) => sum + d.value, 0);
+    const otherPercent = (otherTotal / total) * 100;
+
+    const result = mainSectors.map((d) => ({
+      productId: d.productId,
+      name: d.name,
+      value: d.value,
+      percent: d.rawPercent.toFixed(1),
+    }));
+
+    if (otherSectors.length > 0) {
+      result.push({
+        productId: 'Others',
+        name: `其他（${otherSectors.length}个部门）`,
+        value: otherTotal,
+        percent: otherPercent.toFixed(1),
+      });
+    }
+
+    return result;
   }, [prodStructureDataAll, selectedYear, commodityLabelMap]);
 
-  const option = useMemo(() => {
-    if (!sectorData?.length) return null;
+  // Waffle 数据：每格 = 1%，将各部门占比四舍五入到整数格
+  const sortedData = useMemo(
+    () => (sectorData ? [...sectorData].sort((a, b) => b.value - a.value) : []),
+    [sectorData],
+  );
+  const TOP_CELLS_THRESHOLD = 50;
+  type CellMeta = { name: string; productId: string; color: string; isTop: boolean };
+  const cells = useMemo<CellMeta[]>(() => {
+    const result: CellMeta[] = [];
+    let assigned = 0;
+    sortedData.forEach((item) => {
+      const count = Math.round(Number(item.percent));
+      const color = getSectorColor(item.productId);
+      const isTop = Number(item.percent) >= TOP_CELLS_THRESHOLD;
+      for (let i = 0; i < count && assigned < 100; i += 1) {
+        result.push({ name: item.name, productId: item.productId, color, isTop });
+        assigned += 1;
+      }
+    });
+    // 四舍五入可能凑不满 100 格，用最大占比的部门补齐
+    const top = sortedData[0];
+    while (assigned < 100 && top) {
+      result.push({
+        name: top.name,
+        productId: top.productId,
+        color: getSectorColor(top.productId),
+        isTop: Number(top.percent) >= TOP_CELLS_THRESHOLD,
+      });
+      assigned += 1;
+    }
+    return result;
+  }, [sortedData]);
 
-    const topSector = sectorData[0];
-
-    return {
-      animationDuration: 800,
-      tooltip: {
-        trigger: 'item',
-        backgroundColor: 'rgba(255, 255, 255, 0.96)',
-        borderColor: 'rgba(226, 232, 240, 0.8)',
-        borderWidth: 1,
-        padding: [12, 16],
-        shadowColor: 'rgba(15, 23, 42, 0.08)',
-        shadowBlur: 12,
-        textStyle: { color: '#1e293b', fontSize: 13 },
-        formatter: (params: { name: string; value: number; percent: number }) => {
-          return `<div style="font-weight:700;margin-bottom:4px">${params.name}</div>
-                  <div style="display:flex;align-items:center;gap:8px">
-                    <span style="color:#64748b">生产端排放:</span>
-                    <strong>${compactValue(params.value)} kg CO₂e</strong>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
-                    <span style="color:#64748b">全球占比:</span>
-                    <strong>${params.percent}%</strong>
-                  </div>`;
-        },
-      },
-      legend: {
-        type: 'scroll',
-        orient: 'vertical',
-        right: 10,
-        top: 20,
-        bottom: 20,
-        icon: 'circle',
-        itemWidth: 10,
-        itemHeight: 10,
-        itemGap: 12,
-        textStyle: { color: '#475569', fontSize: 11 },
-      },
-      series: [
-        {
-          name: '部门碳排放',
-          type: 'pie',
-          radius: ['40%', '68%'],
-          center: ['35%', '50%'],
-          roseType: 'area',
-          itemStyle: {
-            borderRadius: 6,
-            borderColor: '#fff',
-            borderWidth: 2,
-          },
-          label: {
-            show: false,
-          },
-          emphasis: {
-            label: {
-              show: true,
-              fontSize: 13,
-              fontWeight: 'bold',
-              color: '#1e293b',
-              formatter: '{b}\n{d}%',
-            },
-            itemStyle: {
-              shadowBlur: 16,
-              shadowOffsetX: 0,
-              shadowColor: 'rgba(0, 0, 0, 0.12)',
-            },
-          },
-          data: sectorData.map((item, index) => ({
-            ...item,
-            itemStyle: { color: getSectorColor(item.productId || item.name, index) },
-          })),
-        },
-      ],
-      graphic: topSector
-        ? [
-            {
-              type: 'group',
-              left: '22%',
-              top: '42%',
-              children: [
-                {
-                  type: 'text',
-                  style: {
-                    text: `${topSector.percent}%`,
-                    textAlign: 'center',
-                    fill: '#1e293b',
-                    fontSize: 20,
-                    fontWeight: 'bold',
-                  },
-                },
-                {
-                  type: 'text',
-                  top: 24,
-                  style: {
-                    text: `${topSector.name}`,
-                    textAlign: 'center',
-                    fill: '#64748b',
-                    fontSize: 11,
-                  },
-                },
-                {
-                  type: 'text',
-                  top: 40,
-                  style: {
-                    text: '占比最高',
-                    textAlign: 'center',
-                    fill: '#94a3b8',
-                    fontSize: 10,
-                  },
-                },
-              ],
-            },
-          ]
-        : [],
-    };
-  }, [sectorData]);
-
-  if (!option) {
+  if (!sectorData?.length) {
     return (
       <div className="flex h-[320px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80">
         <p className="text-sm font-medium text-slate-400">暂无部门排放数据</p>
@@ -758,13 +759,69 @@ function SectorEmissionsChart({
   return (
     <div className="rounded-2xl border border-slate-200/50 bg-white/60 p-4 backdrop-blur-md shadow-sm">
       <div className="mb-3 flex items-center gap-2">
-        <PieChart className="h-4 w-4 text-emerald-500" />
+        <LayoutGrid className="h-4 w-4 text-emerald-500" />
         <h4 className="text-sm font-bold text-slate-900">部门碳排放占比</h4>
         <span className="ml-auto text-[10px] font-medium text-slate-400">
           {selectedYear}年 · 全球
         </span>
       </div>
-      <ReactECharts option={option} style={{ height: 320, width: '100%' }} notMerge lazyUpdate />
+
+      <div className="flex items-start gap-5">
+        {/* 左侧：10x10 Waffle 网格（每格 = 1%） */}
+        <div className="relative shrink-0">
+          <div className="grid w-[176px] grid-cols-10 gap-[3px] rounded-2xl border border-slate-200/70 bg-slate-50/60 p-2.5">
+            {cells.map((cell, idx) => (
+              <div
+                key={idx}
+                title={`${cell.name} · ${sortedData.find((d) => d.productId === cell.productId)?.percent}%`}
+                className={`aspect-square rounded-[2px] transition-all duration-150 hover:scale-125 hover:z-10 hover:shadow-md ${
+                  cell.isTop ? 'ring-1 ring-white/60' : ''
+                }`}
+                style={{ backgroundColor: cell.color }}
+              />
+            ))}
+          </div>
+          <div className="mt-1.5 text-center text-[10px] font-medium text-slate-400">
+            每格 = 1%
+          </div>
+        </div>
+
+        {/* 右侧：图例 + 占比 */}
+        <div className="min-w-0 flex-1 space-y-1.5">
+          {sortedData.map((item) => {
+            const color = getSectorColor(item.productId);
+            const isTop = Number(item.percent) >= TOP_CELLS_THRESHOLD;
+            return (
+              <div
+                key={item.productId}
+                className={`flex items-center gap-2 rounded-lg px-2 py-1 transition-colors ${
+                  isTop ? 'bg-emerald-50/60' : 'hover:bg-slate-50/80'
+                }`}
+              >
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-sm"
+                  style={{ backgroundColor: color }}
+                />
+                <span
+                  className={`min-w-0 flex-1 truncate text-[12px] ${
+                    isTop ? 'font-semibold text-slate-900' : 'text-slate-600'
+                  }`}
+                  title={item.name}
+                >
+                  {item.name}
+                </span>
+                <span
+                  className={`shrink-0 text-[12px] tabular-nums ${
+                    isTop ? 'font-bold text-emerald-700' : 'font-medium text-slate-500'
+                  }`}
+                >
+                  {item.percent}%
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -1195,6 +1252,7 @@ function BilateralFlowChart({
   bilateralFlowsAll,
   selectedYear,
   isoLabelMap,
+  selectedCountry,
 }: {
   bilateralFlowsAll: Array<{
     year: number;
@@ -1206,105 +1264,266 @@ function BilateralFlowChart({
   }>;
   selectedYear: number;
   isoLabelMap: Record<string, string>;
+  selectedCountry?: { iso3: string; name: string } | null;
 }) {
   const option = useMemo(() => {
     const yearData = bilateralFlowsAll.filter((r) => r.year === selectedYear);
     if (!yearData.length) return null;
 
-    // Aggregate by exporter-importer pair
-    const pairMap = new Map<string, number>();
+    const focalIso = selectedCountry?.iso3 || null;
+    if (!focalIso) return null;
+    const focalLabel = isoLabelMap[focalIso] || selectedCountry?.name || focalIso;
+    const importNodeColor = '#bfd6ff';
+    const exportNodeColor = '#f8c5b8';
+    const focusNodeColor = '#ef4444';
+    const importFlowColor = 'rgba(96, 165, 250, 0.28)';
+    const exportFlowColor = 'rgba(248, 113, 113, 0.26)';
+    const clampLabel = (label: string, max = 8) => (label.length > max ? `${label.slice(0, max)}…` : label);
+
+    const partnerMap = new Map<string, { exports: number; imports: number }>();
     yearData.forEach((r) => {
-      const key = `${r.exporter_location_code}|${r.importer_location_code}`;
-      const current = pairMap.get(key) || 0;
-      pairMap.set(key, current + r.embodied_exports_kgco2e);
+      if (r.exporter_location_code === focalIso && r.importer_location_code !== focalIso) {
+        const partner = r.importer_location_code;
+        const current = partnerMap.get(partner) || { exports: 0, imports: 0 };
+        current.exports += r.embodied_exports_kgco2e;
+        partnerMap.set(partner, current);
+      }
+      if (r.importer_location_code === focalIso && r.exporter_location_code !== focalIso) {
+        const partner = r.exporter_location_code;
+        const current = partnerMap.get(partner) || { exports: 0, imports: 0 };
+        current.imports += r.embodied_exports_kgco2e;
+        partnerMap.set(partner, current);
+      }
     });
 
-    // Get top 15 flows
-    const sortedPairs = Array.from(pairMap.entries())
-      .map(([key, value]) => {
-        const [source, target] = key.split('|');
-        return { source, target, value };
-      })
-      .sort((a, b) => b.value - a.value)
+    const rankedPartners = Array.from(partnerMap.entries())
+      .map(([partnerIso, flows]) => ({
+        partnerIso,
+        partnerLabel: isoLabelMap[partnerIso] || partnerIso,
+        exports: flows.exports,
+        imports: flows.imports,
+        total: flows.exports + flows.imports,
+        net: flows.exports - flows.imports,
+      }))
+      .filter((item) => item.total > 0)
+      .sort((a, b) => b.total - a.total)
       .slice(0, 15);
 
-    const nodes = new Set<string>();
-    sortedPairs.forEach((p) => {
-      nodes.add(p.source);
-      nodes.add(p.target);
-    });
+    if (!rankedPartners.length) return null;
 
-    const nodeList = Array.from(nodes).map((name) => ({
-      name: isoLabelMap[name] || name,
-      itemStyle: { color: COUNTRY_COLORS[nodes.size % COUNTRY_COLORS.length] },
-    }));
+    const focalNodeName = `focus:${focalIso}`;
+    const importPartners = rankedPartners
+      .filter((item) => item.imports > 0)
+      .sort((a, b) => b.imports - a.imports)
+      .slice(0, 6);
+    const exportPartners = rankedPartners
+      .filter((item) => item.exports > 0)
+      .sort((a, b) => b.exports - a.exports)
+      .slice(0, 6);
 
-    const nodeNameMap = new Map(Array.from(nodes).map((n) => [n, isoLabelMap[n] || n]));
+    const nodes = [
+      ...importPartners.map((item) => ({
+        name: `import:${item.partnerIso}`,
+        displayName: item.partnerLabel,
+        rawLabel: item.partnerLabel,
+        direction: 'import' as const,
+        itemStyle: {
+          color: importNodeColor,
+        },
+      })),
+      {
+        name: focalNodeName,
+        displayName: focalLabel,
+        rawLabel: focalLabel,
+        direction: 'focus' as const,
+        itemStyle: {
+          color: focusNodeColor,
+        },
+      },
+      ...exportPartners.map((item) => ({
+        name: `export:${item.partnerIso}`,
+        displayName: item.partnerLabel,
+        rawLabel: item.partnerLabel,
+        direction: 'export' as const,
+        itemStyle: {
+          color: exportNodeColor,
+        },
+      })),
+    ];
+
+    const links = [
+      ...importPartners.map((item) => ({
+        source: `import:${item.partnerIso}`,
+        target: focalNodeName,
+        value: item.imports,
+        partnerIso: item.partnerIso,
+        partnerLabel: item.partnerLabel,
+        direction: 'import' as const,
+        imports: item.imports,
+        exports: item.exports,
+      })),
+      ...exportPartners.map((item) => ({
+        source: focalNodeName,
+        target: `export:${item.partnerIso}`,
+        value: item.exports,
+        partnerIso: item.partnerIso,
+        partnerLabel: item.partnerLabel,
+        direction: 'export' as const,
+        imports: item.imports,
+        exports: item.exports,
+      })),
+    ];
+
+    const totalImports = importPartners.reduce((sum, item) => sum + item.imports, 0);
+    const totalExports = exportPartners.reduce((sum, item) => sum + item.exports, 0);
 
     return {
-      animationDuration: 800,
+      animationDuration: 900,
       tooltip: {
         trigger: 'item',
         triggerOn: 'mousemove',
-        backgroundColor: 'rgba(255, 255, 255, 0.96)',
+        backgroundColor: 'rgba(255, 255, 255, 0.97)',
         borderColor: 'rgba(226, 232, 240, 0.8)',
         borderWidth: 1,
         padding: [12, 16],
         shadowColor: 'rgba(15, 23, 42, 0.08)',
-        shadowBlur: 12,
+        shadowBlur: 14,
         textStyle: { color: '#1e293b', fontSize: 13 },
-        formatter: (params: { dataType: string; name: string; value: number; data: { source?: string; target?: string } }) => {
+        formatter: (params: {
+          dataType?: 'node' | 'edge';
+          data?: {
+            displayName?: string;
+            rawLabel?: string;
+            direction?: 'import' | 'export' | 'focus';
+            partnerLabel?: string;
+            imports?: number;
+            exports?: number;
+          };
+          value?: number;
+        }) => {
+          const item = params.data;
+          if (!item) return '';
+
           if (params.dataType === 'edge') {
-            return `<div style="font-weight:700;margin-bottom:4px">${params.data.source} → ${params.data.target}</div>
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <span style="color:#64748b">隐含碳排放:</span>
-                      <strong>${compactValue(params.value)} kg CO₂e</strong>
+            const isImport = item.direction === 'import';
+            const heading = isImport
+              ? `${item.partnerLabel} → ${focalLabel}`
+              : `${focalLabel} → ${item.partnerLabel}`;
+            const amountLabel = isImport ? '进口隐含碳' : '出口隐含碳';
+            const net = (item.exports || 0) - (item.imports || 0);
+            return `<div style="font-weight:700;margin-bottom:6px">${heading}</div>
+                    <div style="display:flex;justify-content:space-between;gap:16px">
+                      <span style="color:#64748b">${amountLabel}</span>
+                      <strong>${compactTonValue(params.value || 0)} 吨</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;gap:16px;margin-top:4px">
+                      <span style="color:#64748b">双向总量</span>
+                      <strong>${compactTonValue((item.imports || 0) + (item.exports || 0))} 吨</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;gap:16px;margin-top:4px">
+                      <span style="color:#64748b">${net >= 0 ? '净流出' : '净流入'} ${focalLabel}</span>
+                      <strong style="color:${net >= 0 ? '#dc2626' : '#2563eb'}">${compactTonValue(Math.abs(net))} 吨</strong>
                     </div>`;
           }
-          return `<div style="font-weight:700">${params.name}</div>`;
+
+          if (item.direction === 'focus') {
+            return `<div style="font-weight:700;margin-bottom:6px">${focalLabel}</div>
+                    <div style="display:flex;justify-content:space-between;gap:16px">
+                      <span style="color:#64748b">重点进口通道</span>
+                      <strong style="color:#2563eb">${compactTonValue(totalImports)} 吨</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;gap:16px;margin-top:4px">
+                      <span style="color:#64748b">重点出口通道</span>
+                      <strong style="color:#f97360">${compactTonValue(totalExports)} 吨</strong>
+                    </div>`;
+          }
+
+          return `<div style="font-weight:700;margin-bottom:6px">${item.displayName}</div>
+                  <div style="display:flex;justify-content:space-between;gap:16px">
+                    <span style="color:#64748b">${item.direction === 'import' ? '对华流入' : '自华流出'}</span>
+                    <strong>${compactTonValue(params.value || 0)} 吨</strong>
+                  </div>`;
         },
       },
       series: [
         {
           type: 'sankey',
-          layout: 'none',
+          left: 112,
+          right: 128,
+          top: 30,
+          bottom: 28,
+          nodeWidth: 18,
+          nodeGap: 16,
+          nodeAlign: 'justify',
+          draggable: false,
+          layoutIterations: 48,
           emphasis: {
             focus: 'adjacency',
           },
-          nodeAlign: 'left',
-          data: nodeList,
-          links: sortedPairs.map((p) => ({
-            source: nodeNameMap.get(p.source),
-            target: nodeNameMap.get(p.target),
-            value: p.value,
+          data: nodes,
+          links: links.map((link) => ({
+            ...link,
+            lineStyle: {
+              color: link.direction === 'import' ? importFlowColor : exportFlowColor,
+              opacity: 0.92,
+              curveness: 0.5,
+            },
           })),
           lineStyle: {
-            color: 'gradient',
             curveness: 0.5,
-            opacity: 0.4,
           },
           itemStyle: {
-            borderWidth: 1,
-            borderColor: '#fff',
+            borderWidth: 1.5,
+            borderColor: '#ffffff',
           },
           label: {
             color: '#475569',
             fontSize: 11,
-            fontWeight: 500,
+            fontWeight: 600,
+            width: 84,
+            overflow: 'truncate',
+            ellipsis: '…',
+            formatter: (node: { data: { displayName?: string } }) => clampLabel(node.data.displayName || ''),
           },
-          top: 20,
-          bottom: 20,
-          left: 20,
-          right: 20,
+          levels: [
+            {
+              depth: 0,
+              itemStyle: { borderColor: '#ffffff' },
+              lineStyle: { color: importFlowColor, opacity: 0.92 },
+              label: {
+                position: 'left',
+                align: 'right',
+              },
+            },
+            {
+              depth: 1,
+              itemStyle: { borderColor: '#ffffff' },
+              label: {
+                color: '#0f172a',
+                fontWeight: 700,
+              },
+            },
+            {
+              depth: 2,
+              itemStyle: { borderColor: '#ffffff' },
+              lineStyle: { color: exportFlowColor, opacity: 0.92 },
+              label: {
+                position: 'right',
+                align: 'left',
+              },
+            },
+          ],
         },
       ],
     };
-  }, [bilateralFlowsAll, selectedYear, isoLabelMap]);
+  }, [bilateralFlowsAll, isoLabelMap, selectedCountry, selectedYear]);
 
   if (!option) {
     return (
-      <div className="flex h-[400px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80">
-        <p className="text-sm font-medium text-slate-400">暂无双边贸易数据</p>
+      <div className="flex h-[480px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80">
+        <p className="text-sm font-medium text-slate-400">
+          {selectedCountry ? '暂无双边贸易数据' : '全球模式下请选择国家查看双边贸易流向'}
+        </p>
       </div>
     );
   }
@@ -1312,13 +1531,15 @@ function BilateralFlowChart({
   return (
     <div className="rounded-2xl border border-slate-200/50 bg-white/60 p-4 backdrop-blur-md shadow-sm">
       <div className="mb-3 flex items-center gap-2">
-        <div className="h-2 w-2 rounded-full bg-violet-500" />
+        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-50 ring-1 ring-slate-200/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]">
+          <Orbit className="h-3.5 w-3.5 text-slate-600" strokeWidth={1.8} />
+        </div>
         <h4 className="text-sm font-bold text-slate-900">双边贸易碳排放流向</h4>
         <span className="ml-auto text-[10px] font-medium text-slate-400">
-          {selectedYear}年 · TOP 15
+          {selectedYear}年 · TOP 12 伙伴
         </span>
       </div>
-      <ReactECharts option={option} style={{ height: 400, width: '100%' }} notMerge lazyUpdate />
+      <ReactECharts option={option} style={{ height: 480, width: '100%' }} notMerge lazyUpdate />
     </div>
   );
 }
@@ -1617,6 +1838,7 @@ export default function TradeStatistics({ selectedCountry = null, countryTable =
           bilateralFlowsAll={bilateralFlowsAll}
           selectedYear={selectedYear}
           isoLabelMap={isoLabelMap}
+          selectedCountry={selectedCountry}
         />
       </div>
     </div>
