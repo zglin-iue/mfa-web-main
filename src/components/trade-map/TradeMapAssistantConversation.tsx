@@ -325,9 +325,6 @@ function ClaudeEmptyState() {
           className="h-32 w-auto"
         />
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-        AI 助手
-      </h1>
     </div>
   );
 }
