@@ -69,6 +69,12 @@ function compactTonValue(valueKg: number) {
   return compactValue(valueKg / 1000);
 }
 
+function formatEmissionsTon(value: number) {
+  if (value >= 1e8) return `${(value / 1e8).toFixed(2)}亿吨`;
+  if (value >= 1e4) return `${(value / 1e4).toFixed(2)}万吨`;
+  return `${Math.round(value)}吨`;
+}
+
 type TrendMetricKey = 'production' | 'consumption' | 'exports' | 'imports';
 type TrendViewKey = TrendMetricKey;
 
@@ -511,10 +517,10 @@ function CountryRankingChart({
         axisTick: { show: false },
         splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
         axisLabel: {
-          color: '#94a3b8',
-          fontSize: 10,
-          formatter: (value: number) => compactValue(value),
-        },
+            color: '#94a3b8',
+            fontSize: 10,
+            formatter: (value: number) => formatEmissionsTon(value / 1000),
+          },
       },
       yAxis: {
         type: 'category',
@@ -547,7 +553,7 @@ function CountryRankingChart({
           label: {
             show: true,
             position: 'right',
-            formatter: (params: { value: number }) => `${compactValue(params.value)}吨`,
+            formatter: (params: { value: number }) => formatEmissionsTon(params.value / 1000),
             color: '#64748b',
             fontSize: 11,
             fontWeight: 500,
@@ -1057,7 +1063,7 @@ function AnnualTrendChart({
                     <span style="width:10px;height:10px;border-radius:3px;background:${item.color};display:inline-block"></span>
                     ${item.seriesName}
                   </span>
-                  <strong style="color:#0f172a;font-family:system-ui;font-size:14px">${compactValue(Number(item.value || 0))}</strong>
+                  <strong style="color:#0f172a;font-family:system-ui;font-size:14px">${formatEmissionsTon(Number(item.value || 0) / 1000)}</strong>
                 </div>`,
             )
             .join('');
@@ -1135,7 +1141,7 @@ function AnnualTrendChart({
             color: '#9aa3ae',
             fontSize: 11,
             fontWeight: 600,
-            formatter: (value: number) => compactValue(value),
+            formatter: (value: number) => formatEmissionsTon(value / 1000),
           },
         },
         {

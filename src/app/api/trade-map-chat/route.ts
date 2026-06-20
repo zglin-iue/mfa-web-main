@@ -48,6 +48,36 @@ type AssistantChartPayload = {
   mermaid?: string;
 };
 
+function looksLikeContextualFollowUp(question: string) {
+  const trimmed = question.trim();
+  if (!trimmed) return false;
+
+  return (
+    trimmed.length <= 24 ||
+    /(美国的呢|中国的呢|那.*呢|.*的呢|换成|改成|改为|转换成|按.*显示|用.*显示|柱状图|折线图|同比|单位|万吨|亿吨|千吨|吨|美国|中国|日本|德国|澳大利亚|加拿大|英国|法国)/i.test(trimmed)
+  );
+}
+
+function resolveEffectiveQuestion(question: string, history: ChatMessage[]) {
+  const recentUserDataQuestion = [...history]
+    .reverse()
+    .find((message) => message.role === "user" && isTradeMapDataQuestion(message.content));
+
+  if (!recentUserDataQuestion) {
+    return question;
+  }
+
+  if (isTradeMapDataQuestion(question)) {
+    return question;
+  }
+
+  if (!looksLikeContextualFollowUp(question)) {
+    return question;
+  }
+
+  return `${recentUserDataQuestion.content}\n补充要求：${question}`;
+}
+
 function summarizeEvidenceForSuggestions(evidence: Array<{ title: string; summary: string }>) {
   return evidence.slice(0, 3).map((item) => `${item.title}: ${item.summary}`).join("\n");
 }
@@ -246,7 +276,7 @@ function makeGeneralSystemPrompt() {
     "1. 使用中文。",
     "2. 回答简洁、自然。",
     "3. 如果问题不是数据问题，不要硬扯到贸易数据上。",
-    "4. 对于图表请求，你可以用文字描述图表，或者生成mermaid代码，或者提供其他可视化方案。",
+    "4. 对于图表请求，优先输出可被结构化渲染的数据和结论；除非用户明确要求 mermaid，否则不要输出 mermaid 代码。",
     "5. 不要说“无法生成图形”“请自行绘制”“无法直接输出图形”等类似话语。",
   ].join("\n");
 }
@@ -345,13 +375,17 @@ export async function POST(request: Request) {
         content: message.content.trim(),
       }));
 
+    const effectiveQuestion = resolveEffectiveQuestion(question, history);
+    const unitOnlyFollowUp = /(万吨|亿吨|千吨|公斤二氧化碳当量|kgco2e|换成|改成|转换成|单位)/i.test(question);
+    const hasRecentDataContext = history.some((message) => isTradeMapDataQuestion(message.content));
+
     // 检查是否请求流式输出
     const useStream = body.stream === true;
-    const dataMode = isTradeMapDataQuestion(question);
+    const dataMode = isTradeMapDataQuestion(effectiveQuestion) || (unitOnlyFollowUp && hasRecentDataContext);
 
     // 流式输出模式
     if (useStream) {
-      return await handleStreamResponse(dataMode, question, history);
+      return await handleStreamResponse(dataMode, question, effectiveQuestion, history);
     }
 
     // 非流式输出模式（保持原有逻辑）
@@ -360,7 +394,7 @@ export async function POST(request: Request) {
     let artifacts: AssistantArtifact[] = [];
 
     if (dataMode) {
-      const analysis = await analyzeTradeMapQuestion(question);
+      const analysis = await analyzeTradeMapQuestion(effectiveQuestion);
       const enrichedAnalysis: TradeMapChatAnalysis = {
         ...analysis,
         evidence: attachTradeMapEvidenceSemantics(analysis.evidence),
@@ -368,7 +402,7 @@ export async function POST(request: Request) {
       const userPrompt = [
         `问题解析: ${JSON.stringify(enrichedAnalysis.parsed, null, 2)}`,
         `数据证据 evidence: ${JSON.stringify(enrichedAnalysis.evidence, null, 2)}`,
-        `如果 evidence 足够，请基于 evidence 回答这个问题: ${question}`,
+        `如果 evidence 足够，请基于 evidence 回答这个问题: ${effectiveQuestion}`,
       ].join("\n\n");
 
       try {
@@ -386,7 +420,7 @@ export async function POST(request: Request) {
         answer = enrichedAnalysis.fallbackAnswer;
       }
 
-      const chart = buildTradeMapChart(question, enrichedAnalysis);
+      const chart = buildTradeMapChart(effectiveQuestion, enrichedAnalysis, history);
       answer = reconcileAnswerWithChart(answer, Boolean(chart));
       artifacts = await maybeRenderPythonArtifact({
         question,
@@ -415,14 +449,14 @@ export async function POST(request: Request) {
       });
     }
 
-    const generalPrompt = [
-      `用户问题: ${question}`,
+      const generalPrompt = [
+      `用户问题: ${effectiveQuestion}`,
       "如果这个问题与贸易地图数据无关，就直接按通用问题回答。",
       "你可以自由发挥你的能力，包括但不限于：",
       "1. 解释概念和原理",
       "2. 提供分析和建议",
       "3. 生成代码和脚本",
-      "4. 创建图表和可视化（你可以用文字描述图表，或者生成mermaid代码）",
+      "4. 创建图表和可视化（优先结构化图表描述，不要默认输出 mermaid）",
       "5. 回答任何通用问题",
     ].join("\n\n");
 
@@ -435,7 +469,7 @@ export async function POST(request: Request) {
     
     // 如果用户要求图表，并且回答中包含mermaid代码，我们可以提取出来
     let chart = null;
-    if (/图表|graph|plot|可视化|mermaid/.test(question.toLowerCase())) {
+    if (/mermaid/.test(question.toLowerCase())) {
       // 检查回答中是否包含mermaid代码
       const mermaidMatch = answer.match(/```mermaid([\s\S]*?)```/);
       if (mermaidMatch) {
@@ -489,6 +523,7 @@ export async function POST(request: Request) {
 async function handleStreamResponse(
   dataMode: boolean,
   question: string,
+  effectiveQuestion: string,
   history: ChatMessage[],
 ) {
   const encoder = new TextEncoder();
@@ -514,12 +549,12 @@ async function handleStreamResponse(
             `data: ${JSON.stringify({ type: "status", message: "正在分析数据..." })}\n\n`
           ));
 
-          const rawAnalysis = await analyzeTradeMapQuestion(question);
+          const rawAnalysis = await analyzeTradeMapQuestion(effectiveQuestion);
           analysisResult = {
             ...rawAnalysis,
             evidence: attachTradeMapEvidenceSemantics(rawAnalysis.evidence),
           };
-          chart = buildTradeMapChart(question, analysisResult);
+          chart = buildTradeMapChart(effectiveQuestion, analysisResult, history);
           evidence = analysisResult.evidence;
           intent = analysisResult.intent;
           artifacts = await maybeRenderPythonArtifact({
@@ -543,7 +578,7 @@ async function handleStreamResponse(
           const userPrompt = [
             `问题解析: ${JSON.stringify(analysisResult.parsed, null, 2)}`,
             `数据证据 evidence: ${JSON.stringify(analysisResult.evidence, null, 2)}`,
-            `如果 evidence 足够，请基于 evidence 回答这个问题: ${question}`,
+            `如果 evidence 足够，请基于 evidence 回答这个问题: ${effectiveQuestion}`,
           ].join("\n\n");
 
           messages = [
@@ -559,7 +594,7 @@ async function handleStreamResponse(
             "1. 解释概念和原理",
             "2. 提供分析和建议",
             "3. 生成代码和脚本",
-            "4. 创建图表和可视化（你可以用文字描述图表，或者生成mermaid代码）",
+            "4. 创建图表和可视化（优先结构化图表描述，不要默认输出 mermaid）",
             "5. 回答任何通用问题",
           ].join("\n\n");
 

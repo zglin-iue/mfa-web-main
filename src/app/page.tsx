@@ -12,6 +12,7 @@ import {
   BarChart3,
   TrendingUp,
   ArrowRight,
+  Network,
 } from 'lucide-react';
 import { countries, tradeRoutes } from '@/data/mock-data';
 import { KPICards } from '@/components/dashboard/DashboardCharts';
@@ -166,6 +167,13 @@ export default function HomePage() {
                 探索 3D 地球 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
+                href="/trade-network"
+                prefetch={false}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#D4A853]/45 text-[#B8872F] text-base font-semibold hover:bg-[#D4A853]/10 transition-all cursor-pointer"
+              >
+                贸易网络
+              </Link>
+              <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#0080ff]/30 text-[#0080ff] text-base font-semibold hover:bg-blue-500/5 transition-all cursor-pointer"
               >
@@ -210,7 +218,7 @@ export default function HomePage() {
       <section className="px-4 sm:px-6 pb-16">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-lg font-bold mb-6">探索平台</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Link href="/globe" prefetch={false} className="group glow-card p-6 hover:border-[#0080ff]/40 transition-all cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4">
                 <Globe className="w-6 h-6 text-[#0080ff]" />
@@ -218,6 +226,17 @@ export default function HomePage() {
               <h3 className="text-lg font-bold mb-2">3D 地球</h3>
               <p className="text-sm text-muted mb-3">交互式 3D 地球，展示贸易流弧线、国家标记和实时数据可视化。</p>
               <span className="text-sm text-[#0080ff] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                探索 <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </Link>
+
+            <Link href="/trade-network" prefetch={false} className="group glow-card p-6 hover:border-[#D4A853]/50 transition-all cursor-pointer">
+              <div className="w-12 h-12 rounded-xl bg-[#D4A853]/12 flex items-center justify-center mb-4">
+                <Network className="w-6 h-6 text-[#B8872F]" />
+              </div>
+              <h3 className="text-lg font-bold mb-2">贸易网络</h3>
+              <p className="text-sm text-muted mb-3">星图式 3D 网络，聚合国家间铝碳贸易流，识别枢纽国家和关键通道。</p>
+              <span className="text-sm text-[#B8872F] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
                 探索 <ArrowRight className="w-3.5 h-3.5" />
               </span>
             </Link>

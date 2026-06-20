@@ -1072,11 +1072,109 @@ type ChartSeries = {
   yAxisIndex?: number;
 };
 
+type DisplayUnit = "吨" | "千吨" | "万吨" | "亿吨" | "kgCO2e";
+
+function parseRequestedDisplayUnit(text: string): DisplayUnit | null {
+  if (!text) return null;
+  if (/(亿吨)/i.test(text)) return "亿吨";
+  if (/(万吨)/i.test(text)) return "万吨";
+  if (/(千吨)/i.test(text)) return "千吨";
+  if (/(公斤二氧化碳当量|kgco2e|kg co2e)/i.test(text)) return "kgCO2e";
+  if (/(吨)/i.test(text)) return "吨";
+  return null;
+}
+
+function getDisplayUnitConfig(
+  rawUnit: string,
+  maxValue: number,
+  preferredUnit?: DisplayUnit | null,
+) {
+  if (rawUnit !== "kgCO2e" && rawUnit !== "吨") {
+    return {
+      displayUnit: rawUnit,
+      conversionFactor: 1,
+    };
+  }
+
+  const allowedUnits: DisplayUnit[] = rawUnit === "kgCO2e"
+    ? ["吨", "千吨", "万吨", "亿吨"]
+    : ["吨", "千吨", "万吨", "亿吨"];
+
+  if (preferredUnit && allowedUnits.includes(preferredUnit)) {
+    const conversionFactor = rawUnit === "kgCO2e"
+      ? preferredUnit === "亿吨"
+        ? 1e11
+        : preferredUnit === "万吨"
+          ? 1e7
+          : preferredUnit === "千吨"
+            ? 1e6
+            : 1e3
+      : preferredUnit === "亿吨"
+        ? 1e8
+        : preferredUnit === "万吨"
+          ? 1e4
+          : preferredUnit === "千吨"
+            ? 1e3
+            : 1;
+
+    return {
+      displayUnit: preferredUnit,
+      conversionFactor,
+    };
+  }
+
+  if (rawUnit === "kgCO2e") {
+    const tons = maxValue / 1000;
+    if (tons >= 2e8) return { displayUnit: "亿吨" as const, conversionFactor: 1e11 };
+    if (tons >= 1e4) return { displayUnit: "万吨" as const, conversionFactor: 1e7 };
+    if (tons >= 1e3) return { displayUnit: "千吨" as const, conversionFactor: 1e6 };
+    return { displayUnit: "吨" as const, conversionFactor: 1e3 };
+  }
+
+  if (maxValue >= 2e8) return { displayUnit: "亿吨" as const, conversionFactor: 1e8 };
+  if (maxValue >= 1e4) return { displayUnit: "万吨" as const, conversionFactor: 1e4 };
+  if (maxValue >= 1e3) return { displayUnit: "千吨" as const, conversionFactor: 1e3 };
+  return { displayUnit: "吨" as const, conversionFactor: 1 };
+}
+
+function formatChartDisplayValue(value: number, displayUnit: string) {
+  if (!Number.isFinite(value)) return `0 ${displayUnit}`;
+  const absValue = Math.abs(value);
+  const digits = displayUnit === "亿吨"
+    ? 1
+    : absValue >= 100
+      ? 0
+      : absValue >= 10
+        ? 1
+        : 2;
+  return `${value.toLocaleString("zh-CN", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: digits,
+  })} ${displayUnit}`;
+}
+
+function formatChartAxisValue(value: number, displayUnit: string) {
+  if (!Number.isFinite(value)) return "0";
+  const maxDigits = displayUnit === "亿吨"
+    ? 1
+    : displayUnit === "%"
+      ? 1
+      : Math.abs(value) >= 100
+        ? 0
+        : 1;
+
+  return value.toLocaleString("zh-CN", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: maxDigits,
+  });
+}
+
 function buildChartOption(
   title: string,
   categories: string[],
   series: ChartSeries[],
   unit: string,
+  preferredDisplayUnit?: DisplayUnit | null,
   isLineChart = false,
 ) {
   // 计算数值范围用于日志
@@ -1097,39 +1195,8 @@ function buildChartOption(
   console.log(`[Chart Build] 数值范围: 最小=${minValue.toLocaleString()}, 最大=${maxValue.toLocaleString()}, 平均=${avgValue.toLocaleString()}`);
 
   // 确定显示单位
-  let displayUnit = unit;
-  let conversionFactor = 1;
-  if (unit === "kgCO2e") {
-    const tons = maxValue / 1000;
-    if (tons >= 1e8) {
-      displayUnit = "亿吨";
-      conversionFactor = 1e8 * 1000;
-    } else if (tons >= 1e4) {
-      displayUnit = "万吨";
-      conversionFactor = 1e4 * 1000;
-    } else if (tons >= 1e3) {
-      displayUnit = "千吨";
-      conversionFactor = 1e3 * 1000;
-    } else {
-      displayUnit = "吨";
-      conversionFactor = 1000;
-    }
-    console.log(`[Chart Build] 单位转换: kgCO2e -> ${displayUnit}, 转换系数: ${conversionFactor}`);
-  } else if (unit === "吨") {
-    if (maxValue >= 1e8) {
-      displayUnit = "亿吨";
-      conversionFactor = 1e8;
-    } else if (maxValue >= 1e4) {
-      displayUnit = "万吨";
-      conversionFactor = 1e4;
-    } else if (maxValue >= 1e3) {
-      displayUnit = "千吨";
-      conversionFactor = 1e3;
-    }
-    console.log(`[Chart Build] 单位转换: 吨 -> ${displayUnit}, 转换系数: ${conversionFactor}`);
-  } else {
-    console.log(`[Chart Build] 单位转换: 无需转换，保持 ${unit}`);
-  }
+  const { displayUnit, conversionFactor } = getDisplayUnitConfig(unit, maxValue, preferredDisplayUnit);
+  console.log(`[Chart Build] 单位转换: ${unit} -> ${displayUnit}, 转换系数: ${conversionFactor}`);
   console.log(`[Chart Build] 最终Y轴单位: ${displayUnit}`);
   console.log(`[Chart Build] Y轴最大值约: ${(maxValue / conversionFactor).toFixed(2)} ${displayUnit}`);
   console.log("[Chart Build] ====================================");
@@ -1137,6 +1204,13 @@ function buildChartOption(
   // 判断是否包含混合图表（柱状图+折线图）
   const hasMixedChart = series.some((s) => s.type === "line" || s.type === "bar");
   const allSameType = !hasMixedChart || series.every((s) => s.type === series[0].type);
+
+  const convertedSeries = series.map((item) => ({
+    ...item,
+    data: item.yAxisIndex === 1
+      ? item.data
+      : item.data.map((value) => value / conversionFactor),
+  }));
 
   return {
     animationDuration: 500,
@@ -1153,21 +1227,25 @@ function buildChartOption(
       axisPointer: {
         type: isLineChart ? "cross" : "shadow",
       },
-      valueFormatter: (value: number) => {
-        // 根据数值大小自动转换单位
-        if (unit === "kgCO2e") {
-          const tons = value / 1000;
-          if (tons >= 1e8) return `${(tons / 1e8).toFixed(1)} 亿吨`;
-          if (tons >= 1e4) return `${(tons / 1e4).toFixed(1)} 万吨`;
-          if (tons >= 1e3) return `${(tons / 1e3).toFixed(1)} 千吨`;
-          return `${tons.toFixed(1)} 吨`;
-        }
-        if (unit === "吨") {
-          if (value >= 1e8) return `${(value / 1e8).toFixed(1)} 亿吨`;
-          if (value >= 1e4) return `${(value / 1e4).toFixed(1)} 万吨`;
-          if (value >= 1e3) return `${(value / 1e3).toFixed(1)} 千吨`;
-        }
-        return `${value.toLocaleString()} ${unit}`;
+      formatter: (params: Array<{ axisValueLabel?: string; seriesName?: string; value?: number; color?: string; seriesType?: string; data?: number }>) => {
+        const items = Array.isArray(params) ? params : [params];
+        if (!items.length) return "";
+
+        const lines = items
+          .filter((item) => typeof item.value === "number")
+          .map((item) => {
+            const isPercent = item.seriesName === "同比" || item.seriesType === "line";
+            const formattedValue = isPercent
+              ? `${Number(item.value).toFixed(1)}%`
+              : formatChartDisplayValue(Number(item.value), displayUnit);
+            return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+              <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${item.color || "#2563eb"}"></span>
+              <span style="color:#334155">${item.seriesName || "数值"}</span>
+              <strong style="margin-left:8px">${formattedValue}</strong>
+            </div>`;
+          });
+
+        return `<div style="font-weight:700;margin-bottom:4px">${items[0]?.axisValueLabel || ""}</div>${lines.join("")}`;
       },
     },
     legend: {
@@ -1192,27 +1270,14 @@ function buildChartOption(
     yAxis: [
       {
         type: "value",
-        name: unit === "kgCO2e" ? "吨" : unit,
+        name: displayUnit,
         nameTextStyle: {
           color: "#64748b",
         },
         axisLabel: {
           color: "#64748b",
           formatter: (value: number) => {
-            // 根据数值大小自动转换单位
-            if (unit === "kgCO2e") {
-              const tons = value / 1000;
-              if (tons >= 1e8) return `${(tons / 1e8).toFixed(0)}亿`;
-              if (tons >= 1e4) return `${(tons / 1e4).toFixed(0)}万`;
-              if (tons >= 1e3) return `${(tons / 1e3).toFixed(0)}千`;
-              return `${tons.toFixed(0)}`;
-            }
-            if (unit === "吨") {
-              if (value >= 1e8) return `${(value / 1e8).toFixed(0)}亿`;
-              if (value >= 1e4) return `${(value / 1e4).toFixed(0)}万`;
-              if (value >= 1e3) return `${(value / 1e3).toFixed(0)}千`;
-            }
-            return value.toLocaleString();
+            return formatChartAxisValue(value, displayUnit);
           },
         },
         splitLine: {
@@ -1230,14 +1295,14 @@ function buildChartOption(
         },
         axisLabel: {
           color: "#64748b",
-          formatter: "{value}%",
+          formatter: (value: number) => `${formatChartAxisValue(value, "%")}%`,
         },
         splitLine: {
           show: false,
         },
       }] : []),
     ],
-    series: series.map((item) => {
+    series: convertedSeries.map((item) => {
       const seriesType = item.type || (isLineChart ? "line" : "bar");
       const isLine = seriesType === "line";
       return {
@@ -1267,6 +1332,7 @@ function shouldRenderChart(question: string) {
 export function buildTradeMapChart(
   question: string,
   analysis: TradeMapChatAnalysis,
+  history: Array<{ role: string; content: string }> = [],
 ): TradeMapChartPayload | null {
   console.log("[Chart Build] ========== 图表生成入口 ==========");
   console.log(`[Chart Build] 用户问题: ${question}`);
@@ -1282,8 +1348,14 @@ export function buildTradeMapChart(
   const wantsLineChart = /(折线图|line|曲线图)/i.test(question);
   // 检测是否需要混合图表（柱状图+同比折线图）
   const wantsMixedChart = /(柱状图.*同比|同比.*柱状图|同一张.*柱状图.*折线|柱状图.*折线)/i.test(question);
+  const wantsYoYChart = /(同比图|同比变化图|同比走势|同比趋势|展示同比|看同比|同比变化|同比增速|同比增长率|增长率|变化率)/i.test(question);
+  const preferredDisplayUnit = parseRequestedDisplayUnit(
+    [question, ...history.map((message) => message.content)].join("\n"),
+  );
   console.log(`[Chart Build] 是否请求折线图: ${wantsLineChart}`);
   console.log(`[Chart Build] 是否请求混合图表: ${wantsMixedChart}`);
+  console.log(`[Chart Build] 是否请求同比图: ${wantsYoYChart}`);
+  console.log(`[Chart Build] 用户指定显示单位: ${preferredDisplayUnit || "无，自动判断"}`);
 
   for (const block of analysis.evidence) {
     console.log(`[Chart Build] 处理证据块: ${block.title}`);
@@ -1307,11 +1379,11 @@ export function buildTradeMapChart(
 
       // 构建系列数据
       const series: ChartSeries[] = [];
+      const values = rawYearlySeries.map((item) => item.value);
 
       if (wantsMixedChart) {
         // 混合图表：柱状图（原始数据）+ 折线图（同比数据）
         console.log("[Chart Build] 构建混合图表：柱状图 + 同比折线图");
-        const values = rawYearlySeries.map((item) => item.value);
         const yoyValues = values.map((value, index) => {
           if (index === 0) return 0; // 第一年没有同比
           const prevValue = values[index - 1];
@@ -1332,15 +1404,61 @@ export function buildTradeMapChart(
           type: "line",
           yAxisIndex: 1,
         });
+      } else if (wantsYoYChart) {
+        console.log("[Chart Build] 构建同比折线图");
+        const yoySeries = rawYearlySeries
+          .map((item, index) => {
+            if (index === 0) return null;
+            const prevValue = values[index - 1];
+            if (prevValue === 0) return null;
+            return {
+              year: item.year,
+              value: parseFloat((((item.value - prevValue) / prevValue) * 100).toFixed(1)),
+            };
+          })
+          .filter((item): item is { year: number; value: number } => item !== null);
+
+        const yoyCategories = yoySeries.map((item) => String(item.year));
+        const yoyValues = yoySeries.map((item) => item.value);
+        const option = buildChartOption(
+          `${block.title}同比`,
+          yoyCategories,
+          [{
+            name: "同比",
+            data: yoyValues,
+            type: "line",
+          }],
+          "%",
+          null,
+          true,
+        );
+        const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
+
+        return {
+          type: "line",
+          title: typeof block.data.scope === "string"
+            ? `${block.data.scope} 历年同比`
+            : typeof block.data.country === "string"
+              ? `${block.data.country} 历年同比`
+              : `${block.title}同比`,
+          subtitle: `${block.summary} · 同比变化率`,
+          unit: "%",
+          categories: yoyCategories,
+          series: displaySeries,
+          option,
+        };
       } else {
         series.push({
           name: seriesName,
-          data: rawYearlySeries.map((item) => item.value),
+          data: values,
         });
       }
 
-      const option = buildChartOption(block.title, categories, series, unit, wantsLineChart);
+      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit, wantsLineChart);
       console.log("[Chart Build] 图表配置构建完成");
+
+      const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
+      const displayUnit = ((option.yAxis as Array<{ name?: string }>)[0]?.name || unit) as string;
 
       return {
         type: wantsMixedChart ? "bar" : (wantsLineChart ? "line" : "bar"),
@@ -1350,9 +1468,9 @@ export function buildTradeMapChart(
             ? `${block.data.country} 历年数据`
             : block.title,
         subtitle: block.summary,
-        unit,
+        unit: displayUnit,
         categories,
-        series,
+        series: displaySeries,
         option,
       };
     }
@@ -1368,14 +1486,16 @@ export function buildTradeMapChart(
       const metric = (block.data.metric as Metric | undefined) || "emissions";
       const unit = getMetricUnit(metric);
       console.log(`[Chart Build] 指标类型: ${metric}, 单位: ${unit}`);
+      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit);
+      const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
       return {
         type: "bar", // 排名数据只支持柱状图
         title: `${String(block.data.year || "")} 年国家排名`,
         subtitle: block.summary,
-        unit,
+        unit: ((option.yAxis as Array<{ name?: string }>)[0]?.name || unit) as string,
         categories,
-        series,
-        option: buildChartOption(block.title, categories, series, unit),
+        series: displaySeries,
+        option,
       };
     }
 
@@ -1390,14 +1510,16 @@ export function buildTradeMapChart(
       const metric = (block.data.metric as Metric | undefined) || "emissions";
       const unit = getMetricUnit(metric);
       console.log(`[Chart Build] 指标类型: ${metric}, 单位: ${unit}`);
+      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit);
+      const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
       return {
         type: "bar", // 排名数据只支持柱状图
         title: `${String(block.data.year || "")} 年产品/部门排名`,
         subtitle: block.summary,
-        unit,
+        unit: ((option.yAxis as Array<{ name?: string }>)[0]?.name || unit) as string,
         categories,
-        series,
-        option: buildChartOption(block.title, categories, series, unit),
+        series: displaySeries,
+        option,
       };
     }
     console.log("[Chart Build] 当前证据块无图表数据");
