@@ -5,6 +5,7 @@ import { ArrowRight, Globe2, Search } from 'lucide-react';
 
 import { useAluminumData } from '@/components/providers/DataProvider';
 import { ISO3_TO_LABEL, ISO3_TO_ISO2 } from '@/lib/iso3-labels';
+import Globe3DInteractive from '@/components/globe/Globe3DInteractive';
 
 type Partner = { key: string; value: number };
 
@@ -396,10 +397,10 @@ export default function GlobeDashboard() {
             <Globe2 className="h-4 w-4" />
             {selectedName} 贸易数据定位
           </div>
-          <iframe
-            src="/earth-flyLine/embedded.html"
-            title="GlobeStream3D"
-            className="h-full w-full border-0"
+          <Globe3DInteractive
+            selectedCountryIso={selectedIso}
+            centroids={centroids}
+            onCountrySelect={handleSelectCountry}
           />
         </section>
       </div>

@@ -8,14 +8,12 @@ import * as THREE from 'three';
 import {
   Globe,
   Map,
-  LayoutDashboard,
+  Download,
   BarChart3,
   TrendingUp,
   ArrowRight,
-  Network,
 } from 'lucide-react';
 import { countries, tradeRoutes } from '@/data/mock-data';
-import { KPICards } from '@/components/dashboard/DashboardCharts';
 
 interface StatsData {
   countryCount: number;
@@ -119,12 +117,12 @@ export default function HomePage() {
     { label: '追踪国家', value: `${stats.countryCount}`, icon: Globe, color: '#0080ff' },
     { label: '贸易路线', value: `${stats.routeCount}`, icon: TrendingUp, color: '#8b00ff' },
     { label: '年数据跨度', value: `${stats.yearCount}`, icon: BarChart3, color: '#22C55E' },
-    { label: '产品类别', value: `${stats.productCount}`, icon: LayoutDashboard, color: '#F59E0B' },
+    { label: '产品类别', value: `${stats.productCount}`, icon: Download, color: '#F59E0B' },
   ] : [
     { label: '追踪国家', value: '--', icon: Globe, color: '#0080ff' },
     { label: '贸易路线', value: '--', icon: TrendingUp, color: '#8b00ff' },
     { label: '年数据跨度', value: '--', icon: BarChart3, color: '#22C55E' },
-    { label: '产品类别', value: '--', icon: LayoutDashboard, color: '#F59E0B' },
+    { label: '产品类别', value: '--', icon: Download, color: '#F59E0B' },
   ];
 
   return (
@@ -167,17 +165,10 @@ export default function HomePage() {
                 探索 3D 地球 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/trade-network"
-                prefetch={false}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#D4A853]/45 text-[#B8872F] text-base font-semibold hover:bg-[#D4A853]/10 transition-all cursor-pointer"
-              >
-                贸易网络
-              </Link>
-              <Link
-                href="/dashboard"
+                href="/download"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#0080ff]/30 text-[#0080ff] text-base font-semibold hover:bg-blue-500/5 transition-all cursor-pointer"
               >
-                查看数据面板
+                前往数据清洗
               </Link>
             </div>
           </div>
@@ -207,18 +198,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* KPI Cards */}
-      <section className="px-4 sm:px-6 mb-8">
-        <div className="max-w-7xl mx-auto">
-          <KPICards />
-        </div>
-      </section>
-
       {/* Feature Cards */}
       <section className="px-4 sm:px-6 pb-16">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-lg font-bold mb-6">探索平台</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Link href="/globe" prefetch={false} className="group glow-card p-6 hover:border-[#0080ff]/40 transition-all cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4">
                 <Globe className="w-6 h-6 text-[#0080ff]" />
@@ -226,17 +210,6 @@ export default function HomePage() {
               <h3 className="text-lg font-bold mb-2">3D 地球</h3>
               <p className="text-sm text-muted mb-3">交互式 3D 地球，展示贸易流弧线、国家标记和实时数据可视化。</p>
               <span className="text-sm text-[#0080ff] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-                探索 <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </Link>
-
-            <Link href="/trade-network" prefetch={false} className="group glow-card p-6 hover:border-[#D4A853]/50 transition-all cursor-pointer">
-              <div className="w-12 h-12 rounded-xl bg-[#D4A853]/12 flex items-center justify-center mb-4">
-                <Network className="w-6 h-6 text-[#B8872F]" />
-              </div>
-              <h3 className="text-lg font-bold mb-2">贸易网络</h3>
-              <p className="text-sm text-muted mb-3">星图式 3D 网络，聚合国家间铝碳贸易流，识别枢纽国家和关键通道。</p>
-              <span className="text-sm text-[#B8872F] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
                 探索 <ArrowRight className="w-3.5 h-3.5" />
               </span>
             </Link>
@@ -252,13 +225,13 @@ export default function HomePage() {
               </span>
             </Link>
 
-            <Link href="/dashboard" className="group glow-card p-6 hover:border-[#0080ff]/40 transition-all cursor-pointer">
+            <Link href="/download" className="group glow-card p-6 hover:border-[#22c55e]/40 transition-all cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-[#22c55e]/10 flex items-center justify-center mb-4">
-                <LayoutDashboard className="w-6 h-6 text-[#22c55e]" />
+                <Download className="w-6 h-6 text-[#22c55e]" />
               </div>
-              <h3 className="text-lg font-bold mb-2">数据面板</h3>
-              <p className="text-sm text-muted mb-3">综合分析看板，包含排名、趋势、产品占比和物质流图表。</p>
-              <span className="text-sm text-[#0080ff] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+              <h3 className="text-lg font-bold mb-2">数据清洗</h3>
+              <p className="text-sm text-muted mb-3">进入数据清洗流程，选择输出目录、启动任务并查看实时日志与进度。</p>
+              <span className="text-sm text-[#22c55e] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
                 探索 <ArrowRight className="w-3.5 h-3.5" />
               </span>
             </Link>

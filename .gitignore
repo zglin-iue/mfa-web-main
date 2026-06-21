@@ -20,6 +20,16 @@
 # production
 /build
 
+# 3D Map 可视化子应用构建产物
+/public/3d-map-assets/
+
+# 3D Map 子应用依赖与构建产物（源码保留）
+/410globeMapGd/node_modules/
+/410globeMapGd/pnpm-lock.yaml
+/410globeMapGd/package-lock.json
+/410globeMapGd/yarn.lock
+/410globeMapGd/dist/
+
 # misc
 .DS_Store
 *.pem

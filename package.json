@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "node scripts/dev-preflight.js",
     "build:agent-data": "node scripts/build-trade-map-agent-index.mjs",
-    "build": "next build",
+    "build:3d-map": "pnpm -C 410globeMapGd build",
+    "build": "pnpm run build:3d-map && next build",
     "start": "next start",
     "lint": "eslint"
   },

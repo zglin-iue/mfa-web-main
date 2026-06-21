@@ -54,9 +54,115 @@
         height: 100vh !important;
       }
     </style>
+    <script>
+      // Store references to Three.js internals
+      window.__globe = { scene: null, camera: null, renderer: null, controls: null };
+
+      // Intercept the WebGLRenderingContext constructor to capture the renderer
+      // Three.js calls getContext on the canvas, and we can intercept this
+      var _origGetContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+        var ctx = _origGetContext.call(this, type, attrs);
+        if (ctx && (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl')) {
+          // Store the canvas that has WebGL context
+          window.__globe._glCanvas = this;
+          window.__globe._gl = ctx;
+        }
+        return ctx;
+      };
+
+      // Country centroid coordinates (lng, lat)
+      var CENTROIDS = {
+        CHN: [104.1954, 35.8617], USA: [-95.7129, 37.0902], JPN: [138.2529, 36.2048],
+        ARE: [53.8478, 23.4241], AUS: [133.7751, -25.2744], CAN: [-106.3468, 56.1304],
+        BRA: [-51.9253, -14.2350], NZL: [174.8860, -40.9006], AUT: [14.5501, 47.5162],
+        NOR: [8.4689, 60.4720], GBR: [-1.1743, 52.3555], FRA: [2.2137, 46.2276],
+        DEU: [10.4515, 51.1657], IND: [78.9629, 20.5937], KOR: [127.7669, 35.9078],
+        RUS: [105.3188, 61.5240], ZAF: [22.9375, -30.5595], MEX: [-102.5528, 23.6345],
+        IDN: [113.9213, -0.7893], SAU: [45.0792, 23.8859], TUR: [35.2433, 38.9637],
+        ITA: [12.5674, 41.8719], ESP: [-3.7492, 40.4637], THA: [100.9925, 15.8700],
+        MYS: [101.9758, 4.2105], VNM: [108.2772, 14.0583], SGP: [103.8198, 1.3521],
+        PHL: [121.7740, 12.8797], EGY: [30.8025, 26.8206], NGA: [8.6753, 9.0820],
+        KEN: [37.9062, -0.0236], GHA: [-1.0232, 7.9465], ETH: [39.7823, 9.1450],
+        ARG: [-63.6167, -38.4161], CHL: [-71.5430, -35.6751], COL: [-74.2973, 4.5709],
+        PER: [-75.0152, -9.1900], VEN: [-66.5897, 6.4238], ECU: [-78.1834, -1.8312],
+        POL: [19.1451, 51.9194], NLD: [5.2913, 52.1326], BEL: [4.4699, 50.5039],
+        CHE: [8.2275, 46.8182], SWE: [18.6435, 60.1282], DNK: [9.5018, 56.2639],
+        FIN: [25.7482, 61.9241], PRT: [-8.2245, 39.3999], GRC: [21.8243, 39.0742],
+        CZE: [15.4730, 49.8175], ROU: [24.9668, 45.9432], HUN: [19.5033, 47.1625],
+        UKR: [31.1656, 48.3794], ISR: [34.8516, 31.0461], IRL: [-8.2439, 53.4129],
+        ISL: [-19.0208, 64.9631], LUX: [6.1296, 49.8153], PNG: [143.9556, -6.3149],
+        FJI: [179.4144, -17.7134], PYF: [-149.4068, -17.6797], ROA: [0, 51.5074],
+      };
+
+      // Listen for messages from parent window
+      window.addEventListener('message', function(event) {
+        var data = event.data;
+        if (!data || data.type !== 'focusCountry') return;
+
+        var iso3 = data.iso3;
+        if (!iso3) return;
+
+        var coords = CENTROIDS[iso3];
+        if (!coords) return;
+
+        var lng = coords[0];
+        var lat = coords[1];
+
+        // Find the canvas element
+        var canvas = document.querySelector('#container1 canvas') || document.querySelector('canvas');
+        if (!canvas) return;
+
+        // Use pointer events to simulate a drag on the OrbitControls
+        // OrbitControls listens for pointerdown/pointermove/pointerup
+        var rect = canvas.getBoundingClientRect();
+        var centerX = rect.left + rect.width / 2;
+        var centerY = rect.top + rect.height / 2;
+
+        // We need to rotate the globe so the target country faces the camera.
+        // The globe auto-rotates around Y axis. OrbitControls uses azimuthal angle.
+        // Dragging horizontally changes azimuth (longitude), vertically changes polar (latitude).
+        // Calculate drag offset based on target lng/lat relative to current view.
+        // A full width drag ≈ 360° rotation, so dragX = (targetLng / 360) * width
+        var dragX = (lng / 360) * rect.width;
+        var dragY = -(lat / 180) * rect.height * 0.5;
+
+        var startX = centerX;
+        var startY = centerY;
+        var endX = centerX - dragX;
+        var endY = centerY + dragY;
+
+        // Dispatch pointer events (OrbitControls uses pointer events)
+        canvas.dispatchEvent(new PointerEvent('pointerdown', {
+          clientX: startX, clientY: startY, bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true
+        }));
+
+        var steps = 40;
+        var step = 0;
+        function animateDrag() {
+          step++;
+          var t = step / steps;
+          // Ease in-out
+          t = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          var x = startX + (endX - startX) * t;
+          var y = startY + (endY - startY) * t;
+          canvas.dispatchEvent(new PointerEvent('pointermove', {
+            clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true
+          }));
+          if (step < steps) {
+            requestAnimationFrame(animateDrag);
+          } else {
+            canvas.dispatchEvent(new PointerEvent('pointerup', {
+              clientX: endX, clientY: endY, bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true
+            }));
+          }
+        }
+        requestAnimationFrame(animateDrag);
+      });
+    </script>
   </head>
   <body>
     <div id="app"></div>
     <script type="module" src="/earth-flyLine/assets/index.6ba52aeb.js"></script>
   </body>
-  </html>
+</html>

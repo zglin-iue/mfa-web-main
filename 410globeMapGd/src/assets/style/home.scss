@@ -1,0 +1,67 @@
+@import "./font.scss";
+.large-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #050f33;
+  margin: 0 auto;
+  font-size: 14px;
+  #canvas,
+  .globe,
+  .map {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  &-wrap {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .clouds-wrap {
+    position: absolute;
+    z-index: 999;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    perspective: 1000px;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    .clouds-item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2000px;
+      height: 1290px;
+      margin-left: -1000px;
+      margin-top: -645px;
+      transform-origin: center;
+      background: url("~@/assets/earth/cloud.png") no-repeat;
+      background-size: 100%;
+      opacity: 0;
+    }
+  }
+  .btn-group {
+    position: absolute;
+
+    .btn {
+      padding: 5px 12px;
+      color: #fff;
+      border: 1px solid #17e5c3;
+      margin-bottom: 10px;
+      font-size: 12px;
+      text-align: center;
+      opacity: 0.5;
+      cursor: pointer;
+      pointer-events: all;
+      transition: all 0.3s;
+      user-select: none;
+      &.active {
+        opacity: 1;
+      }
+    }
+  }
+}
