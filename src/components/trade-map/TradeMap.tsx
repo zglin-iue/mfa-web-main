@@ -15,6 +15,7 @@ import TradeStatistics from "./TradeStatistics";
 import TradeMapExportStructurePanel from "./TradeMapExportStructurePanel";
 import TradeMapChatWidget from "./TradeMapChatWidget";
 import { ISO3_TO_LABEL } from "@/lib/iso3-labels";
+import countryCentroids from "../../../public/data/country-centroids.json";
 
 // ── Circular Progress Component ──────────────────────────────────────
 
@@ -388,6 +389,21 @@ function getFeatureName(f: Feature<Geometry, Record<string, unknown>>) {
   return String(p.NAME_EN || p.NAME_LONG || p.NAME || p.ADMIN || "Selected country");
 }
 
+type CountryCentroidMap = Record<string, { lat: number; lng: number }>;
+
+function getProjectedCountryPoint(
+  iso: string,
+  feature: Feature<Geometry, Record<string, unknown>>,
+  projection: d3.GeoProjection,
+) {
+  const fallback = projection(geoCentroid(feature));
+  const centroid = (countryCentroids as CountryCentroidMap)[iso];
+
+  if (!centroid) return fallback;
+
+  return projection([centroid.lng, centroid.lat]) || fallback;
+}
+
 /** Render country labels with collision avoidance */
 type CountryMetricBadge = {
   iso: string;
@@ -420,7 +436,7 @@ function renderCountryLabels(
     if (selectedMetricBadge?.iso === iso) return;
     const f = isoMap.get(iso);
     if (!f) return;
-    const centroid = projection(geoCentroid(f));
+    const centroid = getProjectedCountryPoint(iso, f, projection);
     if (!centroid) return;
     const [cx, cy] = centroid;
     const flag = ISO3_TO_FLAG[iso] || "";
@@ -489,7 +505,7 @@ function renderCountryLabels(
 
   if (selectedMetricBadge) {
     const feature = isoMap.get(selectedMetricBadge.iso);
-    const centroid = feature ? projection(geoCentroid(feature)) : null;
+    const centroid = feature ? getProjectedCountryPoint(selectedMetricBadge.iso, feature, projection) : null;
     if (!centroid) return;
 
     const [cx, cy] = centroid;
@@ -1564,8 +1580,8 @@ export default function TradeMap() {
       const toF = isoMap.get(flow.importer);
       if (!fromF || !toF) return;
 
-      const [fx, fy] = projection(geoCentroid(fromF)) || [0, 0];
-      const [tx, ty] = projection(geoCentroid(toF)) || [0, 0];
+      const [fx, fy] = getProjectedCountryPoint(flow.exporter, fromF, projection) || [0, 0];
+      const [tx, ty] = getProjectedCountryPoint(flow.importer, toF, projection) || [0, 0];
       const activeValue = getVisibleFlowValue(flow);
       const tier = getFlowTier(activeValue, selectedDataField);
       const { ax, ay, dx, dy, mx, my, pathD } = getFlowPathGeometry(fx, fy, tx, ty, tier);
@@ -1624,6 +1640,33 @@ export default function TradeMap() {
         }
 
         animatedIcons.push({ delay, duration, fx, fy, movingIcon, mx, my, startTime: null, tx, ty, maxOpacity: arrowMaxOpacity });
+      } else {
+        // Global view: static arrow at ~75% along the path
+        const arrowSize = tier === 'small' || tier === 'tiny' ? 10 : 8;
+        const t = 0.75;
+        const [px, py] = getQuadraticBezierPoint(t, [fx, fy], [mx, my], [tx, ty]);
+        const dt = 0.01;
+        const [nextPx, nextPy] = getQuadraticBezierPoint(Math.min(t + dt, 1), [fx, fy], [mx, my], [tx, ty]);
+        const angle = Math.atan2(nextPy - py, nextPx - px) * (180 / Math.PI);
+        const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
+
+        const staticArrow = flowPathGroup.append("g")
+          .attr("transform", `translate(${px}, ${py}) rotate(${angle})`);
+
+        staticArrow.append("path")
+          .attr("d", getArrowPath(tier, arrowSize))
+          .attr("fill", tierColors[tier].primary)
+          .attr("fill-opacity", arrowMaxOpacity);
+
+        if (tier === 'large') {
+          staticArrow.append("path")
+            .attr("d", getArrowPath(tier, arrowSize))
+            .attr("fill", "none")
+            .attr("stroke", tierColors[tier].primary)
+            .attr("stroke-opacity", 1)
+            .attr("stroke-width", 0.8)
+            .attr("stroke-linejoin", "round");
+        }
       }
 
       flowPathGroup.append("path")
@@ -1849,8 +1892,8 @@ export default function TradeMap() {
       const toF = isoMap.get(flow.importer);
       if (!fromF || !toF) return;
 
-      const [fx, fy] = projection(geoCentroid(fromF)) || [0, 0];
-      const [tx, ty] = projection(geoCentroid(toF)) || [0, 0];
+      const [fx, fy] = getProjectedCountryPoint(flow.exporter, fromF, projection) || [0, 0];
+      const [tx, ty] = getProjectedCountryPoint(flow.importer, toF, projection) || [0, 0];
       const activeValue = getVisibleFlowValue(flow);
       const tier = getFlowTier(activeValue, selectedDataField);
       const { ax, ay, dx, dy, mx, my, pathD } = getFlowPathGeometry(fx, fy, tx, ty, tier);
@@ -1931,6 +1974,33 @@ export default function TradeMap() {
           ty,
           maxOpacity: arrowMaxOpacity,
         });
+      } else {
+        // Global view: static arrow at ~75% along the path
+        const arrowSize = tier === 'small' || tier === 'tiny' ? 10 : 8;
+        const t = 0.75;
+        const [px, py] = getQuadraticBezierPoint(t, [fx, fy], [mx, my], [tx, ty]);
+        const dt = 0.01;
+        const [nextPx, nextPy] = getQuadraticBezierPoint(Math.min(t + dt, 1), [fx, fy], [mx, my], [tx, ty]);
+        const angle = Math.atan2(nextPy - py, nextPx - px) * (180 / Math.PI);
+        const arrowMaxOpacity = tier === 'large' || tier === 'medium' ? 1 : tier === 'small' ? 0.7 : 0.6;
+
+        const staticArrow = flowGroup.append("g")
+          .attr("transform", `translate(${px}, ${py}) rotate(${angle})`);
+
+        staticArrow.append("path")
+          .attr("d", getArrowPath(tier, arrowSize))
+          .attr("fill", tierColors[tier].primary)
+          .attr("fill-opacity", arrowMaxOpacity);
+
+        if (tier === 'large') {
+          staticArrow.append("path")
+            .attr("d", getArrowPath(tier, arrowSize))
+            .attr("fill", "none")
+            .attr("stroke", tierColors[tier].primary)
+            .attr("stroke-opacity", 1)
+            .attr("stroke-width", 0.8)
+            .attr("stroke-linejoin", "round");
+        }
       }
 
       // Invisible interaction area for hover

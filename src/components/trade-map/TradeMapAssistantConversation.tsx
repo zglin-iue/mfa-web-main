@@ -99,8 +99,10 @@ function makeMessageId() {
 
 function getEvidenceSourceLabel(evidence: EvidenceBlock[]) {
   const tableRefs = new Set<string>();
+  const substantiveEvidence = evidence.filter((item) => item.title !== "全表数据覆盖检查");
+  const sourceEvidence = substantiveEvidence.length ? substantiveEvidence : evidence;
 
-  for (const item of evidence) {
+  for (const item of sourceEvidence) {
     if (!item.sourceTable) continue;
     const refs = Array.isArray(item.sourceTable) ? item.sourceTable : [item.sourceTable];
     for (const ref of refs) {
@@ -136,6 +138,77 @@ const markdownComponents: Components = {
     );
   },
 };
+
+type EChartsTooltipParam = {
+  axisValueLabel?: string;
+  seriesName?: string;
+  value?: number;
+  color?: string;
+  seriesType?: string;
+};
+
+type AssistantChartOption = Record<string, unknown> & {
+  assistantValuePrecision?: number | null;
+  yAxis?: Array<Record<string, unknown>>;
+};
+
+function formatChartNumber(value: number, precision?: number | null) {
+  if (!Number.isFinite(value)) return "0";
+  if (typeof precision === "number") {
+    return value.toLocaleString("zh-CN", {
+      minimumFractionDigits: precision,
+      maximumFractionDigits: precision,
+    });
+  }
+
+  return value.toLocaleString("zh-CN", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 2,
+  });
+}
+
+function buildRenderableChartOption(chart: ChartPayload) {
+  const option = chart.option as AssistantChartOption;
+  const precision = option.assistantValuePrecision ?? null;
+  const unit = chart.unit || "";
+  const yAxis = Array.isArray(option.yAxis) ? option.yAxis : [];
+
+  return {
+    ...option,
+    tooltip: {
+      ...(typeof option.tooltip === "object" && option.tooltip ? option.tooltip : {}),
+      trigger: "axis",
+      formatter: (rawParams: EChartsTooltipParam | EChartsTooltipParam[]) => {
+        const params = Array.isArray(rawParams) ? rawParams : [rawParams];
+        if (!params.length) return "";
+
+        const lines = params
+          .filter((item) => typeof item.value === "number")
+          .map((item) => {
+            const isPercent = unit === "%" || item.seriesName === "同比";
+            const formatted = `${formatChartNumber(Number(item.value), precision)}${isPercent ? "%" : unit ? ` ${unit}` : ""}`;
+            return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+              <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${item.color || "#2563eb"}"></span>
+              <span style="color:#334155">${item.seriesName || "数值"}</span>
+              <strong style="margin-left:8px">${formatted}</strong>
+            </div>`;
+          });
+
+        return `<div style="font-weight:700;margin-bottom:4px">${params[0]?.axisValueLabel || ""}</div>${lines.join("")}`;
+      },
+    },
+    yAxis: yAxis.map((axis, index) => ({
+      ...axis,
+      axisLabel: {
+        ...(typeof axis.axisLabel === "object" && axis.axisLabel ? axis.axisLabel : {}),
+        formatter: (value: number) => {
+          const axisName = typeof axis.name === "string" ? axis.name : index === 1 ? "%" : unit;
+          return axisName === "%" ? `${formatChartNumber(value, precision)}%` : formatChartNumber(value, precision);
+        },
+      },
+    })),
+  };
+}
 
 const CLAWD_ASSET_BY_MOOD: Record<ClawdMood, string> = {
   idle: "/clawd/clawd-idle-follow.svg",
@@ -287,7 +360,7 @@ function EmptyPageState({
               <div className="text-xs font-semibold uppercase tracking-[0.12em] text-sky-600">完整数据检索</div>
               <h2 className="text-2xl font-semibold text-slate-950">基于 6 个数据表回答问题</h2>
               <p className="max-w-[42ch] text-sm leading-7 text-slate-600">
-                助手不会被当前地图选中状态限制，会按用户问题检索服务端 evidence 并生成答案和图表。
+                助手不会被当前地图选中状态限制，会按用户问题读取服务端数据工作区并生成答案和图表。
               </p>
             </div>
           </div>
@@ -500,8 +573,9 @@ export function TradeMapAssistantConversation({
   }, [pendingQuestion]);
 
   useEffect(() => {
-    onSuggestionsChangeRef.current?.(suggestionQuestions);
-  }, [suggestionQuestions]);
+    const visibleSuggestionQuestions = messages.length === 0 ? fallbackSuggestionQuestions : suggestionQuestions;
+    onSuggestionsChangeRef.current?.(visibleSuggestionQuestions);
+  }, [fallbackSuggestionQuestions, messages.length, suggestionQuestions]);
 
   useEffect(() => {
     if (!hasSyncedInitialMessagesRef.current) {
@@ -695,6 +769,7 @@ export function TradeMapAssistantConversation({
 
   // When in simple empty state, the input goes in the centered block
   const isSimpleEmpty = variant === "page" && simpleEmptyState && messages.length === 0;
+  const visibleSuggestionQuestions = messages.length === 0 ? fallbackSuggestionQuestions : suggestionQuestions;
 
   const inputWrapClassName = isSimpleEmpty
     ? "w-full max-w-2xl"
@@ -715,7 +790,7 @@ export function TradeMapAssistantConversation({
               setInput={setInput}
               isSending={isSending}
               onSend={() => sendQuestion(input)}
-              suggestionQuestions={suggestionQuestions}
+              suggestionQuestions={visibleSuggestionQuestions}
               onAsk={sendQuestion}
               isSimpleEmpty
             />
@@ -728,7 +803,7 @@ export function TradeMapAssistantConversation({
         <div ref={scrollerRef} className={scrollClassName}>
           <EmptyPageState
             pageLead={pageLead}
-            suggestions={suggestionQuestions}
+            suggestions={visibleSuggestionQuestions}
             onAsk={sendQuestion}
           />
         </div>
@@ -736,7 +811,7 @@ export function TradeMapAssistantConversation({
 
       {messages.length === 0 && variant !== "page" ? (
         <div ref={scrollerRef} className={scrollClassName}>
-          <EmptyFloatingState suggestions={suggestionQuestions} onAsk={sendQuestion} />
+          <EmptyFloatingState suggestions={visibleSuggestionQuestions} onAsk={sendQuestion} />
         </div>
       ) : null}
 
@@ -864,7 +939,7 @@ export function TradeMapAssistantConversation({
                     />
                   ) : (
                     <ReactECharts
-                      option={message.chart.option}
+                      option={buildRenderableChartOption(message.chart)}
                       style={{ width: "100%", height: variant === "page" ? 440 : 280 }}
                       notMerge
                       lazyUpdate
@@ -886,7 +961,7 @@ export function TradeMapAssistantConversation({
             setInput={setInput}
             isSending={isSending}
             onSend={() => sendQuestion(input)}
-            suggestionQuestions={suggestionQuestions}
+            suggestionQuestions={visibleSuggestionQuestions}
             onAsk={sendQuestion}
           />
         </div>

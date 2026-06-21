@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FormatStrFormatter
 from matplotlib import font_manager
 
 
@@ -54,6 +55,29 @@ def normalize_series(series_list: list[dict], categories_count: int) -> list[dic
     return normalized
 
 
+def normalize_precision(value: object) -> int | None:
+    if isinstance(value, int) and 0 <= value <= 6:
+        return value
+    if isinstance(value, float) and value.is_integer() and 0 <= value <= 6:
+        return int(value)
+    return None
+
+
+def round_series_data(series_list: list[dict], precision: int | None) -> list[dict]:
+    if precision is None:
+        return series_list
+
+    rounded = []
+    for series in series_list:
+        rounded.append(
+            {
+                **series,
+                "data": [round(value, precision) for value in series["data"]],
+            }
+        )
+    return rounded
+
+
 def configure_fonts() -> None:
     installed = {font.name for font in font_manager.fontManager.ttflist}
     for font_name in CJK_FONT_CANDIDATES:
@@ -78,6 +102,7 @@ def render_plot(spec: dict, output_path: Path) -> None:
     x_label = str(spec.get("xLabel", "")).strip()
     y_label = str(spec.get("yLabel", "")).strip() or ("数值" if not unit else f"数值（{unit}）")
     note = str(spec.get("note", "")).strip()
+    value_precision = normalize_precision(spec.get("valuePrecision"))
     width = float(spec.get("width", 1400)) / 100.0
     height = float(spec.get("height", 900)) / 100.0
 
@@ -86,6 +111,7 @@ def render_plot(spec: dict, output_path: Path) -> None:
     fig, ax = plt.subplots(figsize=(width, height), dpi=100)
 
     positions = list(range(len(categories)))
+    series_list = round_series_data(series_list, value_precision)
 
     if chart_type == "line":
         for series in series_list:
@@ -115,6 +141,8 @@ def render_plot(spec: dict, output_path: Path) -> None:
     ax.set_title(title, fontsize=18, fontweight="bold", pad=18)
     ax.set_xlabel(x_label, fontsize=12)
     ax.set_ylabel(y_label, fontsize=12)
+    if value_precision is not None:
+        ax.yaxis.set_major_formatter(FormatStrFormatter(f"%.{value_precision}f"))
     ax.set_xticks(positions)
     ax.set_xticklabels(categories, rotation=30, ha="right")
     ax.legend(frameon=False)

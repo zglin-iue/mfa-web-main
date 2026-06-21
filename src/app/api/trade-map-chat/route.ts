@@ -4,6 +4,7 @@ import path from "node:path";
 import {
   analyzeTradeMapQuestion,
   attachTradeMapEvidenceSemantics,
+  buildTradeMapEvidenceContext,
   buildTradeMapChart,
   isTradeMapDataQuestion,
   type TradeMapChatAnalysis,
@@ -105,6 +106,54 @@ function parseSuggestionList(raw: string) {
   }
 }
 
+function buildContextualSuggestionFallback(params: {
+  question: string;
+  answer: string;
+  evidence?: Array<{ title: string; summary: string; data?: Record<string, unknown> }>;
+}) {
+  const text = `${params.question}\n${params.answer}`;
+  const yearMatch = text.match(/\b(20\d{2}|19\d{2})\b/);
+  const year = yearMatch?.[1] || "2024";
+  const mentionsExport = /出口|export/i.test(text);
+  const mentionsImport = /进口|import/i.test(text);
+  const mentionsRanking = /最高|最大|排名|排行|前\s*\d+|top/i.test(text);
+  const mentionsCountry = /国家|地区|中国|美国|CHN|USA/i.test(text);
+  const firstEvidence = params.evidence?.find((item) => item.title !== "全表数据覆盖检查");
+  const hasYearlySeries = params.evidence?.some((item) => Array.isArray(item.data?.rawYearlySeries));
+  const hasRanking = params.evidence?.some((item) => Array.isArray(item.data?.rawTopCountries));
+
+  const suggestions = [
+    mentionsRanking && mentionsExport ? `${year} 年出口端碳排放前 5 名分别是多少？` : "",
+    mentionsExport ? `${year} 年出口端隐含碳排放为什么会出现这个排名？` : "",
+    mentionsImport || mentionsExport ? `${year} 年进口端和出口端隐含碳排放如何对比？` : "",
+    hasYearlySeries ? "把这个指标按历年趋势画成折线图" : "",
+    hasRanking ? "用柱状图展示这个排名" : "",
+    mentionsCountry ? "这些国家的产品结构差异是什么？" : "",
+    firstEvidence ? `继续分析${firstEvidence.title}里的关键变化` : "",
+  ].filter(Boolean);
+
+  return Array.from(new Set(suggestions)).slice(0, 4);
+}
+
+function normalizeTradeMapSuggestion(question: string) {
+  return question
+    .replace(/行业/g, "产品/部门")
+    .replace(/产业/g, "产品/部门")
+    .replace(/品类/g, "产品/部门")
+    .trim();
+}
+
+function sanitizeTradeMapSuggestions(suggestions: string[]) {
+  const blockedTerms = /(行业|产业|品类)/;
+  const normalized = suggestions
+    .map(normalizeTradeMapSuggestion)
+    .filter(Boolean)
+    .filter((item) => !blockedTerms.test(item))
+    .filter((item) => /(贸易|碳|排放|生产|消费|出口|进口|净出口|双边|流向|国家|地区|年份|峰值|总量|产品|部门|趋势|同比|排名|图)/.test(item));
+
+  return Array.from(new Set(normalized)).slice(0, 4);
+}
+
 async function buildPythonPlotSpecForGeneralQuestion(params: {
   history: ChatMessage[];
   question: string;
@@ -116,9 +165,10 @@ async function buildPythonPlotSpecForGeneralQuestion(params: {
     "1. 只输出 JSON 对象，不要 Markdown，不要解释。",
     "2. 如果无法从问题和回答中提取出明确的类别和数值，请输出 {\"renderable\":false,\"reason\":\"...\"}。",
     "3. 如果可以绘图，输出格式必须为：",
-    "{\"renderable\":true,\"title\":\"...\",\"chartType\":\"bar或line\",\"categories\":[\"...\"],\"series\":[{\"name\":\"...\",\"data\":[1,2,3]}],\"xLabel\":\"...\",\"yLabel\":\"...\",\"unit\":\"...\",\"note\":\"...\"}",
+    "{\"renderable\":true,\"title\":\"...\",\"chartType\":\"bar或line\",\"categories\":[\"...\"],\"series\":[{\"name\":\"...\",\"data\":[1,2,3]}],\"xLabel\":\"...\",\"yLabel\":\"...\",\"unit\":\"...\",\"note\":\"...\",\"valuePrecision\":1}",
     "4. 每个 series.data 长度必须和 categories 完全一致，且只能包含数字。",
     "5. 不要凭空编造数据；只能使用用户明确提供或你刚刚在回答中明确列出的数值。",
+    "6. 如果用户明确要求保留 N 位小数，valuePrecision 必须设置为 N，并把 data 中的数字也四舍五入到 N 位小数。",
     `最近对话: ${JSON.stringify(params.history.slice(-6), null, 2)}`,
     `用户问题: ${params.question}`,
     `当前回答: ${params.answer}`,
@@ -189,13 +239,16 @@ async function generateFollowUpSuggestions(params: {
   history: ChatMessage[];
   question: string;
   answer: string;
-  evidence?: Array<{ title: string; summary: string }>;
+  evidence?: Array<{ title: string; summary: string; data?: Record<string, unknown> }>;
 }) {
-  const fallback = getFallbackTradeMapAssistantSuggestions();
+  const fallback = buildContextualSuggestionFallback(params);
+  const staticFallback = getFallbackTradeMapAssistantSuggestions();
 
   try {
     const prompt = [
       "请根据完整铝贸易数据问答场景、最近对话和刚生成的回答，预测用户下一步最可能继续追问的 4 个问题。",
+      "数据口径约束：本系统只有国家/地区、年份、出口/进口/净出口、生产端/消费端、双边流向、产品/部门（product_id / sector）这些维度。",
+      "严禁生成包含“行业”“产业”“品类”的问题；涉及结构拆解时必须写“产品/部门”。",
       "要求：",
       "1. 只输出 JSON 字符串数组，不要 Markdown，不要解释。",
       "2. 每个问题都必须简短、自然、适合直接点击提问。",
@@ -217,26 +270,32 @@ async function generateFollowUpSuggestions(params: {
     ]) as string;
 
     const parsed = parseSuggestionList(content);
-    return parsed.length ? parsed : fallback;
+    const sanitized = sanitizeTradeMapSuggestions(parsed);
+    return sanitized.length ? sanitized : fallback.length ? fallback : staticFallback;
   } catch {
-    return fallback;
+    return fallback.length ? fallback : staticFallback;
   }
 }
 
 function makeSystemPrompt() {
   return [
     "你是“铝贸易地图 AI 助手”，负责回答用户关于贸易地图、双边贸易流和隐含碳排放的问题。",
-    "你必须严格基于服务端从 al_result_v18.8.xlsx 的 6 个 table 派生出的 JSON/索引 evidence 作答，不要编造数据。",
+    "服务端会给你一个 dataContext，它来自 al_result_v18.8.xlsx 派生出的 JSON/索引，包含：全表数据覆盖检查、相关数据工作区、以及若干已计算结果。",
+    "不要把 dataContext 当成限制你思考的单一证据块；它是你的数据工作区。你必须先查看“相关数据工作区”，必要时使用 rawYearlySeries、rawTopCountries、rawTopProducts、countryAnnual、countryStructures、countryRoutes、global 等结构自行比较、排序、求和、找峰值和算变化率。",
+    "不能因为某个已计算结果没有覆盖问题，就直接说数据不足；只有当全表目录和相关数据工作区都没有对应维度时，才说明数据不足。",
+    "遇到国家排名、最高、最多、峰值、哪个国家、比较、差异、趋势等问题时，必须优先使用 dataContext 中的结构化数组自主计算，不要只复述某个分支摘要。",
+    "遇到出口端问题时，必须同时参考 table2_trade_year、table5_export_structure_year 和 table6_bilateral_export_year 的证据；表 2/5 可给国家年度总量和结构，表 6 可给双边明细校验。",
+    "数据里没有“行业”维度；只有产品/部门（product_id / sector）。如果用户说行业，应明确按产品/部门口径理解，不要把它说成行业数据。",
     "不要使用当前页面选中状态、地图交互状态或前端筛选上下文来限制检索范围。",
     "字段语义提示：production_based_emissions_kgco2e=生产端碳排放，consumption_based_emissions_kgco2e=消费端碳排放，embodied_exports_kgco2e=出口端隐含碳排放，embodied_imports_kgco2e=进口端隐含碳排放，net_embodied_exports_kgco2e=净出口隐含碳排放，export_qty_eq_t=出口量。",
-    "如果 evidence 里没有 products、productIds、scope 等字段，就不要自行说某个产品、某个部门、某个筛选口径。",
-    "如果 evidence 只有国家年度总量，就只能按国家年度总量回答。",
+    "如果 dataContext 里没有 products、productIds、scope 等字段，就不要自行说某个产品、某个部门、某个筛选口径。",
+    "如果 dataContext 只有国家年度总量，就只能按国家年度总量回答。",
     "不要在正文里重复说明“数据来源”“来自哪张表”“基于哪张表”等来源信息，来源会由界面单独展示。",
     "回答要求：",
     "1. 使用中文。",
     "2. 优先直接回答结论，再补充范围、口径和必要说明。",
-    "3. 如果 evidence 中包含 peakYear、requestedYear、yearlySeries，就引用这些字段。",
-    "4. 如果用户问“之间”，默认按 evidence 里的 scope 解释，不自行改口径。",
+    "3. 如果 dataContext 中包含 peakYear、requestedYear、yearlySeries，就引用这些字段。",
+    "4. 如果用户问“之间”，默认按 dataContext 里的 scope 解释，不自行改口径。",
     "5. 如果证据不足或问题超出数据范围，要明确说数据不足。",
     "6. 单位要写清楚，例如 吨、万吨、亿吨。",
     "7. 不要输出“数据来源：...”“来源：...”“基于表X...”这类来源句子。",
@@ -397,12 +456,14 @@ export async function POST(request: Request) {
       const analysis = await analyzeTradeMapQuestion(effectiveQuestion);
       const enrichedAnalysis: TradeMapChatAnalysis = {
         ...analysis,
-        evidence: attachTradeMapEvidenceSemantics(analysis.evidence),
+        evidence: attachTradeMapEvidenceSemantics(
+          await buildTradeMapEvidenceContext(effectiveQuestion, analysis),
+        ),
       };
       const userPrompt = [
         `问题解析: ${JSON.stringify(enrichedAnalysis.parsed, null, 2)}`,
-        `数据证据 evidence: ${JSON.stringify(enrichedAnalysis.evidence, null, 2)}`,
-        `如果 evidence 足够，请基于 evidence 回答这个问题: ${effectiveQuestion}`,
+        `dataContext（包含全表目录、相关数据工作区、已计算结果）: ${JSON.stringify(enrichedAnalysis.evidence, null, 2)}`,
+        `请先使用 dataContext 中的“相关数据工作区”自行比较、统计和分析，再回答这个问题: ${effectiveQuestion}`,
       ].join("\n\n");
 
       try {
@@ -552,7 +613,9 @@ async function handleStreamResponse(
           const rawAnalysis = await analyzeTradeMapQuestion(effectiveQuestion);
           analysisResult = {
             ...rawAnalysis,
-            evidence: attachTradeMapEvidenceSemantics(rawAnalysis.evidence),
+            evidence: attachTradeMapEvidenceSemantics(
+              await buildTradeMapEvidenceContext(effectiveQuestion, rawAnalysis),
+            ),
           };
           chart = buildTradeMapChart(effectiveQuestion, analysisResult, history);
           evidence = analysisResult.evidence;
@@ -577,8 +640,8 @@ async function handleStreamResponse(
           if (!analysisResult) throw new Error("数据分析结果为空");
           const userPrompt = [
             `问题解析: ${JSON.stringify(analysisResult.parsed, null, 2)}`,
-            `数据证据 evidence: ${JSON.stringify(analysisResult.evidence, null, 2)}`,
-            `如果 evidence 足够，请基于 evidence 回答这个问题: ${effectiveQuestion}`,
+            `dataContext（包含全表目录、相关数据工作区、已计算结果）: ${JSON.stringify(analysisResult.evidence, null, 2)}`,
+            `请先使用 dataContext 中的“相关数据工作区”自行比较、统计和分析，再回答这个问题: ${effectiveQuestion}`,
           ].join("\n\n");
 
           messages = [

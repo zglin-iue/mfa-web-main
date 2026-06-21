@@ -199,6 +199,8 @@ const TABLE_MEANING = {
   table6_bilateral_export_year: "双边出口流向与出口量/隐含碳排放明细表",
 } as const;
 
+const ALL_SOURCE_TABLES = Object.keys(TABLE_MEANING);
+
 const METRIC_GLOSSARY = {
   emissions: "碳排放口径，单位通常为 kgCO2e，经格式化后会显示为吨/万吨/亿吨。",
   quantity: "数量口径，表示实物量，核心字段是 export_qty_eq_t，单位为吨。",
@@ -333,6 +335,8 @@ const PRODUCT_ALIAS_EXTRAS: Record<string, string[]> = {
   Transportation: ["transportation", "transport", "traffic", "交通", "交通部门", "交通运输", "运输", "运输业", "运输部门"],
 };
 
+const AGGREGATE_LOCATION_CODES = new Set(["ROW", "MEA", "EUA", "ROA"]);
+
 const MAX_RANKING_ITEMS = 10;
 const MAX_COUNTRY_LIST_ITEMS = 250;
 
@@ -405,6 +409,10 @@ function asksForCountryCoverage(question: string) {
     !/(排名|排行|前\s*\d+|top\s*\d+|最高|最大|最多|峰值)/i.test(question);
 }
 
+function asksForCountriesOnly(question: string) {
+  return /国家/i.test(question) && !/(地区|国家\/地区|国家和地区|国家或地区)/i.test(question);
+}
+
 function detectCountries(question: string) {
   const normalized = normalizeQuestion(question);
 
@@ -414,7 +422,7 @@ function detectCountries(question: string) {
     if (normalized.includes(alias) && !countries.includes(iso3)) {
       countries.push(iso3);
     }
-    if (countries.length >= 2) break;
+    if (countries.length >= 6) break;
   }
 
   if (countries.length < 2) {
@@ -426,6 +434,10 @@ function detectCountries(question: string) {
   }
 
   return countries;
+}
+
+function asksForCountryComparison(question: string) {
+  return /(相比|比较|对比|差异|区别|不同|相较| versus | vs\.? |compare)/i.test(question);
 }
 
 function detectYears(question: string) {
@@ -464,7 +476,16 @@ function detectTopN(question: string) {
 }
 
 function asksForRanking(question: string) {
-  return /(排名|排行|前\s*\d+|top\s*\d+|哪个国家最高|哪些国家|哪些地区|有哪些国家|有哪些地区|哪些产品|哪些部门|最高的国家|最高的产品|最高的部门)/i.test(question);
+  return /(排名|排行|前\s*\d+|top\s*\d+|哪个国家.*最高|哪.*国家.*最高|哪个地区.*最高|哪些国家|哪些地区|有哪些国家|有哪些地区|哪些产品|哪些部门|哪些行业|最高的国家|最高的地区|最高的产品|最高的部门|最高的行业|行业.*最高|部门.*最高|产品.*最高)/i.test(question);
+}
+
+function asksForProductOrSectorRanking(question: string) {
+  return /(行业|部门|产品|类别|分类|sector|industry|product|category)/i.test(question) &&
+    !/(国家|地区|country|region)/i.test(question);
+}
+
+function userUsedUnsupportedIndustryTerm(question: string) {
+  return /(行业|产业|industry)/i.test(question);
 }
 
 function detectProducts(question: string) {
@@ -1061,6 +1082,317 @@ export function attachTradeMapEvidenceSemantics(evidence: EvidenceBlock[]): Evid
   }));
 }
 
+function getYearRangeFromRows(rows: Array<{ year: number }>) {
+  if (!rows.length) return null;
+  const years = rows.map((row) => row.year);
+  return [Math.min(...years), Math.max(...years)] as const;
+}
+
+function countDistinct<T>(items: T[]) {
+  return new Set(items).size;
+}
+
+function getLatestYear(dataset: ComputedTradeDataset, years: number[]) {
+  return years.length ? Math.max(...years) : dataset.yearRange[1];
+}
+
+function makeCountryAnnualTradeWorkspace(dataset: ComputedTradeDataset, country: string, metric: Metric) {
+  const table2Rows = dataset.countryTradeYearStats
+    .filter((row) => row.location === country)
+    .sort((a, b) => a.year - b.year);
+  const table6ExportRows = dataset.countryExportYearStats
+    .filter((row) => row.location === country)
+    .sort((a, b) => a.year - b.year);
+  const table1Rows = dataset.countryProdConsYearStats
+    .filter((row) => row.location === country)
+    .sort((a, b) => a.year - b.year);
+
+  return {
+    country: getCountryDisplayName(country),
+    iso3: country,
+    table2TradeYear: table2Rows.length
+      ? {
+          sourceTable: "table2_trade_year",
+          exports: makeSeriesPreview(table2Rows.map((row) => ({ year: row.year, value: row.exportsKg })), "emissions"),
+          imports: makeSeriesPreview(table2Rows.map((row) => ({ year: row.year, value: row.importsKg })), "emissions"),
+          netExports: makeSeriesPreview(table2Rows.map((row) => ({ year: row.year, value: row.netExportsKg })), "emissions"),
+          rawExports: makeRawYearSeries(table2Rows.map((row) => ({ year: row.year, value: row.exportsKg }))),
+          rawImports: makeRawYearSeries(table2Rows.map((row) => ({ year: row.year, value: row.importsKg }))),
+          rawNetExports: makeRawYearSeries(table2Rows.map((row) => ({ year: row.year, value: row.netExportsKg }))),
+        }
+      : null,
+    table6ExporterAggregate: table6ExportRows.length
+      ? {
+          sourceTable: "table6_bilateral_export_year",
+          note: "由双边明细按出口方和年份聚合，可在 table2 缺国家年度汇总时补足出口端趋势。",
+          exports: makeSeriesPreview(table6ExportRows.map((row) => ({
+            year: row.year,
+            value: metric === "emissions" ? row.exportsKg : row.exportQuantityTons,
+          })), metric),
+          rawExports: makeRawYearSeries(table6ExportRows.map((row) => ({
+            year: row.year,
+            value: metric === "emissions" ? row.exportsKg : row.exportQuantityTons,
+          }))),
+        }
+      : null,
+    table1ProdConsYear: table1Rows.length
+      ? {
+          sourceTable: "table1_prod_cons_year",
+          production: makeSeriesPreview(table1Rows.map((row) => ({ year: row.year, value: row.productionKg })), "emissions"),
+          consumption: makeSeriesPreview(table1Rows.map((row) => ({ year: row.year, value: row.consumptionKg })), "emissions"),
+          consMinusProd: makeSeriesPreview(table1Rows.map((row) => ({ year: row.year, value: row.consMinusProdKg })), "emissions"),
+        }
+      : null,
+  };
+}
+
+function makeCountryLatestStructureWorkspace(dataset: ComputedTradeDataset, country: string, year: number, metric: Metric) {
+  const exportProducts = dataset.countryYearProductStats
+    .filter((row) => row.location === country && row.year === year)
+    .map((row) => ({
+      product: row.product,
+      value: metric === "emissions" ? row.exportsKg : row.exportQuantityTons,
+    }))
+    .filter((row) => row.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10);
+  const productionProducts = dataset.countryProductionProductStats
+    .filter((row) => row.location === country && row.year === year)
+    .map((row) => ({ product: row.product, value: row.productionKg }))
+    .filter((row) => row.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10);
+  const consumptionProducts = dataset.countryConsumptionProductStats
+    .filter((row) => row.location === country && row.year === year)
+    .map((row) => ({ product: row.product, value: row.consumptionKg }))
+    .filter((row) => row.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10);
+
+  return {
+    country: getCountryDisplayName(country),
+    iso3: country,
+    year,
+    table5TopExportProducts: makeTopProductPreview(exportProducts, metric),
+    table5RawTopExportProducts: makeRawTopProductPreview(exportProducts),
+    table3TopProductionProducts: makeTopProductPreview(productionProducts, "emissions"),
+    table4TopConsumptionProducts: makeTopProductPreview(consumptionProducts, "emissions"),
+  };
+}
+
+function makeCountryLatestRoutesWorkspace(dataset: ComputedTradeDataset, country: string, year: number, metric: Metric) {
+  const exportRoutes = dataset.pairYearStats
+    .filter((row) => row.exporter === country && row.year === year)
+    .map((row) => ({
+      importer: row.importer,
+      value: metric === "emissions" ? row.emissionsKg : row.quantityTons,
+    }))
+    .filter((row) => row.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10);
+  const importRoutes = dataset.pairYearStats
+    .filter((row) => row.importer === country && row.year === year)
+    .map((row) => ({
+      exporter: row.exporter,
+      value: metric === "emissions" ? row.emissionsKg : row.quantityTons,
+    }))
+    .filter((row) => row.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10);
+
+  return {
+    country: getCountryDisplayName(country),
+    iso3: country,
+    year,
+    sourceTable: "table6_bilateral_export_year",
+    topExportDestinations: exportRoutes.map((row) => ({
+      country: getCountryDisplayName(row.importer),
+      iso3: row.importer,
+      value: formatMetricValue(row.value, metric),
+      rawValue: row.value,
+    })),
+    topImportSources: importRoutes.map((row) => ({
+      country: getCountryDisplayName(row.exporter),
+      iso3: row.exporter,
+      value: formatMetricValue(row.value, metric),
+      rawValue: row.value,
+    })),
+  };
+}
+
+function makeGlobalWorkspace(dataset: ComputedTradeDataset, year: number, metric: Metric) {
+  const countryExports = dataset.countryTradeYearStats
+    .filter((row) => row.year === year)
+    .map((row) => ({ location: row.location, value: row.exportsKg }))
+    .filter((row) => row.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10);
+  const countryImports = dataset.countryTradeYearStats
+    .filter((row) => row.year === year)
+    .map((row) => ({ location: row.location, value: row.importsKg }))
+    .filter((row) => row.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10);
+  const exportProducts = aggregateStructureProductRanking(
+    dataset.countryYearProductStats,
+    year,
+    "exports",
+    metric,
+    10,
+  );
+  const globalExportsByYear = new Map<number, number>();
+  for (const row of dataset.countryTradeYearStats) {
+    globalExportsByYear.set(row.year, (globalExportsByYear.get(row.year) || 0) + row.exportsKg);
+  }
+
+  return {
+    year,
+    table2TopExportCountries: makeTopCountryPreview(countryExports, "emissions"),
+    table2RawTopExportCountries: makeRawTopCountryPreview(countryExports),
+    table2TopImportCountries: makeTopCountryPreview(countryImports, "emissions"),
+    table5TopExportProductsDepartments: makeTopProductPreview(exportProducts, metric),
+    table5RawTopExportProductsDepartments: makeRawTopProductPreview(exportProducts),
+    table2GlobalExportSeries: makeSeriesPreview(
+      [...globalExportsByYear.entries()].map(([seriesYear, value]) => ({ year: seriesYear, value })),
+      "emissions",
+    ),
+    table2RawGlobalExportSeries: makeRawYearSeries(
+      [...globalExportsByYear.entries()].map(([seriesYear, value]) => ({ year: seriesYear, value })),
+    ),
+  };
+}
+
+function collectWorkspaceSourceTables(workspace: Record<string, unknown>) {
+  const text = JSON.stringify(workspace);
+  return ALL_SOURCE_TABLES.filter((table) => text.includes(table));
+}
+
+function buildRelevantDataWorkspace(
+  dataset: ComputedTradeDataset,
+  question: string,
+  parsed: TradeMapChatAnalysis["parsed"],
+) {
+  const targetYear = getLatestYear(dataset, parsed.years);
+  const countries = parsed.countries.slice(0, 6);
+  const countryAnnual = countries.map((country) => makeCountryAnnualTradeWorkspace(dataset, country, parsed.metric));
+  const countryStructures = countries.map((country) => makeCountryLatestStructureWorkspace(dataset, country, targetYear, parsed.metric));
+  const countryRoutes = countries.map((country) => makeCountryLatestRoutesWorkspace(dataset, country, targetYear, parsed.metric));
+  const global = makeGlobalWorkspace(dataset, targetYear, parsed.metric);
+  const workspace = {
+    sourceWorkbook: "al_result_v18.8.xlsx",
+    derivedFiles: ["public/data/al-carbon-emissions.json", "public/data/trade-map-agent-index.json"],
+    question,
+    parsedQuestion: parsed,
+    targetYear,
+    instruction: [
+      "这是服务端从完整数据派生出的相关数据工作区，不是最终答案。",
+      "如果前面的计算结果没有覆盖问题，请优先在本工作区的 raw* 数组、年度序列、排名、产品/部门和双边流向切片中自行比较和计算。",
+      "只有当工作区和表目录都没有对应维度时，才说明数据不足。",
+    ],
+    countryAnnual,
+    countryStructures,
+    countryRoutes,
+    global,
+  };
+
+  return {
+    workspace,
+    sourceTables: collectWorkspaceSourceTables(workspace),
+  };
+}
+
+export async function buildTradeMapEvidenceContext(
+  question: string,
+  analysis: TradeMapChatAnalysis,
+): Promise<EvidenceBlock[]> {
+  const dataset = await loadComputedDataset();
+  const relevantDataWorkspace = buildRelevantDataWorkspace(dataset, question, analysis.parsed);
+  const tableAudit = [
+    {
+      table: "table1_prod_cons_year",
+      meaning: TABLE_MEANING.table1_prod_cons_year,
+      rows: dataset.countryProdConsYearStats.length,
+      yearRange: getYearRangeFromRows(dataset.countryProdConsYearStats),
+      locations: countDistinct(dataset.countryProdConsYearStats.map((row) => row.location)),
+      fields: ["production_based_emissions_kgco2e", "consumption_based_emissions_kgco2e", "cons_minus_prod_kgco2e"],
+    },
+    {
+      table: "table2_trade_year",
+      meaning: TABLE_MEANING.table2_trade_year,
+      rows: dataset.countryTradeYearStats.length,
+      yearRange: getYearRangeFromRows(dataset.countryTradeYearStats),
+      locations: countDistinct(dataset.countryTradeYearStats.map((row) => row.location)),
+      fields: ["embodied_exports_kgco2e", "embodied_imports_kgco2e", "net_embodied_exports_kgco2e"],
+    },
+    {
+      table: "table3_prod_structure_year",
+      meaning: TABLE_MEANING.table3_prod_structure_year,
+      rows: dataset.countryProductionProductStats.length,
+      yearRange: getYearRangeFromRows(dataset.countryProductionProductStats),
+      locations: countDistinct(dataset.countryProductionProductStats.map((row) => row.location)),
+      products: countDistinct(dataset.countryProductionProductStats.map((row) => row.product)),
+      fields: ["product_id", "production_based_emissions_kgco2e"],
+    },
+    {
+      table: "table4_cons_structure_year",
+      meaning: TABLE_MEANING.table4_cons_structure_year,
+      rows: dataset.countryConsumptionProductStats.length,
+      yearRange: getYearRangeFromRows(dataset.countryConsumptionProductStats),
+      locations: countDistinct(dataset.countryConsumptionProductStats.map((row) => row.location)),
+      products: countDistinct(dataset.countryConsumptionProductStats.map((row) => row.product)),
+      fields: ["source_product_id", "consumption_based_emissions_kgco2e", "supporting_product_qty_eq_t"],
+    },
+    {
+      table: "table5_export_structure_year",
+      meaning: TABLE_MEANING.table5_export_structure_year,
+      rows: dataset.countryYearProductStats.length,
+      yearRange: getYearRangeFromRows(dataset.countryYearProductStats),
+      locations: countDistinct(dataset.countryYearProductStats.map((row) => row.location)),
+      products: countDistinct(dataset.countryYearProductStats.map((row) => row.product)),
+      fields: ["product_id / sector", "export_qty_eq_t", "embodied_exports_kgco2e"],
+    },
+    {
+      table: "table6_bilateral_export_year",
+      meaning: TABLE_MEANING.table6_bilateral_export_year,
+      rows: [...dataset.pairYearProducts.values()].reduce((sum, products) => sum + products.size, 0),
+      aggregatedPairRows: dataset.pairYearStats.length,
+      yearRange: getYearRangeFromRows(dataset.pairYearStats),
+      exporters: countDistinct(dataset.pairYearStats.map((row) => row.exporter)),
+      importers: countDistinct(dataset.pairYearStats.map((row) => row.importer)),
+      products: countDistinct(
+        [...dataset.pairYearProducts.values()].flatMap((products) => [...products.keys()]),
+      ),
+      fields: ["exporter_location_code", "importer_location_code", "product_id / sector", "export_qty_eq_t", "embodied_exports_kgco2e"],
+    },
+  ];
+
+  return [
+    {
+      title: "全表数据覆盖检查",
+      summary: "已在本轮回答前检查 al_result_v18.8.xlsx 派生的 6 张数据表；后续结论应结合问题口径选择最匹配的数据表，并在可行时用其他表交叉校验。",
+      sourceTable: ALL_SOURCE_TABLES,
+      data: {
+        availableYearRange: dataset.yearRange,
+        checkedTables: tableAudit,
+        guidance: [
+          "国家年度生产/消费问题优先用表 1，并用表 3/4 拆结构。",
+          "国家年度进出口隐含碳问题优先用表 2，并用表 5/6 校验出口端。",
+          "产品或部门出口结构问题优先用表 5。",
+          "双边流向、出口方-进口方、产品流向问题优先用表 6。",
+          "如果某一张表只包含汇总或局部明细，不能据此判定其他表没有数据。",
+        ],
+      },
+    },
+    {
+      title: "相关数据工作区",
+      summary: "服务端从完整工作簿派生索引中抽取的相关数据切片；模型应在这里自行比较、排序和计算，而不是只依赖某个分支的单一结论。",
+      sourceTable: relevantDataWorkspace.sourceTables,
+      data: relevantDataWorkspace.workspace,
+    },
+    ...analysis.evidence,
+  ];
+}
+
 function getMetricUnit(metric: Metric) {
   return metric === "emissions" ? "kgCO2e" : "吨";
 }
@@ -1073,6 +1405,16 @@ type ChartSeries = {
 };
 
 type DisplayUnit = "吨" | "千吨" | "万吨" | "亿吨" | "kgCO2e";
+
+function parseRequestedDecimalPlaces(text: string) {
+  if (!text) return null;
+  const numericMatch = text.match(/(?:保留|显示|展示|只保留|仅保留)?\s*(\d{1,2})\s*(?:位)?小数/);
+  if (numericMatch) return Math.min(Number(numericMatch[1]), 6);
+  if (/(一位小数|1位小数|1 位小数)/.test(text)) return 1;
+  if (/(两位小数|二位小数|2位小数|2 位小数)/.test(text)) return 2;
+  if (/(不要小数|不保留小数|整数显示)/.test(text)) return 0;
+  return null;
+}
 
 function parseRequestedDisplayUnit(text: string): DisplayUnit | null {
   if (!text) return null;
@@ -1169,12 +1511,19 @@ function formatChartAxisValue(value: number, displayUnit: string) {
   });
 }
 
+function roundChartValue(value: number, decimalPlaces: number | null) {
+  if (!Number.isFinite(value) || decimalPlaces === null) return value;
+  const factor = 10 ** decimalPlaces;
+  return Math.round(value * factor) / factor;
+}
+
 function buildChartOption(
   title: string,
   categories: string[],
   series: ChartSeries[],
   unit: string,
   preferredDisplayUnit?: DisplayUnit | null,
+  preferredDecimalPlaces: number | null = null,
   isLineChart = false,
 ) {
   // 计算数值范围用于日志
@@ -1208,11 +1557,12 @@ function buildChartOption(
   const convertedSeries = series.map((item) => ({
     ...item,
     data: item.yAxisIndex === 1
-      ? item.data
-      : item.data.map((value) => value / conversionFactor),
+      ? item.data.map((value) => roundChartValue(value, preferredDecimalPlaces))
+      : item.data.map((value) => roundChartValue(value / conversionFactor, preferredDecimalPlaces)),
   }));
 
   return {
+    assistantValuePrecision: preferredDecimalPlaces,
     animationDuration: 500,
     color: ["#2563eb", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"],
     grid: {
@@ -1348,14 +1698,18 @@ export function buildTradeMapChart(
   const wantsLineChart = /(折线图|line|曲线图)/i.test(question);
   // 检测是否需要混合图表（柱状图+同比折线图）
   const wantsMixedChart = /(柱状图.*同比|同比.*柱状图|同一张.*柱状图.*折线|柱状图.*折线)/i.test(question);
-  const wantsYoYChart = /(同比图|同比变化图|同比走势|同比趋势|展示同比|看同比|同比变化|同比增速|同比增长率|增长率|变化率)/i.test(question);
+  const wantsYoYChart = /(历年同比|同比图|同比变化图|同比走势|同比趋势|展示同比|看同比|同比变化|同比增速|同比增长率|增长率|变化率)/i.test(question);
   const preferredDisplayUnit = parseRequestedDisplayUnit(
+    [question, ...history.map((message) => message.content)].join("\n"),
+  );
+  const preferredDecimalPlaces = parseRequestedDecimalPlaces(
     [question, ...history.map((message) => message.content)].join("\n"),
   );
   console.log(`[Chart Build] 是否请求折线图: ${wantsLineChart}`);
   console.log(`[Chart Build] 是否请求混合图表: ${wantsMixedChart}`);
   console.log(`[Chart Build] 是否请求同比图: ${wantsYoYChart}`);
   console.log(`[Chart Build] 用户指定显示单位: ${preferredDisplayUnit || "无，自动判断"}`);
+  console.log(`[Chart Build] 用户指定小数位: ${preferredDecimalPlaces ?? "无，自动判断"}`);
 
   for (const block of analysis.evidence) {
     console.log(`[Chart Build] 处理证据块: ${block.title}`);
@@ -1430,6 +1784,7 @@ export function buildTradeMapChart(
           }],
           "%",
           null,
+          preferredDecimalPlaces,
           true,
         );
         const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
@@ -1454,7 +1809,7 @@ export function buildTradeMapChart(
         });
       }
 
-      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit, wantsLineChart);
+      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit, preferredDecimalPlaces, wantsLineChart);
       console.log("[Chart Build] 图表配置构建完成");
 
       const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
@@ -1486,7 +1841,7 @@ export function buildTradeMapChart(
       const metric = (block.data.metric as Metric | undefined) || "emissions";
       const unit = getMetricUnit(metric);
       console.log(`[Chart Build] 指标类型: ${metric}, 单位: ${unit}`);
-      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit);
+      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit, preferredDecimalPlaces);
       const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
       return {
         type: "bar", // 排名数据只支持柱状图
@@ -1510,7 +1865,7 @@ export function buildTradeMapChart(
       const metric = (block.data.metric as Metric | undefined) || "emissions";
       const unit = getMetricUnit(metric);
       console.log(`[Chart Build] 指标类型: ${metric}, 单位: ${unit}`);
-      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit);
+      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit, preferredDecimalPlaces);
       const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
       return {
         type: "bar", // 排名数据只支持柱状图
@@ -1546,6 +1901,111 @@ function buildPairScopeLabel(mode: "directional" | "between", exporter: string, 
   return `${getCountryDisplayName(exporter)} 与 ${getCountryDisplayName(importer)} 双向合计`;
 }
 
+function aggregateExportStructureRanking(
+  rows: CountryYearProductStat[],
+  year: number,
+  metric: Metric,
+  limit: number,
+) {
+  const byCountry = new Map<string, { location: string; value: number }>();
+  for (const row of rows) {
+    if (row.year !== year) continue;
+    const current = byCountry.get(row.location) || { location: row.location, value: 0 };
+    current.value += metric === "emissions" ? row.exportsKg : row.exportQuantityTons;
+    byCountry.set(row.location, current);
+  }
+
+  return [...byCountry.values()]
+    .sort((a, b) => b.value - a.value)
+    .slice(0, limit);
+}
+
+function aggregateBilateralExportRanking(
+  rows: PairYearStat[],
+  year: number,
+  metric: Metric,
+  limit: number,
+) {
+  const byExporter = new Map<string, { location: string; value: number }>();
+  for (const row of rows) {
+    if (row.year !== year) continue;
+    const current = byExporter.get(row.exporter) || { location: row.exporter, value: 0 };
+    current.value += metric === "emissions" ? row.emissionsKg : row.quantityTons;
+    byExporter.set(row.exporter, current);
+  }
+
+  return [...byExporter.values()]
+    .sort((a, b) => b.value - a.value)
+    .slice(0, limit);
+}
+
+function aggregateStructureProductRanking(
+  rows: Array<CountryProductionProductStat | CountryConsumptionProductStat | CountryYearProductStat>,
+  year: number,
+  field: DataField,
+  metric: Metric,
+  limit: number,
+) {
+  const byProduct = new Map<string, { product: string; value: number }>();
+  for (const row of rows) {
+    if (row.year !== year) continue;
+    const current = byProduct.get(row.product) || { product: row.product, value: 0 };
+    current.value += getCountryStructureValue(row, field, metric);
+    byProduct.set(row.product, current);
+  }
+
+  return [...byProduct.values()]
+    .filter((item) => item.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, limit);
+}
+
+function getCountryExportTrendSeries(dataset: ComputedTradeDataset, country: string, metric: Metric) {
+  const table2Rows = dataset.countryTradeYearStats
+    .filter((row) => row.location === country)
+    .map((row) => ({
+      year: row.year,
+      value: metric === "emissions" ? row.exportsKg : 0,
+      sourceTable: "table2_trade_year" as const,
+    }))
+    .filter((row) => row.value > 0)
+    .sort((a, b) => a.year - b.year);
+
+  if (metric === "emissions" && table2Rows.length) {
+    return table2Rows;
+  }
+
+  const fallbackRows = dataset.countryExportYearStats
+    .filter((row) => row.location === country)
+    .map((row) => ({
+      year: row.year,
+      value: metric === "emissions" ? row.exportsKg : row.exportQuantityTons,
+      sourceTable: "table6_bilateral_export_year" as const,
+    }))
+    .filter((row) => row.value > 0)
+    .sort((a, b) => a.year - b.year);
+
+  return fallbackRows;
+}
+
+function summarizeTrend(series: Array<{ year: number; value: number }>, metric: Metric) {
+  if (!series.length) return null;
+  const first = series[0];
+  const last = series[series.length - 1];
+  const peak = [...series].sort((a, b) => b.value - a.value)[0];
+  const changePct = first.value ? ((last.value - first.value) / first.value) * 100 : null;
+
+  return {
+    startYear: first.year,
+    startValue: formatMetricValue(first.value, metric),
+    endYear: last.year,
+    endValue: formatMetricValue(last.value, metric),
+    peakYear: peak.year,
+    peakValue: formatMetricValue(peak.value, metric),
+    changePct: changePct === null ? null : `${changePct >= 0 ? "+" : ""}${changePct.toFixed(1)}%`,
+  };
+}
+
 export async function analyzeTradeMapQuestion(question: string): Promise<TradeMapChatAnalysis> {
   const dataset = await loadComputedDataset();
   const detectedCountries = detectCountries(question);
@@ -1561,6 +2021,9 @@ export async function analyzeTradeMapQuestion(question: string): Promise<TradeMa
   const asksForTotal = /(总量|多少|总共|合计|总和|规模)/.test(question);
   const asksForTrend = /(趋势|变化|每年|历年|时间序列)/.test(question);
   const wantsRanking = asksForRanking(question);
+  const wantsStructureRanking = asksForProductOrSectorRanking(question);
+  const usedUnsupportedIndustryTerm = userUsedUnsupportedIndustryTerm(question);
+  const wantsCountryComparison = asksForCountryComparison(question);
   const topN = detectTopN(question);
 
   const parsed = {
@@ -1578,6 +2041,62 @@ export async function analyzeTradeMapQuestion(question: string): Promise<TradeMa
   };
 
   const evidence: EvidenceBlock[] = [];
+
+  if (countries.length >= 2 && wantsCountryComparison) {
+    const comparisonSeries = countries.map((country) => {
+      const series = getCountryExportTrendSeries(dataset, country, metric);
+      return {
+        country,
+        countryName: getCountryDisplayName(country),
+        sourceTable: series[0]?.sourceTable ?? null,
+        series,
+        summary: summarizeTrend(series, metric),
+      };
+    });
+    const available = comparisonSeries.filter((item) => item.series.length);
+    const missing = comparisonSeries.filter((item) => !item.series.length);
+    const sourceTables = Array.from(new Set(available.map((item) => item.sourceTable).filter(Boolean))) as string[];
+
+    evidence.push({
+      title: "国家出口端年度趋势对比",
+      summary: `${countries.map(getCountryDisplayName).join("、")} 的出口端${metric === "emissions" ? "隐含碳排放" : "贸易量"}年度趋势对比；表 2 优先，缺少国家年度汇总时使用表 6 按出口方聚合补足。`,
+      sourceTable: sourceTables.length ? sourceTables : ["table2_trade_year", "table6_bilateral_export_year"],
+      data: {
+        countries: countries.map(getCountryDisplayName),
+        metric,
+        field: "exports",
+        availableCountries: available.map((item) => ({
+          country: item.countryName,
+          iso3: item.country,
+          sourceTable: item.sourceTable,
+          trendSummary: item.summary,
+          yearlySeries: makeSeriesPreview(item.series, metric),
+          rawYearlySeries: makeRawYearSeries(item.series),
+        })),
+        missingCountries: missing.map((item) => ({
+          country: item.countryName,
+          iso3: item.country,
+        })),
+      },
+    });
+
+    return {
+      intent: "country-export-trend-comparison",
+      parsed: {
+        ...parsed,
+        field: "exports",
+        mode: "country",
+      },
+      evidence,
+      fallbackAnswer: available.length
+        ? `${available.map((item) => {
+            const summary = item.summary;
+            if (!summary) return `${item.countryName}暂无可比年度序列`;
+            return `${item.countryName}从 ${summary.startYear} 年的 ${summary.startValue} 变化到 ${summary.endYear} 年的 ${summary.endValue}，峰值在 ${summary.peakYear} 年（${summary.peakValue}），累计变化 ${summary.changePct ?? "无法计算"}`;
+          }).join("；")}。${missing.length ? `暂未找到 ${missing.map((item) => item.countryName).join("、")} 的可比年度序列。` : ""}`
+        : `我暂时没有找到 ${countries.map(getCountryDisplayName).join("、")} 的可比出口端年度序列。`,
+    };
+  }
 
   if (countries.length >= 2) {
     const [first, second] = countries;
@@ -1960,11 +2479,60 @@ export async function analyzeTradeMapQuestion(question: string): Promise<TradeMa
   const globalSource = getCountryTotalRows(dataset, field, metric);
   const globalSourceRows = globalSource.rows;
 
+  if (wantsStructureRanking) {
+    const targetYear = years[0] ?? dataset.yearRange[1];
+    const structureRows: Array<CountryProductionProductStat | CountryConsumptionProductStat | CountryYearProductStat> = field === "production"
+      ? dataset.countryProductionProductStats
+      : field === "consumption"
+        ? dataset.countryConsumptionProductStats
+        : field !== "imports" && field !== "netExports" && field !== "consMinusProd"
+          ? dataset.countryYearProductStats
+          : [];
+    const sourceTable = field === "production"
+      ? "table3_prod_structure_year"
+      : field === "consumption"
+        ? "table4_cons_structure_year"
+        : "table5_export_structure_year";
+    const label = getCountryProductFieldLabel(field === "bilateral" ? "exports" : field, metric);
+    const topProducts = aggregateStructureProductRanking(
+      structureRows,
+      targetYear,
+      field === "bilateral" ? "exports" : field,
+      metric,
+      topN,
+    );
+
+    evidence.push({
+      title: "全球年度产品/部门排名",
+      summary: `${targetYear} 年全球${label}按产品/部门聚合后的排名${usedUnsupportedIndustryTerm ? "；用户提到的“行业”在本数据中对应可分析口径为产品/部门。" : ""}`,
+      sourceTable,
+      data: {
+        year: targetYear,
+        field,
+        metric,
+        requestedTermAdjustedTo: usedUnsupportedIndustryTerm ? "产品/部门" : null,
+        topProducts: makeTopProductPreview(topProducts, metric),
+        rawTopProducts: makeRawTopProductPreview(topProducts),
+      },
+    });
+
+    return {
+      intent: "global-structure-ranking",
+      parsed,
+      evidence,
+      fallbackAnswer: topProducts.length
+        ? `${usedUnsupportedIndustryTerm ? "数据中没有单独的“行业”维度；以下按产品/部门口径统计。" : ""}${targetYear} 年全球${label}最高的产品/部门为：${topProducts.map((item, index) => `${index + 1}. ${getProductDisplayName(item.product)} ${formatMetricValue(item.value, metric)}`).join("；")}。`
+        : `我暂时没有找到 ${targetYear} 年可用于产品/部门排名的${label}数据。`,
+    };
+  }
+
   if (wantsRanking) {
     const targetYear = years[0] ?? dataset.yearRange[1];
     const includeZeroValues = !asksForCountryCoverage(question);
+    const countriesOnly = asksForCountriesOnly(question);
     const ranking = globalSourceRows
       .filter((row) => row.year === targetYear)
+      .filter((row) => !countriesOnly || !AGGREGATE_LOCATION_CODES.has(row.location))
       .map((row) => ({
         location: row.location,
         value: getCountryTotalFieldValue(row, field, metric),
@@ -1988,6 +2556,45 @@ export async function analyzeTradeMapQuestion(question: string): Promise<TradeMa
         rawTopCountries: makeRawTopCountryPreview(ranking),
       },
     });
+
+    if (field === "exports") {
+      const exportStructureRanking = aggregateExportStructureRanking(
+        countriesOnly
+          ? dataset.countryYearProductStats.filter((row) => !AGGREGATE_LOCATION_CODES.has(row.location))
+          : dataset.countryYearProductStats,
+        targetYear,
+        metric,
+        topN,
+      );
+      const bilateralExportRanking = aggregateBilateralExportRanking(
+        countriesOnly
+          ? dataset.pairYearStats.filter((row) => !AGGREGATE_LOCATION_CODES.has(row.exporter))
+          : dataset.pairYearStats,
+        targetYear,
+        metric,
+        topN,
+      );
+
+      if (exportStructureRanking.length || bilateralExportRanking.length) {
+        evidence.push({
+          title: "出口端排名多表交叉校验",
+          summary: `${targetYear} 年出口端${metric === "emissions" ? "隐含碳排放" : "贸易量"}排名同时检查表 2、表 5 和表 6；表 5 是国家-产品出口结构，表 6 是出口方-进口方双边明细。`,
+          sourceTable: ["table2_trade_year", "table5_export_structure_year", "table6_bilateral_export_year"],
+          data: {
+            year: targetYear,
+            field,
+            metric,
+            table2Ranking: makeTopCountryPreview(ranking, metric),
+            table2RawRanking: makeRawTopCountryPreview(ranking),
+            table5Ranking: makeTopCountryPreview(exportStructureRanking, metric),
+            table5RawRanking: makeRawTopCountryPreview(exportStructureRanking),
+            table6Ranking: makeTopCountryPreview(bilateralExportRanking, metric),
+            table6RawRanking: makeRawTopCountryPreview(bilateralExportRanking),
+            consistencyNote: "表 2 与表 5通常应接近或一致；表 6由双边明细按出口方汇总，可用于校验出口流向明细，但覆盖口径可能与表 2/5 不完全一致。",
+          },
+        });
+      }
+    }
 
     return {
       intent: "global-ranking",

@@ -21,6 +21,7 @@ export type PythonPlotSpec = {
   yLabel?: string;
   unit?: string;
   note?: string;
+  valuePrecision?: number;
   width?: number;
   height?: number;
 };
