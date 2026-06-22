@@ -60,11 +60,36 @@
         <table>
           <thead>
             <tr>
-              <th>年份 ↓</th>
-              <th v-if="activeMetric === 'carbon'">生产端</th>
-              <th v-if="activeMetric === 'carbon'">消费端</th>
-              <th>出口端</th>
-              <th>进口端</th>
+              <th>
+                <button type="button" class="sort-button" :class="{ active: sortField === 'year' }" @click="toggleSort('year')">
+                  <span>年份</span>
+                  <span class="sort-indicator">{{ sortIndicator("year") }}</span>
+                </button>
+              </th>
+              <th v-if="activeMetric === 'carbon'">
+                <button type="button" class="sort-button" :class="{ active: sortField === 'production' }" @click="toggleSort('production')">
+                  <span>生产端</span>
+                  <span class="sort-indicator">{{ sortIndicator("production") }}</span>
+                </button>
+              </th>
+              <th v-if="activeMetric === 'carbon'">
+                <button type="button" class="sort-button" :class="{ active: sortField === 'consumption' }" @click="toggleSort('consumption')">
+                  <span>消费端</span>
+                  <span class="sort-indicator">{{ sortIndicator("consumption") }}</span>
+                </button>
+              </th>
+              <th>
+                <button type="button" class="sort-button" :class="{ active: sortField === 'export' }" @click="toggleSort('export')">
+                  <span>出口端</span>
+                  <span class="sort-indicator">{{ sortIndicator("export") }}</span>
+                </button>
+              </th>
+              <th>
+                <button type="button" class="sort-button" :class="{ active: sortField === 'import' }" @click="toggleSort('import')">
+                  <span>进口端</span>
+                  <span class="sort-indicator">{{ sortIndicator("import") }}</span>
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -145,6 +170,8 @@ export default {
       searchTerm: "",
       region: "all",
       activeMetric: "carbon",
+      sortField: "year",
+      sortDirection: "desc",
       regionFilters: [
         { id: "all", label: "全部", color: "#21e6c7" },
         { id: "North America", label: "北美洲", color: "#ff8a12" },
@@ -203,7 +230,6 @@ export default {
       ])
       return Array.from(years)
         .filter(Boolean)
-        .sort((a, b) => b - a)
         .map((year) => {
           let prod = productionByYear.get(String(year))
           let trade = tradeByYear.get(String(year))
@@ -219,6 +245,7 @@ export default {
             importWeight: yearly.importWeight || 0,
           }
         })
+        .sort((a, b) => this.compareRows(a, b))
     },
   },
   mounted() {
@@ -282,6 +309,39 @@ export default {
     selectCountry(iso3) {
       if (this.selectedIso === iso3) return
       this.selectedIso = iso3
+    },
+    toggleSort(field) {
+      if (this.sortField === field) {
+        this.sortDirection = this.sortDirection === "desc" ? "asc" : "desc"
+        return
+      }
+      this.sortField = field
+      this.sortDirection = "desc"
+    },
+    sortIndicator(field) {
+      if (this.sortField !== field) return ""
+      return this.sortDirection === "desc" ? "↓" : "↑"
+    },
+    compareRows(a, b) {
+      let direction = this.sortDirection === "desc" ? -1 : 1
+      let diff = this.getSortValue(a) - this.getSortValue(b)
+      if (diff !== 0) return diff > 0 ? direction : -direction
+      return b.year - a.year
+    },
+    getSortValue(row) {
+      switch (this.sortField) {
+        case "production":
+          return row.production || 0
+        case "consumption":
+          return row.consumption || 0
+        case "export":
+          return this.activeMetric === "carbon" ? row.exportCarbon || 0 : row.exportWeight || 0
+        case "import":
+          return this.activeMetric === "carbon" ? row.importCarbon || 0 : row.importWeight || 0
+        case "year":
+        default:
+          return row.year || 0
+      }
     },
     buildEmissionIndex(emissions) {
       let productionByCountry = new Map()
@@ -753,6 +813,28 @@ export default {
   th {
     color: rgba(218, 230, 238, 0.78);
     font-size: 12px;
+  }
+  .sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    &.active,
+    &:hover {
+      color: #fff;
+    }
+  }
+  .sort-indicator {
+    min-width: 10px;
+    color: rgba(185, 205, 219, 0.78);
+    line-height: 1;
   }
   td:first-child {
     font-size: 16px;
