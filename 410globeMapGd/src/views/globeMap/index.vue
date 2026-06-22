@@ -8,10 +8,92 @@
     <div class="clouds-wrap">
       <div class="clouds-item" v-for="item in 30" :key="item"></div>
     </div>
+    <aside class="data-panel">
+      <div class="data-panel__header">
+        <h1>{{ countryCount }} 个国家/地区</h1>
+      </div>
+      <label class="search-box">
+        <span class="search-box__icon"></span>
+        <input v-model="searchTerm" type="search" placeholder="搜索国家" />
+      </label>
+      <div class="region-tabs">
+        <button
+          v-for="item in regionFilters"
+          :key="item.id"
+          type="button"
+          :class="{ active: region === item.id }"
+          @click="region = item.id"
+        >
+          <span v-if="item.id !== 'all'" class="region-dot" :style="{ background: item.color }"></span>
+          {{ item.label }}
+        </button>
+      </div>
+      <div class="country-grid">
+        <button
+          v-for="country in visibleCountries.slice(0, 8)"
+          :key="country.iso3"
+          type="button"
+          class="country-card"
+          :title="country.name"
+          :class="{ active: selectedIso === country.iso3 }"
+          @click="selectedIso = country.iso3"
+        >
+          <span>
+            <span class="country-card__flag">{{ flagEmoji(country.iso2) }}</span>
+            <span class="country-card__name">{{ country.name }}</span>
+          </span>
+          <span class="country-card__arrow">→</span>
+        </button>
+      </div>
+      <div class="metric-switch">
+        <button type="button" :class="{ active: activeMetric === 'carbon' }" @click="activeMetric = 'carbon'">碳排放</button>
+        <button type="button" :class="{ active: activeMetric === 'export' }" @click="activeMetric = 'export'">出口量</button>
+      </div>
+      <div class="data-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>年份 ↓</th>
+              <th>生产端</th>
+              <th>消费端</th>
+              <th>出口端</th>
+              <th>进口端</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in panelRows" :key="row.year">
+              <td>{{ row.year }}</td>
+              <td>{{ formatMass(row.production, true) }}</td>
+              <td>{{ formatMass(row.consumption, true) }}</td>
+              <td>{{ formatMass(row.exportValue, activeMetric === 'carbon') }}</td>
+              <td>{{ formatMass(row.importValue, activeMetric === 'carbon') }}</td>
+            </tr>
+            <tr v-if="panelRows.length === 0">
+              <td colspan="5" class="empty-cell">数据加载中...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="data-panel__footer">
+        <span>数据来源：全球贸易数据库（示例）</span>
+        <span>单位：{{ activeMetric === 'carbon' ? '吨 CO₂e' : '吨' }}</span>
+      </div>
+    </aside>
     <!-- 切换按钮 -->
     <div class="btn-group main-btn-group" :class="{ disabled: disabedClick }">
-      <div class="btn" :class="{ active: sceneName === 'globe' && !disabedClick }" @click="backGlobe">中国</div>
-      <div class="btn" :class="{ active: sceneName === 'map' && !disabedClick }" @click="toMap">广东</div>
+      <div class="btn" :class="{ active: sceneName === 'globe' && !disabedClick }" @click="backGlobe">
+        <span class="main-btn-flag" aria-hidden="true">🇨🇳</span>
+        <span>中国</span>
+      </div>
+      <div class="btn" :class="{ active: sceneName === 'map' && !disabedClick }" @click="toMap">
+        <span class="main-btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z"></path>
+            <circle cx="12" cy="10" r="2.4"></circle>
+          </svg>
+        </span>
+        <span>广东</span>
+      </div>
     </div>
     <!-- loading动画 -->
     <div class="loading">
@@ -51,10 +133,90 @@ export default {
       sceneName: "globe",
       disabedClick: false,
       progress: 0,
+      summaryPayload: null,
+      emissionsPayload: null,
+      selectedIso: "CHN",
+      searchTerm: "",
+      region: "all",
+      activeMetric: "carbon",
+      regionFilters: [
+        { id: "all", label: "全部", color: "#21e6c7" },
+        { id: "North America", label: "北美洲", color: "#ff8a12" },
+        { id: "South America", label: "南美洲", color: "#ff3d4d" },
+        { id: "Europe", label: "欧洲", color: "#20bdf2" },
+        { id: "Africa", label: "非洲", color: "#17c98c" },
+        { id: "Asia", label: "亚洲", color: "#ffc414" },
+        { id: "Oceania", label: "大洋洲", color: "#8557ff" },
+      ],
     }
+  },
+  computed: {
+    countryCount() {
+      return this.summaryPayload?.countryCount || this.countries.length || 222
+    },
+    countries() {
+      let summaries = this.summaryPayload?.countries || {}
+      let preferred = ["CHN", "USA", "JPN", "ARE", "AUS", "CAN", "BRA", "NZL"]
+      return Object.keys(summaries)
+        .map((iso3) => ({
+          iso3,
+          iso2: this.iso3ToIso2(iso3),
+          name: this.countryName(iso3),
+          region: this.countryRegion(iso3),
+          summary: summaries[iso3],
+        }))
+        .sort((a, b) => {
+          let ap = preferred.indexOf(a.iso3)
+          let bp = preferred.indexOf(b.iso3)
+          if (ap !== -1 || bp !== -1) return (ap === -1 ? 999 : ap) - (bp === -1 ? 999 : bp)
+          return (b.summary.exportWeight + b.summary.importWeight) - (a.summary.exportWeight + a.summary.importWeight)
+        })
+    },
+    visibleCountries() {
+      let term = this.searchTerm.trim().toLowerCase()
+      return this.countries.filter((country) => {
+        let searchMatch = !term || country.iso3.toLowerCase().includes(term) || country.name.toLowerCase().includes(term)
+        let regionMatch = this.region === "all" || country.region === this.region
+        return searchMatch && regionMatch
+      })
+    },
+    selectedCountry() {
+      return this.countries.find((country) => country.iso3 === this.selectedIso) || this.countries[0]
+    },
+    panelRows() {
+      if (!this.selectedCountry || !this.emissionsPayload) return []
+      let iso3 = this.selectedCountry.iso3
+      let years = new Set([
+        ...Object.keys(this.selectedCountry.summary.yearly || {}).map(Number),
+        ...this.emissionsPayload.table1_prod_cons_year.filter((row) => row.location_code === iso3).map((row) => row.year),
+        ...this.emissionsPayload.table2_trade_year.filter((row) => row.location_code === iso3).map((row) => row.year),
+      ])
+      return Array.from(years)
+        .filter(Boolean)
+        .sort((a, b) => b - a)
+        .map((year) => {
+          let prod = this.emissionsPayload.table1_prod_cons_year.find((row) => row.location_code === iso3 && row.year === year)
+          let trade = this.emissionsPayload.table2_trade_year.find((row) => row.location_code === iso3 && row.year === year)
+          let yearly = this.selectedCountry.summary.yearly?.[String(year)] || {}
+          return {
+            year,
+            production: prod?.production_based_emissions_kgco2e || 0,
+            consumption: prod?.consumption_based_emissions_kgco2e || 0,
+            exportValue:
+              this.activeMetric === "carbon"
+                ? this.resolveCarbonValue(trade?.embodied_exports_kgco2e, yearly.exportValue)
+                : yearly.exportWeight || 0,
+            importValue:
+              this.activeMetric === "carbon"
+                ? this.resolveCarbonValue(trade?.embodied_imports_kgco2e, yearly.importValue)
+                : yearly.importWeight || 0,
+          }
+        })
+    },
   },
   mounted() {
     this.clouds = new Clouds()
+    this.loadPanelData()
     this.initAssets(async () => {
       emitter.$emit("loadGlobe", this.assets)
       emitter.$emit("loadMap", this.assets)
@@ -66,6 +228,69 @@ export default {
     this.clouds = null
   },
   methods: {
+    async loadPanelData() {
+      try {
+        let [summary, emissions] = await Promise.all([
+          fetch("/data/country-trade-summary.json").then((response) => response.json()),
+          fetch("/data/al-carbon-emissions.json").then((response) => response.json()),
+        ])
+        this.summaryPayload = summary
+        this.emissionsPayload = emissions
+      } catch (error) {
+        this.summaryPayload = { countryCount: 0, countries: {} }
+        this.emissionsPayload = { table1_prod_cons_year: [], table2_trade_year: [] }
+      }
+    },
+    iso3ToIso2(iso3) {
+      let map = { CHN: "CN", USA: "US", JPN: "JP", ARE: "AE", AUS: "AU", CAN: "CA", BRA: "BR", NZL: "NZ" }
+      return map[iso3] || iso3.slice(0, 2)
+    },
+    countryName(iso3) {
+      let map = {
+        CHN: "中国",
+        USA: "美国",
+        JPN: "日本",
+        ARE: "阿联酋",
+        AUS: "澳大利亚",
+        CAN: "加拿大",
+        BRA: "巴西",
+        NZL: "新西兰",
+        HKG: "中国香港",
+        MAC: "中国澳门",
+      }
+      return map[iso3] || iso3
+    },
+    countryRegion(iso3) {
+      let map = {
+        CHN: "Asia",
+        JPN: "Asia",
+        ARE: "Asia",
+        USA: "North America",
+        CAN: "North America",
+        BRA: "South America",
+        AUS: "Oceania",
+        NZL: "Oceania",
+      }
+      return map[iso3] || "Asia"
+    },
+    flagEmoji(iso2) {
+      if (!/^[A-Z]{2}$/.test(iso2)) return "🌐"
+      return iso2
+        .split("")
+        .map((char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
+        .join("")
+    },
+    resolveCarbonValue(detailValue, summaryValue) {
+      if (Number(detailValue) > 0) return detailValue
+      if (Number(summaryValue) > 0) return summaryValue
+      return detailValue || summaryValue || 0
+    },
+    formatMass(value = 0, isKg = true) {
+      let tonnes = Math.abs(value) / (isKg ? 1000 : 1)
+      if (tonnes >= 1e8) return `${(tonnes / 1e8).toFixed(1)}亿吨`
+      if (tonnes >= 1e4) return `${(tonnes / 1e4).toFixed(1)}万吨`
+      return `${tonnes.toFixed(1)}吨`
+    },
     initAssets(onLoadCallback) {
       this.assets = new Assets()
       // 资源加载进度
@@ -131,13 +356,312 @@ export default {
   display: flex;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 10px;
+  bottom: 18px;
   z-index: 999;
+  gap: 10px;
   &.disabled {
     pointer-events: none;
   }
   .btn {
-    margin-right: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 104px;
+    height: 42px;
+    margin-right: 0;
+    padding: 0 18px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    border: 1px solid rgba(91, 232, 224, 0.18);
+    background: rgba(3, 20, 22, 0.58);
+    color: rgba(226, 237, 244, 0.72);
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    opacity: 1;
+    transition: border-color 0.25s, background 0.25s, color 0.25s, box-shadow 0.25s;
+    .main-btn-icon {
+      display: grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      color: rgba(226, 237, 244, 0.48);
+      svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+    .main-btn-flag {
+      display: block;
+      font-size: 16px;
+      line-height: 1;
+    }
+    &.active {
+      border-color: #21e6c7;
+      background:
+        radial-gradient(circle at 30% 0, rgba(33, 230, 199, 0.18), transparent 58%),
+        linear-gradient(180deg, rgba(11, 72, 69, 0.88), rgba(6, 46, 43, 0.84));
+      color: #fff;
+      box-shadow: 0 0 20px rgba(33, 230, 199, 0.22), inset 0 0 0 1px rgba(33, 230, 199, 0.16);
+      .main-btn-icon {
+        color: #21f0d0;
+        filter: drop-shadow(0 0 8px rgba(33, 230, 199, 0.46));
+      }
+    }
+  }
+}
+.data-panel {
+  position: absolute;
+  z-index: 100;
+  left: 94px;
+  top: 0;
+  bottom: 0;
+  width: min(448px, calc(100vw - 126px));
+  padding: 24px 18px 18px;
+  box-sizing: border-box;
+  border-right: 1px solid rgba(91, 232, 224, 0.18);
+  background:
+    radial-gradient(circle at 82% 32%, rgba(22, 196, 165, 0.16), transparent 31%),
+    linear-gradient(145deg, rgba(3, 18, 20, 0.9), rgba(4, 18, 20, 0.76));
+  box-shadow: 24px 0 80px rgba(0, 0, 0, 0.36), inset 0 0 45px rgba(33, 230, 199, 0.05);
+  backdrop-filter: blur(16px);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  pointer-events: all;
+  &__header {
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+      color: #fff;
+    }
+  }
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    flex-shrink: 0;
+    padding-top: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(185, 205, 219, 0.72);
+  }
+}
+.search-box {
+  position: relative;
+  display: block;
+  margin-top: 20px;
+  input {
+    width: 100%;
+    height: 48px;
+    padding: 0 18px 0 52px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    transition: all 0.25s;
+    &::placeholder {
+      color: rgba(185, 205, 219, 0.72);
+    }
+    &:focus {
+      border-color: rgba(33, 230, 199, 0.66);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 3px rgba(33, 230, 199, 0.08);
+    }
+  }
+  &__icon {
+    position: absolute;
+    left: 19px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(185, 205, 219, 0.82);
+    border-radius: 50%;
+    transform: translateY(-50%);
+    &:after {
+      content: "";
+      position: absolute;
+      right: -7px;
+      bottom: -5px;
+      width: 8px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(185, 205, 219, 0.82);
+      transform: rotate(45deg);
+    }
+  }
+}
+.region-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(218, 230, 238, 0.88);
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.25s;
+    &.active,
+    &:hover {
+      border-color: #21e6c7;
+      background: rgba(7, 61, 57, 0.82);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(33, 230, 199, 0.2);
+    }
+  }
+  .region-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+}
+.country-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+.country-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-items: center;
+  min-height: 84px;
+  padding: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.25s;
+  &__flag {
+    display: block;
+    font-size: 18px;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  &__name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.22;
+    word-break: break-word;
+  }
+  &__arrow {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: transparent;
+    font-size: 20px;
+    transition: all 0.25s;
+  }
+  &.active {
+    border-color: #ff2f79;
+    background: rgba(50, 16, 35, 0.82);
+    box-shadow: 0 0 0 1px rgba(255, 47, 121, 0.9), 0 0 28px rgba(255, 47, 121, 0.22);
+    .country-card__arrow {
+      color: #fff;
+      background: #ff2f79;
+    }
+  }
+  &:hover {
+    border-color: rgba(33, 230, 199, 0.38);
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+.metric-switch {
+  display: flex;
+  flex-shrink: 0;
+  width: 230px;
+  margin-top: 18px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  button {
+    flex: 1;
+    height: 40px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(218, 230, 238, 0.82);
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    &.active {
+      background: rgba(74, 20, 40, 0.88);
+      color: #ff4f86;
+      box-shadow: inset 0 0 0 1px rgba(255, 79, 134, 0.45);
+    }
+  }
+}
+.data-table-wrap {
+  flex: 1;
+  min-height: 176px;
+  margin-top: 12px;
+  overflow: auto;
+  border: 1px solid rgba(91, 232, 224, 0.1);
+  border-radius: 8px;
+  background: rgba(7, 21, 22, 0.74);
+  table {
+    width: 100%;
+    min-width: 100%;
+    border-collapse: collapse;
+    color: rgba(226, 237, 244, 0.94);
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #132527;
+  }
+  th,
+  td {
+    padding: 12px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    text-align: left;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  th {
+    color: rgba(218, 230, 238, 0.78);
+    font-size: 12px;
+  }
+  td:first-child {
+    font-size: 16px;
+    color: #fff;
+  }
+  .empty-cell {
+    padding: 40px 16px;
+    text-align: center;
+    color: rgba(185, 205, 219, 0.72);
   }
 }
 .loading {

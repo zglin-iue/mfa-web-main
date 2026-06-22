@@ -1,11 +1,46 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const IFRAME_SRC = '/3d-map-assets/index.html';
+const IFRAME_SRC = '/3d-map-assets/index.html?v=vue-ui-panel-20260622-rail-3';
+const LOAD_TIMEOUT_MS = 15000;
 
 export default function GlobeMapApp() {
   const [loading, setLoading] = useState(true);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    // SSR/hydration 场景下 iframe 可能已完成加载，onLoad 事件已错过
+    const isAlreadyLoaded = () => {
+      try {
+        return iframe.contentDocument?.readyState === 'complete';
+      } catch {
+        // 跨域或安全限制时降级为不可用
+        return false;
+      }
+    };
+
+    if (isAlreadyLoaded()) {
+      setLoading(false);
+      return;
+    }
+
+    const handleLoad = () => setLoading(false);
+    iframe.addEventListener('load', handleLoad);
+
+    // 超时兜底：即使 onLoad 未触发也结束 loading，避免无限卡住
+    const timer = window.setTimeout(() => {
+      setLoading(false);
+    }, LOAD_TIMEOUT_MS);
+
+    return () => {
+      iframe.removeEventListener('load', handleLoad);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <section className="relative w-full h-[calc(100vh-4rem)] bg-black overflow-hidden">
@@ -20,11 +55,11 @@ export default function GlobeMapApp() {
         </div>
       )}
       <iframe
+        ref={iframeRef}
         src={IFRAME_SRC}
         title="3D Map"
         className="w-full h-full border-0"
         allow="autoplay"
-        onLoad={() => setLoading(false)}
       />
     </section>
   );

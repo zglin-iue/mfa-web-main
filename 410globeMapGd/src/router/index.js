@@ -1,6 +1,5 @@
 import { createRouter, createWebHashHistory } from "vue-router"
-
-const globeMap = () => import("@/views/globeMap/index.vue")
+import globeMap from "@/views/globeMap/index.vue"
 
 const router = createRouter({
   history: createWebHashHistory(),

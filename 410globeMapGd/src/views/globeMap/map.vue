@@ -26,12 +26,17 @@
     <div class="btn-group map-btn-group">
       <div
         class="btn"
-        :class="{ active: item.checked }"
+        :class="{ 'is-on': item.checked, hero: item.hero }"
         v-for="(item, index) in btnList"
         :key="index"
         @click="changeBtnChecked(item.name, index)"
       >
-        {{ item.name }}
+        <span class="rail-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path v-for="path in item.iconPaths" :key="path" :d="path"></path>
+          </svg>
+        </span>
+        <span class="btn-text">{{ item.name }}</span>
       </div>
     </div>
   </div>
@@ -48,18 +53,23 @@ export default {
     this.initBtnList = [
       {
         name: "飞线",
+        hero: true,
+        iconPaths: ["M3 7c4 0 5 10 9 10s5-10 9-10", "M5 7h.01", "M19 7h.01"],
         checked: false,
       },
       {
         name: "散点图",
+        iconPaths: ["M8 8h.01", "M16 8h.01", "M12 12h.01", "M7 16h.01", "M17 16h.01"],
         checked: false,
       },
       {
         name: "重点点位",
+        iconPaths: ["M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z", "M12 10m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"],
         checked: false,
       },
       {
         name: "粒子特效",
+        iconPaths: ["M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0", "M3 12c2.5-5.5 15.5-5.5 18 0", "M3 12c2.5 5.5 15.5 5.5 18 0"],
         checked: false,
       },
     ]
@@ -363,12 +373,104 @@ export default {
     background: none;
     will-change: transform;
   }
-  .map-btn-group {
-    top: 50%;
-    transform: translateY(-50%);
-    right: 10px;
+  .map-btn-group.btn-group {
+    z-index: 120;
+    top: 16px;
+    bottom: 16px;
+    right: 8px;
+    width: 78px;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid rgba(33, 230, 199, 0.14);
+    border-left-color: rgba(33, 230, 199, 0.18);
+    border-radius: 18px;
+    background:
+      linear-gradient(180deg, rgba(3, 25, 26, 0.94), rgba(1, 12, 14, 0.96)),
+      rgba(1, 14, 16, 0.92);
+    box-shadow: -18px 0 42px rgba(0, 0, 0, 0.34), 0 0 22px rgba(33, 230, 199, 0.08);
+    backdrop-filter: blur(20px);
     .btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100px;
+      margin: 0;
+      padding: 12px 8px 10px;
+      box-sizing: border-box;
+      border: 0;
+      border-bottom: 1px solid rgba(91, 232, 224, 0.06);
+      border-radius: 0;
+      background: transparent;
+      color: rgba(204, 214, 221, 0.76);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      opacity: 1;
       transform: translateX(150%);
+      transition: background 0.25s, color 0.25s, box-shadow 0.25s, opacity 0.25s;
+      &:before {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: transparent;
+      }
+      .rail-icon {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        margin-bottom: 10px;
+        color: rgba(197, 206, 214, 0.82);
+        svg {
+          width: 28px;
+          height: 28px;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.7;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+      }
+      .btn-text {
+        display: block;
+        max-width: 4.4em;
+        text-align: center;
+      }
+      &.hero {
+        background:
+          linear-gradient(180deg, rgba(5, 48, 50, 0.92), rgba(4, 30, 31, 0.86)),
+          rgba(7, 46, 49, 0.92);
+        color: #28ead2;
+        .rail-icon {
+          color: #28ead2;
+          filter: drop-shadow(0 0 10px rgba(40, 234, 210, 0.34));
+        }
+        &:before {
+          background: #25e6cf;
+          box-shadow: 0 0 14px rgba(37, 230, 207, 0.7);
+        }
+      }
+      &.is-on:not(.hero) {
+        color: rgba(225, 234, 239, 0.92);
+        .rail-icon {
+          color: rgba(226, 235, 240, 0.88);
+        }
+      }
+      &:hover:not(.hero) {
+        background: linear-gradient(180deg, rgba(8, 22, 23, 0.88), rgba(4, 16, 18, 0.92));
+        color: #21f0d0;
+        .rail-icon {
+          color: #21f0d0;
+          filter: drop-shadow(0 0 8px rgba(33, 230, 199, 0.32));
+        }
+      }
     }
   }
 }
