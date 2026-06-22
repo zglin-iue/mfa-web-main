@@ -131,7 +131,7 @@ export default function HomePage() {
       <section className="relative h-[70vh] min-h-[500px] overflow-hidden">
         {/* 3D Globe Background */}
         <div className="absolute inset-0 z-0">
-          <Canvas frameloop="demand" camera={{ position: [0, 0, 4], fov: 45 }} gl={{ antialias: true, alpha: true }}>
+          <Canvas camera={{ position: [0, 0, 4], fov: 45 }} gl={{ antialias: true, alpha: true }}>
             <ambientLight intensity={0.4} />
             <directionalLight position={[5, 3, 5]} intensity={1.2} />
             <pointLight position={[-5, -3, -5]} intensity={0.5} color="#0080ff" />
@@ -139,7 +139,15 @@ export default function HomePage() {
             <MiniMarkers />
             <MiniArcs />
             <MiniStars />
-            <OrbitControls enablePan={false} minDistance={2.5} maxDistance={6} enableZoom={false} rotateSpeed={0.5} />
+            <OrbitControls
+              autoRotate
+              autoRotateSpeed={0.6}
+              enablePan={false}
+              minDistance={2.5}
+              maxDistance={6}
+              enableZoom={false}
+              rotateSpeed={0.5}
+            />
           </Canvas>
         </div>
 
@@ -154,7 +162,7 @@ export default function HomePage() {
               全球铝碳转移溯源平台
             </h1>
             <p className="text-base sm:text-lg md:text-xl text-muted max-w-2xl mx-auto mb-8 leading-relaxed">
-              交互式可视化平台，追踪全球铝碳转移溯源 — 从铝土矿开采到回收利用 — 覆盖20多个国家，支持实时贸易路线分析。
+              交互式可视化平台，追踪全球铝碳转移溯源 — 从铝土矿开采到回收利用 — 覆盖222个国家，支持实时贸易路线分析。
             </p>
             <div className="flex items-center justify-center gap-3 flex-wrap">
               <Link
