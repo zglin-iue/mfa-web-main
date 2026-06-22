@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const IFRAME_SRC = '/3d-map-assets/index.html?v=vue-ui-panel-20260622-rail-3';
+const IFRAME_SRC = '/3d-map-assets/index.html?v=vue-ui-panel-20260622-scene-center';
 const LOAD_TIMEOUT_MS = 15000;
 
 export default function GlobeMapApp() {

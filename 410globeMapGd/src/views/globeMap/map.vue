@@ -1,6 +1,8 @@
 <template>
   <div class="map">
-    <canvas id="canvasMap"></canvas>
+    <div class="scene-viewport">
+      <canvas id="canvasMap"></canvas>
+    </div>
     <video
       class="map-video map-video1"
       width="250"
@@ -171,6 +173,19 @@ export default {
   right: 0;
   bottom: 0;
   background-color: #000;
+  .scene-viewport {
+    position: absolute;
+    left: var(--scene-inset-left, 0px);
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
   .info-point {
     background: rgba(0, 0, 0, 0.5);
     color: #a3dcde;

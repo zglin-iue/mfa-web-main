@@ -1,6 +1,8 @@
 <template>
   <div class="globe">
-    <canvas id="canvasGlobe"></canvas>
+    <div class="scene-viewport">
+      <canvas id="canvasGlobe"></canvas>
+    </div>
     <!-- 按钮组 -->
     <div class="btn-group globe-btn-group">
       <div
@@ -157,6 +159,19 @@ export default {
   right: 0;
   bottom: 0;
   background: url("~@/assets/earth/starsBg.jpg");
+  .scene-viewport {
+    position: absolute;
+    left: var(--scene-inset-left, 0px);
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
   .globe-btn-group.btn-group {
     z-index: 120;
     top: 16px;

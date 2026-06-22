@@ -1,5 +1,5 @@
 <template>
-  <div class="large-screen">
+  <div ref="screenRoot" class="large-screen">
     <!-- 地球 -->
     <globeScene ref="globeScene"></globeScene>
     <!-- 地图 -->
@@ -8,7 +8,7 @@
     <div class="clouds-wrap">
       <div class="clouds-item" v-for="item in 30" :key="item"></div>
     </div>
-    <aside class="data-panel">
+    <aside ref="dataPanel" class="data-panel">
       <div class="data-panel__header">
         <h1>{{ countryCount }} 个国家/地区</h1>
       </div>
@@ -54,8 +54,8 @@
           <thead>
             <tr>
               <th>年份 ↓</th>
-              <th>生产端</th>
-              <th>消费端</th>
+              <th v-if="activeMetric === 'carbon'">生产端</th>
+              <th v-if="activeMetric === 'carbon'">消费端</th>
               <th>出口端</th>
               <th>进口端</th>
             </tr>
@@ -63,13 +63,13 @@
           <tbody>
             <tr v-for="row in panelRows" :key="row.year">
               <td>{{ row.year }}</td>
-              <td>{{ formatMass(row.production, true) }}</td>
-              <td>{{ formatMass(row.consumption, true) }}</td>
-              <td>{{ formatMass(row.exportValue, activeMetric === 'carbon') }}</td>
-              <td>{{ formatMass(row.importValue, activeMetric === 'carbon') }}</td>
+              <td v-if="activeMetric === 'carbon'">{{ formatMass(row.production, true) }}</td>
+              <td v-if="activeMetric === 'carbon'">{{ formatMass(row.consumption, true) }}</td>
+              <td>{{ formatMass(activeMetric === 'carbon' ? row.exportCarbon : row.exportWeight, activeMetric === 'carbon') }}</td>
+              <td>{{ formatMass(activeMetric === 'carbon' ? row.importCarbon : row.importWeight, activeMetric === 'carbon') }}</td>
             </tr>
             <tr v-if="panelRows.length === 0">
-              <td colspan="5" class="empty-cell">数据加载中...</td>
+              <td :colspan="activeMetric === 'carbon' ? 5 : 3" class="empty-cell">数据加载中...</td>
             </tr>
           </tbody>
         </table>
@@ -129,6 +129,7 @@ export default {
   data() {
     this.clouds = null
     this.assets = null
+    this.panelResizeObserver = null
     return {
       sceneName: "globe",
       disabedClick: false,
@@ -186,10 +187,12 @@ export default {
     panelRows() {
       if (!this.selectedCountry || !this.emissionsPayload) return []
       let iso3 = this.selectedCountry.iso3
+      let bilateralByYear = this.buildBilateralYearMap(iso3)
       let years = new Set([
         ...Object.keys(this.selectedCountry.summary.yearly || {}).map(Number),
         ...this.emissionsPayload.table1_prod_cons_year.filter((row) => row.location_code === iso3).map((row) => row.year),
         ...this.emissionsPayload.table2_trade_year.filter((row) => row.location_code === iso3).map((row) => row.year),
+        ...Array.from(bilateralByYear.keys()).map(Number),
       ])
       return Array.from(years)
         .filter(Boolean)
@@ -197,19 +200,16 @@ export default {
         .map((year) => {
           let prod = this.emissionsPayload.table1_prod_cons_year.find((row) => row.location_code === iso3 && row.year === year)
           let trade = this.emissionsPayload.table2_trade_year.find((row) => row.location_code === iso3 && row.year === year)
+          let bilateral = bilateralByYear.get(String(year))
           let yearly = this.selectedCountry.summary.yearly?.[String(year)] || {}
           return {
             year,
             production: prod?.production_based_emissions_kgco2e || 0,
             consumption: prod?.consumption_based_emissions_kgco2e || 0,
-            exportValue:
-              this.activeMetric === "carbon"
-                ? this.resolveCarbonValue(trade?.embodied_exports_kgco2e, yearly.exportValue)
-                : yearly.exportWeight || 0,
-            importValue:
-              this.activeMetric === "carbon"
-                ? this.resolveCarbonValue(trade?.embodied_imports_kgco2e, yearly.importValue)
-                : yearly.importWeight || 0,
+            exportCarbon: trade?.embodied_exports_kgco2e || bilateral?.exportKg || 0,
+            importCarbon: trade?.embodied_imports_kgco2e || bilateral?.importKg || 0,
+            exportWeight: yearly.exportWeight || 0,
+            importWeight: yearly.importWeight || 0,
           }
         })
     },
@@ -217,6 +217,10 @@ export default {
   mounted() {
     this.clouds = new Clouds()
     this.loadPanelData()
+    this.$nextTick(() => {
+      this.syncSceneViewport()
+      this.bindSceneViewportObserver()
+    })
     this.initAssets(async () => {
       emitter.$emit("loadGlobe", this.assets)
       emitter.$emit("loadMap", this.assets)
@@ -224,10 +228,35 @@ export default {
     })
   },
   beforeUnmount() {
+    this.unbindSceneViewportObserver()
     this.assets = null
     this.clouds = null
   },
   methods: {
+    bindSceneViewportObserver() {
+      if (!this.$refs.screenRoot || !this.$refs.dataPanel) return
+      window.addEventListener("resize", this.syncSceneViewport)
+      this.panelResizeObserver = new ResizeObserver(() => {
+        this.syncSceneViewport()
+      })
+      this.panelResizeObserver.observe(this.$refs.dataPanel)
+    },
+    unbindSceneViewportObserver() {
+      window.removeEventListener("resize", this.syncSceneViewport)
+      this.panelResizeObserver?.disconnect()
+      this.panelResizeObserver = null
+    },
+    syncSceneViewport() {
+      let root = this.$refs.screenRoot
+      let panel = this.$refs.dataPanel
+      if (!root || !panel) return
+      let rootRect = root.getBoundingClientRect()
+      let panelRect = panel.getBoundingClientRect()
+      let insetLeft = Math.max(0, Math.round(panelRect.right - rootRect.left + 12))
+      let sceneWidth = Math.max(320, Math.round(rootRect.width - insetLeft))
+      root.style.setProperty("--scene-inset-left", `${insetLeft}px`)
+      root.style.setProperty("--scene-region-width", `${sceneWidth}px`)
+    },
     async loadPanelData() {
       try {
         let [summary, emissions] = await Promise.all([
@@ -238,8 +267,21 @@ export default {
         this.emissionsPayload = emissions
       } catch (error) {
         this.summaryPayload = { countryCount: 0, countries: {} }
-        this.emissionsPayload = { table1_prod_cons_year: [], table2_trade_year: [] }
+        this.emissionsPayload = { table1_prod_cons_year: [], table2_trade_year: [], table6_bilateral_export_year: [] }
       }
+    },
+    buildBilateralYearMap(iso3) {
+      let map = new Map()
+      for (let row of this.emissionsPayload.table6_bilateral_export_year || []) {
+        let key = String(row.year)
+        if (!map.has(key)) {
+          map.set(key, { exportKg: 0, importKg: 0 })
+        }
+        let entry = map.get(key)
+        if (row.exporter_location_code === iso3) entry.exportKg += row.embodied_exports_kgco2e || 0
+        if (row.importer_location_code === iso3) entry.importKg += row.embodied_exports_kgco2e || 0
+      }
+      return map
     },
     iso3ToIso2(iso3) {
       let map = { CHN: "CN", USA: "US", JPN: "JP", ARE: "AE", AUS: "AU", CAN: "CA", BRA: "BR", NZL: "NZ" }
@@ -279,11 +321,6 @@ export default {
         .split("")
         .map((char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
         .join("")
-    },
-    resolveCarbonValue(detailValue, summaryValue) {
-      if (Number(detailValue) > 0) return detailValue
-      if (Number(summaryValue) > 0) return summaryValue
-      return detailValue || summaryValue || 0
     },
     formatMass(value = 0, isKg = true) {
       let tonnes = Math.abs(value) / (isKg ? 1000 : 1)
@@ -352,9 +389,13 @@ export default {
 
 <style lang="scss">
 @import "~@/assets/style/home.scss";
+.large-screen {
+  --scene-inset-left: 0px;
+  --scene-region-width: 100vw;
+}
 .main-btn-group {
   display: flex;
-  left: 50%;
+  left: calc(var(--scene-inset-left) + (var(--scene-region-width) / 2));
   transform: translateX(-50%);
   bottom: 18px;
   z-index: 999;
