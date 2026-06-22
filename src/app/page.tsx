@@ -158,17 +158,10 @@ export default function HomePage() {
             </p>
             <div className="flex items-center justify-center gap-3 flex-wrap">
               <Link
-                href="/globe"
-                prefetch={false}
+                href="/download"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0080ff] to-[#8b00ff] text-white text-base font-semibold hover:opacity-90 transition-all cursor-pointer"
               >
-                探索 3D 地球 <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/download"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#0080ff]/30 text-[#0080ff] text-base font-semibold hover:bg-blue-500/5 transition-all cursor-pointer"
-              >
-                前往数据清洗
+                前往数据清洗 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
@@ -202,18 +195,7 @@ export default function HomePage() {
       <section className="px-4 sm:px-6 pb-16">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-lg font-bold mb-6">探索平台</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link href="/globe" prefetch={false} className="group glow-card p-6 hover:border-[#0080ff]/40 transition-all cursor-pointer">
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4">
-                <Globe className="w-6 h-6 text-[#0080ff]" />
-              </div>
-              <h3 className="text-lg font-bold mb-2">3D 地球</h3>
-              <p className="text-sm text-muted mb-3">交互式 3D 地球，展示贸易流弧线、国家标记和实时数据可视化。</p>
-              <span className="text-sm text-[#0080ff] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-                探索 <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </Link>
-
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Link href="/trade-map" prefetch={false} className="group glow-card p-6 hover:border-[#0080ff]/40 transition-all cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-[#8b00ff]/10 flex items-center justify-center mb-4">
                 <Map className="w-6 h-6 text-[#8b00ff]" />

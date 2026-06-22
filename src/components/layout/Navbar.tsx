@@ -7,7 +7,6 @@ import {
   Globe,
   Map,
   Download,
-  Radio,
   Box,
 } from 'lucide-react';
 
@@ -15,13 +14,12 @@ const navItems = [
   { href: '/', label: '总览', icon: Globe },
   { href: '/trade-map', label: '贸易地图', icon: Map, prefetch: false },
   { href: '/download', label: '数据清洗', icon: Download },
-  { href: '/globe', label: '3D 地球', icon: Radio, prefetch: false },
   { href: '/3d-map', label: '3D Map', icon: Box, prefetch: false },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const showBanner = pathname !== '/globe' && pathname !== '/3d-map';
+  const showBanner = pathname !== '/3d-map';
 
   return (
     <>

@@ -6,7 +6,7 @@ import TradeMapChatWidget from "@/components/trade-map/TradeMapChatWidget";
 import { useAluminumData } from "@/components/providers/DataProvider";
 
 const HIDDEN_PATH_PREFIXES = ["/trade-map"];
-const ENABLED_PATHS = new Set(["/", "/download", "/globe"]);
+const ENABLED_PATHS = new Set(["/", "/download"]);
 
 export default function GlobalAssistantWidget() {
   const pathname = usePathname();
