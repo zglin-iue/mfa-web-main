@@ -30,13 +30,14 @@
       </div>
       <div class="country-grid">
         <button
-          v-for="country in visibleCountries.slice(0, 8)"
+          v-for="country in visibleCountries"
           :key="country.iso3"
           type="button"
           class="country-card"
           :title="country.name"
           :class="{ active: selectedIso === country.iso3 }"
-          @click="selectedIso = country.iso3"
+          v-memo="[selectedIso === country.iso3, country.iso3, country.name]"
+          @click="selectCountry(country.iso3)"
         >
           <span>
             <span class="country-card__flag">{{ flagEmoji(country.iso2) }}</span>
@@ -45,9 +46,15 @@
           <span class="country-card__arrow">→</span>
         </button>
       </div>
-      <div class="metric-switch">
-        <button type="button" :class="{ active: activeMetric === 'carbon' }" @click="activeMetric = 'carbon'">碳排放</button>
-        <button type="button" :class="{ active: activeMetric === 'export' }" @click="activeMetric = 'export'">出口量</button>
+      <div class="metric-bar">
+        <div class="selected-country" :title="selectedCountry?.name">
+          <span class="selected-country__flag">{{ selectedCountry ? flagEmoji(selectedCountry.iso2) : "🌐" }}</span>
+          <span class="selected-country__name">{{ selectedCountry?.name || "中国" }}</span>
+        </div>
+        <div class="metric-switch">
+          <button type="button" :class="{ active: activeMetric === 'carbon' }" @click="activeMetric = 'carbon'">碳排放</button>
+          <button type="button" :class="{ active: activeMetric === 'export' }" @click="activeMetric = 'export'">出口量</button>
+        </div>
       </div>
       <div class="data-table-wrap">
         <table>
@@ -73,10 +80,6 @@
             </tr>
           </tbody>
         </table>
-      </div>
-      <div class="data-panel__footer">
-        <span>数据来源：全球贸易数据库（示例）</span>
-        <span>单位：{{ activeMetric === 'carbon' ? '吨 CO₂e' : '吨' }}</span>
       </div>
     </aside>
     <!-- 切换按钮 -->
@@ -121,6 +124,7 @@ import { Assets } from "./assets.js"
 import { sleep } from "@/utils"
 import emitter from "@/utils/emitter"
 import gsap from "gsap"
+import { ISO3_TO_ISO2, ISO3_TO_LABEL, ISO3_TO_REGION } from "./country-meta.js"
 export default {
   components: {
     globeScene,
@@ -136,6 +140,7 @@ export default {
       progress: 0,
       summaryPayload: null,
       emissionsPayload: null,
+      emissionsIndex: null,
       selectedIso: "CHN",
       searchTerm: "",
       region: "all",
@@ -157,7 +162,7 @@ export default {
     },
     countries() {
       let summaries = this.summaryPayload?.countries || {}
-      let preferred = ["CHN", "USA", "JPN", "ARE", "AUS", "CAN", "BRA", "NZL"]
+      let preferred = ["CHN", "USA", "JPN", "GBR", "RUS", "CAN", "BRA", "NZL", "DEU", "MEX", "ESP", "TUR", "AUS", "ARE"]
       return Object.keys(summaries)
         .map((iso3) => ({
           iso3,
@@ -185,21 +190,23 @@ export default {
       return this.countries.find((country) => country.iso3 === this.selectedIso) || this.countries[0]
     },
     panelRows() {
-      if (!this.selectedCountry || !this.emissionsPayload) return []
+      if (!this.selectedCountry || !this.emissionsPayload || !this.emissionsIndex) return []
       let iso3 = this.selectedCountry.iso3
-      let bilateralByYear = this.buildBilateralYearMap(iso3)
+      let productionByYear = this.emissionsIndex.productionByCountry.get(iso3) || new Map()
+      let tradeByYear = this.emissionsIndex.tradeByCountry.get(iso3) || new Map()
+      let bilateralByYear = this.emissionsIndex.bilateralByCountry.get(iso3) || new Map()
       let years = new Set([
         ...Object.keys(this.selectedCountry.summary.yearly || {}).map(Number),
-        ...this.emissionsPayload.table1_prod_cons_year.filter((row) => row.location_code === iso3).map((row) => row.year),
-        ...this.emissionsPayload.table2_trade_year.filter((row) => row.location_code === iso3).map((row) => row.year),
+        ...Array.from(productionByYear.keys()).map(Number),
+        ...Array.from(tradeByYear.keys()).map(Number),
         ...Array.from(bilateralByYear.keys()).map(Number),
       ])
       return Array.from(years)
         .filter(Boolean)
         .sort((a, b) => b - a)
         .map((year) => {
-          let prod = this.emissionsPayload.table1_prod_cons_year.find((row) => row.location_code === iso3 && row.year === year)
-          let trade = this.emissionsPayload.table2_trade_year.find((row) => row.location_code === iso3 && row.year === year)
+          let prod = productionByYear.get(String(year))
+          let trade = tradeByYear.get(String(year))
           let bilateral = bilateralByYear.get(String(year))
           let yearly = this.selectedCountry.summary.yearly?.[String(year)] || {}
           return {
@@ -265,55 +272,65 @@ export default {
         ])
         this.summaryPayload = summary
         this.emissionsPayload = emissions
+        this.emissionsIndex = this.buildEmissionIndex(emissions)
       } catch (error) {
         this.summaryPayload = { countryCount: 0, countries: {} }
         this.emissionsPayload = { table1_prod_cons_year: [], table2_trade_year: [], table6_bilateral_export_year: [] }
+        this.emissionsIndex = this.buildEmissionIndex(this.emissionsPayload)
       }
     },
-    buildBilateralYearMap(iso3) {
-      let map = new Map()
-      for (let row of this.emissionsPayload.table6_bilateral_export_year || []) {
-        let key = String(row.year)
-        if (!map.has(key)) {
-          map.set(key, { exportKg: 0, importKg: 0 })
-        }
-        let entry = map.get(key)
-        if (row.exporter_location_code === iso3) entry.exportKg += row.embodied_exports_kgco2e || 0
-        if (row.importer_location_code === iso3) entry.importKg += row.embodied_exports_kgco2e || 0
+    selectCountry(iso3) {
+      if (this.selectedIso === iso3) return
+      this.selectedIso = iso3
+    },
+    buildEmissionIndex(emissions) {
+      let productionByCountry = new Map()
+      let tradeByCountry = new Map()
+      let bilateralByCountry = new Map()
+
+      for (let row of emissions.table1_prod_cons_year || []) {
+        this.setCountryYearValue(productionByCountry, row.location_code, row.year, row)
       }
-      return map
+
+      for (let row of emissions.table2_trade_year || []) {
+        this.setCountryYearValue(tradeByCountry, row.location_code, row.year, row)
+      }
+
+      for (let row of emissions.table6_bilateral_export_year || []) {
+        let key = String(row.year)
+        if (row.exporter_location_code) {
+          let exportEntry = this.ensureCountryYearValue(bilateralByCountry, row.exporter_location_code, key)
+          exportEntry.exportKg += row.embodied_exports_kgco2e || 0
+        }
+        if (row.importer_location_code) {
+          let importEntry = this.ensureCountryYearValue(bilateralByCountry, row.importer_location_code, key)
+          importEntry.importKg += row.embodied_exports_kgco2e || 0
+        }
+      }
+
+      return { productionByCountry, tradeByCountry, bilateralByCountry }
+    },
+    setCountryYearValue(rootMap, countryCode, year, value) {
+      if (!countryCode || !year) return
+      if (!rootMap.has(countryCode)) rootMap.set(countryCode, new Map())
+      rootMap.get(countryCode).set(String(year), value)
+    },
+    ensureCountryYearValue(rootMap, countryCode, yearKey) {
+      if (!rootMap.has(countryCode)) rootMap.set(countryCode, new Map())
+      let yearMap = rootMap.get(countryCode)
+      if (!yearMap.has(yearKey)) {
+        yearMap.set(yearKey, { exportKg: 0, importKg: 0 })
+      }
+      return yearMap.get(yearKey)
     },
     iso3ToIso2(iso3) {
-      let map = { CHN: "CN", USA: "US", JPN: "JP", ARE: "AE", AUS: "AU", CAN: "CA", BRA: "BR", NZL: "NZ" }
-      return map[iso3] || iso3.slice(0, 2)
+      return ISO3_TO_ISO2[iso3] || iso3.slice(0, 2)
     },
     countryName(iso3) {
-      let map = {
-        CHN: "中国",
-        USA: "美国",
-        JPN: "日本",
-        ARE: "阿联酋",
-        AUS: "澳大利亚",
-        CAN: "加拿大",
-        BRA: "巴西",
-        NZL: "新西兰",
-        HKG: "中国香港",
-        MAC: "中国澳门",
-      }
-      return map[iso3] || iso3
+      return ISO3_TO_LABEL[iso3] || iso3
     },
     countryRegion(iso3) {
-      let map = {
-        CHN: "Asia",
-        JPN: "Asia",
-        ARE: "Asia",
-        USA: "North America",
-        CAN: "North America",
-        BRA: "South America",
-        AUS: "Oceania",
-        NZL: "Oceania",
-      }
-      return map[iso3] || "Asia"
+      return ISO3_TO_REGION[iso3] || "Asia"
     },
     flagEmoji(iso2) {
       if (!/^[A-Z]{2}$/.test(iso2)) return "🌐"
@@ -583,6 +600,20 @@ export default {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-top: 20px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(33, 230, 199, 0.35);
+    border-radius: 3px;
+  }
 }
 .country-card {
   display: grid;
@@ -637,11 +668,39 @@ export default {
     background: rgba(255, 255, 255, 0.1);
   }
 }
+.metric-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-shrink: 0;
+  margin-top: 18px;
+}
+.selected-country {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  &__flag {
+    flex: 0 0 auto;
+    font-size: 18px;
+    line-height: 1;
+  }
+  &__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 .metric-switch {
   display: flex;
   flex-shrink: 0;
   width: 230px;
-  margin-top: 18px;
   padding: 4px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
