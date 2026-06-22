@@ -4,8 +4,8 @@ export default [
   //   centroid: [116.4074, 39.9042],
   // },
   {
-    name: "广州",
-    centroid: [113.544372, 23.329249],
+    name: "北京",
+    centroid: [116.4074, 39.9042],
   },
   {
     name: "开罗",
