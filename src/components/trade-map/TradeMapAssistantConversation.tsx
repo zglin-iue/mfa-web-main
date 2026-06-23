@@ -16,6 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  LoaderCircle,
   MessagesSquare,
   Send,
   Sparkles,
@@ -62,6 +63,7 @@ export type ChatMessage = {
   evidence?: EvidenceBlock[];
   chart?: ChartPayload | null;
   artifacts?: AssistantArtifact[];
+  plotPending?: boolean;
   pending?: boolean;
   error?: boolean;
 };
@@ -643,6 +645,7 @@ export function TradeMapAssistantConversation({
       let chart: ChartPayload | null = null;
       let evidence: EvidenceBlock[] = [];
       let artifacts: AssistantArtifact[] = [];
+      let plotPending = false;
       let buffer = "";
       let hasReceivedContent = false;
 
@@ -656,9 +659,10 @@ export function TradeMapAssistantConversation({
                   role: "assistant",
                   content,
                   thinking: thinking ?? message.thinking,
-                  chart: isComplete ? chart : null,
-                  evidence: isComplete ? evidence : [],
-                  artifacts: artifacts.length ? artifacts : [],
+                  chart: chart ?? message.chart ?? null,
+                  evidence: evidence.length ? evidence : (message.evidence ?? []),
+                  artifacts: artifacts.length ? artifacts : (message.artifacts ?? []),
+                  plotPending: plotPending && !artifacts.length,
                   pending: !isComplete,
                 }
               : message,
@@ -695,12 +699,23 @@ export function TradeMapAssistantConversation({
                 chart = parsed.chart;
                 evidence = parsed.evidence || [];
                 artifacts = Array.isArray(parsed.artifacts) ? parsed.artifacts : artifacts;
+                if (chart && !artifacts.length) {
+                  plotPending = true;
+                }
                 updateMessage(fullAnswer, false, fullThinking);
               } else if (parsed.type === "artifact") {
                 if (Array.isArray(parsed.artifacts)) {
                   artifacts = parsed.artifacts;
+                  plotPending = false;
                   updateMessage(fullAnswer, false, fullThinking);
                 }
+              } else if (parsed.type === "plot-status") {
+                plotPending = Boolean(parsed.pending);
+                if (Array.isArray(parsed.artifacts)) {
+                  artifacts = parsed.artifacts;
+                  plotPending = false;
+                }
+                updateMessage(fullAnswer, false, fullThinking);
               } else if (parsed.type === "thinking") {
                 // 🔥 核心：实时追加 AI 思考/推理过程
                 fullThinking += parsed.content;
@@ -723,6 +738,7 @@ export function TradeMapAssistantConversation({
                   }
                 }
               } else if (parsed.type === "done") {
+                plotPending = false;
                 break;
               } else if (parsed.type === "error") {
                 throw new Error(parsed.error);
@@ -868,7 +884,7 @@ export function TradeMapAssistantConversation({
               </div>
               )}
 
-              {message.artifacts?.length ? (
+              {message.artifacts?.length && !message.plotPending ? (
                 <div className="mt-4 space-y-3">
                   {message.artifacts.map((artifact) => (
                     artifact.kind === "image" ? (
@@ -909,6 +925,20 @@ export function TradeMapAssistantConversation({
                 </div>
               ) : null}
 
+              {message.plotPending && !message.artifacts?.length ? (
+                <div className="mt-4 rounded-[24px] border border-sky-100 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(240,249,255,0.92))] px-4 py-4 shadow-[0_12px_30px_rgba(14,165,233,0.08)]">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-50 text-sky-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                      <LoaderCircle className="h-5 w-5 animate-spin" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-slate-900">正在绘图中...</div>
+                      <div className="mt-0.5 text-xs leading-5 text-slate-500">图表生成完成后会自动显示在这里</div>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
               {message.evidence?.length ? (
                 <div className="mt-3 rounded-2xl border border-sky-100 bg-sky-50/70 p-3 text-xs text-slate-600">
                   <div className="font-semibold text-slate-800">
@@ -917,7 +947,7 @@ export function TradeMapAssistantConversation({
                 </div>
               ) : null}
 
-              {message.chart ? (
+              {message.chart && !message.plotPending ? (
                 <div className={`mt-3 overflow-hidden rounded-[24px] border border-sky-100 bg-white/95 ${variant === "page" ? "p-5" : "p-3"}`}>
                   <div className="px-2 pb-2 pt-1">
                     <div className="text-sm font-semibold text-slate-900">{message.chart.title}</div>

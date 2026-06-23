@@ -1402,9 +1402,20 @@ type ChartSeries = {
   data: number[];
   type?: "bar" | "line";
   yAxisIndex?: number;
+  label?: {
+    show?: boolean;
+    formatter?: string;
+  };
 };
 
 type DisplayUnit = "吨" | "千吨" | "万吨" | "亿吨" | "kgCO2e";
+type ChartVisual = "line" | "bar";
+type ChartMeasure = "absolute" | "relative" | "mixed";
+type ChartIntent = {
+  visual: ChartVisual;
+  measure: ChartMeasure;
+  showPercentLabels: boolean;
+};
 
 function parseRequestedDecimalPlaces(text: string) {
   if (!text) return null;
@@ -1515,6 +1526,69 @@ function roundChartValue(value: number, decimalPlaces: number | null) {
   if (!Number.isFinite(value) || decimalPlaces === null) return value;
   const factor = 10 ** decimalPlaces;
   return Math.round(value * factor) / factor;
+}
+
+function hasAnyTerm(text: string, terms: string[]) {
+  return terms.some((term) => text.includes(term));
+}
+
+function inferChartIntent(question: string, history: Array<{ role: string; content: string }> = []): ChartIntent {
+  const normalizedQuestion = normalizeAlias(question);
+  const normalizedHistory = normalizeAlias(history.map((message) => message.content).join("\n"));
+  const contextText = `${normalizedQuestion}\n${normalizedHistory}`;
+
+  const lineTerms = ["折线图", "线图", "曲线图", "line", "趋势图"];
+  const barTerms = ["柱状图", "条形图", "bar"];
+  const relativeTerms = [
+    "同比",
+    "环比",
+    "百分比",
+    "%",
+    "增长率",
+    "变化率",
+    "比率",
+    "增速",
+    "增幅",
+    "降幅",
+    "涨幅",
+    "下降比率",
+    "增长比率",
+    "变化趋势",
+    "增长趋势",
+    "下降趋势",
+  ];
+  const absoluteTerms = ["原值", "绝对值", "总量", "数值", "规模"];
+  const labelTerms = ["标注", "标签", "数据点", "点上", "显示百分比", "标出", "标明", "显示具体百分比"];
+  const bothTerms = ["同时", "一起", "同一张", "叠加", "并且"];
+
+  const lineRequested = hasAnyTerm(normalizedQuestion, lineTerms) || (!hasAnyTerm(normalizedQuestion, [...lineTerms, ...barTerms]) && hasAnyTerm(contextText, lineTerms));
+  const barRequested = hasAnyTerm(normalizedQuestion, barTerms) || (!hasAnyTerm(normalizedQuestion, [...lineTerms, ...barTerms]) && hasAnyTerm(contextText, barTerms));
+  const relativeRequested = hasAnyTerm(normalizedQuestion, relativeTerms) || (!hasAnyTerm(normalizedQuestion, relativeTerms) && hasAnyTerm(contextText, relativeTerms));
+  const absoluteRequested = hasAnyTerm(normalizedQuestion, absoluteTerms);
+  const explicitMixed = (lineRequested && barRequested) || (relativeRequested && absoluteRequested && hasAnyTerm(normalizedQuestion, bothTerms));
+  const showPercentLabels = relativeRequested && (hasAnyTerm(normalizedQuestion, labelTerms) || lineRequested);
+
+  if (explicitMixed) {
+    return {
+      visual: barRequested ? "bar" : "line",
+      measure: "mixed",
+      showPercentLabels,
+    };
+  }
+
+  if (relativeRequested) {
+    return {
+      visual: lineRequested ? "line" : (barRequested ? "bar" : "line"),
+      measure: "relative",
+      showPercentLabels,
+    };
+  }
+
+  return {
+    visual: lineRequested ? "line" : "bar",
+    measure: "absolute",
+    showPercentLabels: false,
+  };
 }
 
 function buildChartOption(
@@ -1670,6 +1744,7 @@ function buildChartOption(
         symbol: isLine ? "circle" : undefined,
         symbolSize: isLine ? 6 : undefined,
         yAxisIndex: item.yAxisIndex || 0,
+        label: item.label,
       };
     }),
   };
@@ -1694,20 +1769,16 @@ export function buildTradeMapChart(
 
   console.log("[Chart Build] 检测到图表请求，开始构建...");
 
-  // 检测用户是否需要折线图
-  const wantsLineChart = /(折线图|line|曲线图)/i.test(question);
-  // 检测是否需要混合图表（柱状图+同比折线图）
-  const wantsMixedChart = /(柱状图.*同比|同比.*柱状图|同一张.*柱状图.*折线|柱状图.*折线)/i.test(question);
-  const wantsYoYChart = /(历年同比|同比图|同比变化图|同比走势|同比趋势|展示同比|看同比|同比变化|同比增速|同比增长率|增长率|变化率)/i.test(question);
+  const chartIntent = inferChartIntent(question, history);
   const preferredDisplayUnit = parseRequestedDisplayUnit(
     [question, ...history.map((message) => message.content)].join("\n"),
   );
   const preferredDecimalPlaces = parseRequestedDecimalPlaces(
     [question, ...history.map((message) => message.content)].join("\n"),
   );
-  console.log(`[Chart Build] 是否请求折线图: ${wantsLineChart}`);
-  console.log(`[Chart Build] 是否请求混合图表: ${wantsMixedChart}`);
-  console.log(`[Chart Build] 是否请求同比图: ${wantsYoYChart}`);
+  console.log(`[Chart Build] 图表视觉类型: ${chartIntent.visual}`);
+  console.log(`[Chart Build] 图表指标类型: ${chartIntent.measure}`);
+  console.log(`[Chart Build] 是否显示百分比标签: ${chartIntent.showPercentLabels}`);
   console.log(`[Chart Build] 用户指定显示单位: ${preferredDisplayUnit || "无，自动判断"}`);
   console.log(`[Chart Build] 用户指定小数位: ${preferredDecimalPlaces ?? "无，自动判断"}`);
 
@@ -1735,7 +1806,7 @@ export function buildTradeMapChart(
       const series: ChartSeries[] = [];
       const values = rawYearlySeries.map((item) => item.value);
 
-      if (wantsMixedChart) {
+      if (chartIntent.measure === "mixed") {
         // 混合图表：柱状图（原始数据）+ 折线图（同比数据）
         console.log("[Chart Build] 构建混合图表：柱状图 + 同比折线图");
         const yoyValues = values.map((value, index) => {
@@ -1757,48 +1828,68 @@ export function buildTradeMapChart(
           data: yoyValues,
           type: "line",
           yAxisIndex: 1,
+          label: chartIntent.showPercentLabels ? {
+            show: true,
+            formatter: "{c}%",
+          } : undefined,
         });
-      } else if (wantsYoYChart) {
-        console.log("[Chart Build] 构建同比折线图");
-        const yoySeries = rawYearlySeries
-          .map((item, index) => {
-            if (index === 0) return null;
-            const prevValue = values[index - 1];
-            if (prevValue === 0) return null;
-            return {
-              year: item.year,
-              value: parseFloat((((item.value - prevValue) / prevValue) * 100).toFixed(1)),
-            };
-          })
-          .filter((item): item is { year: number; value: number } => item !== null);
-
-        const yoyCategories = yoySeries.map((item) => String(item.year));
-        const yoyValues = yoySeries.map((item) => item.value);
+      } else if (chartIntent.measure === "relative") {
+        console.log("[Chart Build] 构建保留原值样式的同比标签折线图");
+        const yoyValues = values.map((value, index) => {
+          if (index === 0) return null;
+          const prevValue = values[index - 1];
+          if (prevValue === 0) return null;
+          return parseFloat((((value - prevValue) / prevValue) * 100).toFixed(1));
+        });
         const option = buildChartOption(
-          `${block.title}同比`,
-          yoyCategories,
+          block.title,
+          categories,
           [{
-            name: "同比",
-            data: yoyValues,
+            name: seriesName,
+            data: values,
             type: "line",
           }],
-          "%",
-          null,
+          unit,
+          preferredDisplayUnit,
           preferredDecimalPlaces,
           true,
         );
+        const optionSeries = option.series as Array<{
+          data: Array<number | { value: number; label?: Record<string, unknown> }>;
+        }>;
+        const labelSeries = optionSeries[0];
+        if (labelSeries) {
+          labelSeries.data = labelSeries.data.map((point, index) => {
+            const value = typeof point === "number" ? point : Number(point.value);
+            const yoyValue = yoyValues[index];
+            if (!chartIntent.showPercentLabels || yoyValue === null || !Number.isFinite(yoyValue)) {
+              return value;
+            }
+            return {
+              value,
+              label: {
+                show: true,
+                position: "top",
+                distance: 8,
+                color: "#475569",
+                fontSize: 11,
+                formatter: `${yoyValue}%`,
+              },
+            };
+          });
+        }
         const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
 
         return {
           type: "line",
           title: typeof block.data.scope === "string"
-            ? `${block.data.scope} 历年同比`
+            ? `${block.data.scope} 历年数据`
             : typeof block.data.country === "string"
-              ? `${block.data.country} 历年同比`
-              : `${block.title}同比`,
-          subtitle: `${block.summary} · 同比变化率`,
-          unit: "%",
-          categories: yoyCategories,
+              ? `${block.data.country} 历年数据`
+              : block.title,
+          subtitle: `${block.summary} · 折线上方显示同比变化率`,
+          unit: ((option.yAxis as Array<{ name?: string }>)[0]?.name || unit) as string,
+          categories,
           series: displaySeries,
           option,
         };
@@ -1809,14 +1900,22 @@ export function buildTradeMapChart(
         });
       }
 
-      const option = buildChartOption(block.title, categories, series, unit, preferredDisplayUnit, preferredDecimalPlaces, wantsLineChart);
+      const option = buildChartOption(
+        block.title,
+        categories,
+        series,
+        unit,
+        unit === "%" ? null : preferredDisplayUnit,
+        preferredDecimalPlaces,
+        chartIntent.visual === "line",
+      );
       console.log("[Chart Build] 图表配置构建完成");
 
       const displaySeries = option.series as Array<{ name: string; data: number[]; type?: "bar" | "line"; yAxisIndex?: number }>;
       const displayUnit = ((option.yAxis as Array<{ name?: string }>)[0]?.name || unit) as string;
 
       return {
-        type: wantsMixedChart ? "bar" : (wantsLineChart ? "line" : "bar"),
+        type: chartIntent.measure === "mixed" ? "bar" : chartIntent.visual,
         title: typeof block.data.scope === "string"
           ? `${block.data.scope} 历年数据`
           : typeof block.data.country === "string"

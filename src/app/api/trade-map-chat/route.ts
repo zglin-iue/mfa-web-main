@@ -59,6 +59,16 @@ function looksLikeContextualFollowUp(question: string) {
   );
 }
 
+function isContextDependentDataFollowUp(question: string) {
+  const trimmed = question.trim();
+  if (!trimmed) return false;
+
+  return (
+    trimmed.length <= 40 ||
+    /(为什么|原因|驱动|拉动|贡献|占比|构成|结构|哪些产品|哪些部门|哪些国家|哪些地区|最高的是谁|最高的是哪些|哪几个|这[个些]|该|其中|上述|前者|后者|分别是多少|是否可以|能不能|能否)/i.test(trimmed)
+  );
+}
+
 function resolveEffectiveQuestion(question: string, history: ChatMessage[]) {
   const recentUserDataQuestion = [...history]
     .reverse()
@@ -68,11 +78,11 @@ function resolveEffectiveQuestion(question: string, history: ChatMessage[]) {
     return question;
   }
 
-  if (isTradeMapDataQuestion(question)) {
+  if (isTradeMapDataQuestion(question) && !isContextDependentDataFollowUp(question)) {
     return question;
   }
 
-  if (!looksLikeContextualFollowUp(question)) {
+  if (!looksLikeContextualFollowUp(question) && !isContextDependentDataFollowUp(question)) {
     return question;
   }
 
@@ -588,14 +598,40 @@ async function handleStreamResponse(
   history: ChatMessage[],
 ) {
   const encoder = new TextEncoder();
+  const shouldRenderPlot = shouldGeneratePythonPlot(question);
   
   const stream = new ReadableStream({
     async start(controller) {
       try {
+        const sendEvent = (payload: Record<string, unknown>) => {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+        };
+
+        const sendPlotStatus = (pending: boolean) => {
+          if (!shouldRenderPlot) return;
+          sendEvent({ type: "plot-status", pending });
+        };
+
+        const renderArtifactsWithProgress = async (params: {
+          question: string;
+          chart?: AssistantChartPayload | null;
+          history: ChatMessage[];
+          answer: string;
+        }) => {
+          if (!shouldRenderPlot) {
+            return [] as AssistantArtifact[];
+          }
+
+          sendPlotStatus(true);
+          try {
+            return await maybeRenderPythonArtifact(params);
+          } finally {
+            sendPlotStatus(false);
+          }
+        };
+
         // 🔥 关键优化：立即发送 "开始" 信号，让前端知道请求已受理
-        controller.enqueue(encoder.encode(
-          `data: ${JSON.stringify({ type: "start" })}\n\n`
-        ));
+        sendEvent({ type: "start" });
 
         let chart = null;
         let evidence: Array<{ title: string; summary: string; sourceTable?: string | string[]; data: Record<string, unknown> }> = [];
@@ -606,9 +642,7 @@ async function handleStreamResponse(
 
         if (dataMode) {
           // 发送 "正在分析数据..." 状态，让用户感知到进度
-          controller.enqueue(encoder.encode(
-            `data: ${JSON.stringify({ type: "status", message: "正在分析数据..." })}\n\n`
-          ));
+          sendEvent({ type: "status", message: "正在分析数据..." });
 
           const rawAnalysis = await analyzeTradeMapQuestion(effectiveQuestion);
           analysisResult = {
@@ -620,7 +654,7 @@ async function handleStreamResponse(
           chart = buildTradeMapChart(effectiveQuestion, analysisResult, history);
           evidence = analysisResult.evidence;
           intent = analysisResult.intent;
-          artifacts = await maybeRenderPythonArtifact({
+          artifacts = await renderArtifactsWithProgress({
             question,
             chart: chart as AssistantChartPayload | null,
             history,
@@ -628,9 +662,7 @@ async function handleStreamResponse(
           });
 
           // 发送元数据
-          controller.enqueue(encoder.encode(
-            `data: ${JSON.stringify({ type: "meta", chart, evidence, intent, artifacts })}\n\n`
-          ));
+          sendEvent({ type: "meta", chart, evidence, intent, artifacts });
         }
 
         // 构建提示词
@@ -669,9 +701,7 @@ async function handleStreamResponse(
         }
 
         // 通知前端即将开始生成回答
-        controller.enqueue(encoder.encode(
-          `data: ${JSON.stringify({ type: "status", message: "正在生成回答..." })}\n\n`
-        ));
+        sendEvent({ type: "status", message: "正在生成回答..." });
 
         // 调用模型流式输出
         const response = await callChatModel(messages, true);
@@ -710,17 +740,13 @@ async function handleStreamResponse(
                     
                     if (reasoningContent) {
                       // 流式发送思考/推理过程
-                      controller.enqueue(encoder.encode(
-                        `data: ${JSON.stringify({ type: "thinking", content: reasoningContent })}\n\n`
-                      ));
+                      sendEvent({ type: "thinking", content: reasoningContent });
                     }
                     
                     if (content) {
                       fullAnswer += content;
                       // 流式发送最终答案内容
-                      controller.enqueue(encoder.encode(
-                        `data: ${JSON.stringify({ type: "content", content })}\n\n`
-                      ));
+                      sendEvent({ type: "content", content });
                     }
                   } catch {
                     // 忽略解析错误
@@ -731,14 +757,23 @@ async function handleStreamResponse(
           }
         } else {
           // 如果返回的是字符串（非流式响应），直接发送
-          controller.enqueue(encoder.encode(
-            `data: ${JSON.stringify({ type: "content", content: response })}\n\n`
-          ));
+          sendEvent({ type: "content", content: response });
           fullAnswer += response;
         }
 
+        if (!fullAnswer.trim() && dataMode && analysisResult) {
+          const fallbackAnswer = reconcileAnswerWithChart(
+            analysisResult.fallbackAnswer,
+            Boolean(chart),
+          );
+          if (fallbackAnswer.trim()) {
+            fullAnswer = fallbackAnswer;
+            sendEvent({ type: "content", content: fallbackAnswer });
+          }
+        }
+
         if (!artifacts.length) {
-          artifacts = await maybeRenderPythonArtifact({
+          artifacts = await renderArtifactsWithProgress({
             question,
             chart: chart as AssistantChartPayload | null,
             history,
@@ -746,9 +781,7 @@ async function handleStreamResponse(
           });
 
           if (artifacts.length) {
-            controller.enqueue(encoder.encode(
-              `data: ${JSON.stringify({ type: "artifact", artifacts })}\n\n`
-            ));
+            sendEvent({ type: "artifact", artifacts });
           }
         }
 
@@ -760,12 +793,13 @@ async function handleStreamResponse(
           evidence: evidence as Array<{ title: string; summary: string }>,
         });
 
-        controller.enqueue(encoder.encode(
-          `data: ${JSON.stringify({ type: "suggestions", suggestions })}\n\n`
-        ));
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
+        sendEvent({ type: "suggestions", suggestions });
+        sendEvent({ type: "done" });
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "服务暂时不可用";
+        controller.enqueue(encoder.encode(
+          `data: ${JSON.stringify({ type: "plot-status", pending: false })}\n\n`
+        ));
         controller.enqueue(encoder.encode(
           `data: ${JSON.stringify({ type: "error", error: errorMessage })}\n\n`
         ));
