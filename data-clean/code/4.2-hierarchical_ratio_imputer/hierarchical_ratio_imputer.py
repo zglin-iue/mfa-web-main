@@ -29,7 +29,7 @@ _POOL_COLUMNS = {"cmdCode", "qtyUnitCode", "flowCode", "status", "qty", "netWgt"
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent.parent
-DEFAULT_INPUT_DIR = PROJECT_ROOT / "output" / "4-clean"
+DEFAULT_INPUT_DIR = PROJECT_ROOT / "output" / "4.1-clean"
 
 
 @dataclass(frozen=True)
@@ -588,7 +588,7 @@ def impute_batch(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="No-zero / no-null imputer for MFA-ready trade CSVs.")
-    parser.add_argument("--input", help="Cleaned CSV file or folder (默认使用 output/4-clean)")
+    parser.add_argument("--input", help="Cleaned CSV file or folder (默认使用 output/4.1-clean)")
     parser.add_argument("--output", help="Output CSV file or folder (与 --inplace 互斥)")
     parser.add_argument("--inplace", action="store_true", help="直接修改源文件，不产生新文件")
     parser.add_argument("--workers", type=int, default=None, help="并行进程数 (默认=cpu核数)")
@@ -612,6 +612,8 @@ def main() -> int:
 
     input_files = resolve_csv_files(input_path)
     output_dir = Path(args.output) if args.output else None
+    if output_dir is not None and not args.inplace:
+        output_dir.mkdir(parents=True, exist_ok=True)
 
     impute_batch(
         input_files,

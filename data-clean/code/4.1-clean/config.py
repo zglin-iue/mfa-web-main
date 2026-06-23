@@ -14,7 +14,7 @@ PROJECT_ROOT = SCRIPT_DIR.parent.parent
 _OUTPUT_ROOT = Path(os.environ.get("DATA_CLEAN_OUTPUT_ROOT", str(PROJECT_ROOT / "output")))
 
 DATA_DIR = _OUTPUT_ROOT / "1-download" / "sort_by_cmdCode"
-OUTPUT_DIR = _OUTPUT_ROOT / "4-clean"
+OUTPUT_DIR = _OUTPUT_ROOT / "4.1-clean"
 RELIABILITY_CACHE_FILE = SCRIPT_DIR / "country_reliability.csv"
 
 SUV_FILE = PROJECT_ROOT / "code" / "3-get-suv" / "suv-map" / "suv_summary.csv"
