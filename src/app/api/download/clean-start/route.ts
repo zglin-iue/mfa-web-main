@@ -7,14 +7,22 @@ const STATUS_FILE = '/tmp/data-clean-pipeline-status.json';
 const LOG_FILE = '/tmp/data-clean-pipeline-logs.json';
 const PID_FILE = '/tmp/data-clean-pipeline.pid';
 const CODE_DIR = path.resolve(process.cwd(), 'data-clean/code');
+const FIRST_STEP = 1;
+const LAST_STEP = 8;
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const outputRoot = body.output_root;
+    const rawStartStep = body.start_step;
+    const hasStartStep = rawStartStep !== undefined && rawStartStep !== null && rawStartStep !== '';
+    const startStep = hasStartStep ? Number(rawStartStep) : FIRST_STEP;
 
     if (!outputRoot) {
       return NextResponse.json({ error: '请指定输出目录' }, { status: 400 });
+    }
+    if (hasStartStep && (!Number.isInteger(startStep) || startStep < FIRST_STEP || startStep > LAST_STEP)) {
+      return NextResponse.json({ error: `起始步骤必须在 ${FIRST_STEP}-${LAST_STEP} 之间` }, { status: 400 });
     }
 
     // 检查是否已有运行中的任务
@@ -40,8 +48,16 @@ export async function POST(req: NextRequest) {
     // 启动流水线
     const scriptPath = path.join(CODE_DIR, 'run_pipeline.py');
     const pythonCmd = process.platform === 'win32' ? 'python' : 'python3';
+    const args = [scriptPath, '--output-root', outputRoot];
+    if (hasStartStep) {
+      const steps = Array.from(
+        { length: LAST_STEP - startStep + 1 },
+        (_, index) => String(startStep + index)
+      );
+      args.push('--steps', ...steps);
+    }
 
-    const child = spawn(pythonCmd, [scriptPath, '--output-root', outputRoot], {
+    const child = spawn(pythonCmd, args, {
       cwd: CODE_DIR,
       detached: true,
       stdio: 'ignore',
@@ -51,9 +67,10 @@ export async function POST(req: NextRequest) {
     child.unref();
 
     return NextResponse.json({ success: true, pid: child.pid });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
-      { error: `启动清洗流水线失败: ${err.message}` },
+      { error: `启动清洗流水线失败: ${message}` },
       { status: 500 }
     );
   }

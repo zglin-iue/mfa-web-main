@@ -23,6 +23,7 @@ export async function POST() {
     const stoppedStatus = {
       status: 'stopped',
       current_step: 0,
+      step_id: 0,
       total_steps: 0,
       step_name: '',
       progress: 0,
@@ -37,9 +38,10 @@ export async function POST() {
     }
 
     return NextResponse.json({ ok: true });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
-      { error: `停止失败: ${err.message}` },
+      { error: `停止失败: ${message}` },
       { status: 500 }
     );
   }

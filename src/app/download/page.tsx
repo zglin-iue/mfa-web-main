@@ -8,6 +8,7 @@ import {
   FolderOpen,
   Play,
   Database,
+  ChevronDown,
   CheckCircle2,
   FileJson,
   Upload,
@@ -36,7 +37,17 @@ function resolveOutputRoot(input: string) {
 
 /* ── 主页面 ──────────────────────────────────────── */
 
-const STEP_NAMES = ['建立单位表', '建立单价表', '镜像法与单价法修复', '处理 reflow', 'HS 转换', '处理双边贸易不一致', '转换为 Export 视角', '按编码分类'];
+const CLEAN_STEPS = [
+  { id: 1, label: '1-cmdCode-qtyUnitCode' },
+  { id: 2, label: '2-get-suv' },
+  { id: 3, label: '3-clean' },
+  { id: 4, label: '4-reflow' },
+  { id: 5, label: '5-hs-conversion' },
+  { id: 6, label: '6-bilateral-trade-reconcile' },
+  { id: 7, label: '7-keep-export' },
+  { id: 8, label: '8-sort-by-cmdCode' },
+];
+const STEP_NAMES = CLEAN_STEPS.map(step => step.label);
 
 export default function DownloadPage() {
   /* ── 表单状态 ── */
@@ -67,10 +78,11 @@ export default function DownloadPage() {
   const [cleanSelectingDir, setCleanSelectingDir] = useState(false);
   const [cleanRunning, setCleanRunning] = useState(false);
   const [cleanProgress, setCleanProgress] = useState({
-    status: 'idle', current_step: 0, total_steps: 0,
+    status: 'idle', current_step: 0, step_id: 0, total_steps: 0,
     step_name: '', progress: 0, message: '', output_root: '',
     error: null as string | null,
   });
+  const [cleanStartStep, setCleanStartStep] = useState('8');
   const [cleanLogs, setCleanLogs] = useState<Record<number, { timestamp: string; message: string }[]>>({});
   const [selectedLogStep, setSelectedLogStep] = useState<number>(0); // 0 = 全部/当前
   const cleanLogContainerRef = useRef<HTMLDivElement | null>(null);
@@ -309,30 +321,9 @@ export default function DownloadPage() {
   };
 
   const [isStopping, setIsStopping] = useState(false);
-  const [cleanStartTime, setCleanStartTime] = useState<number | null>(null);
-  const [elapsedTime, setElapsedTime] = useState(0);
-
-  // 运行时计时器
-  useEffect(() => {
-    if (cleanRunning) {
-      if (!cleanStartTime) setCleanStartTime(Date.now());
-      const timer = setInterval(() => {
-        setElapsedTime(Math.floor((Date.now() - (cleanStartTime || Date.now())) / 1000));
-      }, 1000);
-      return () => clearInterval(timer);
-    } else {
-      setCleanStartTime(null);
-      setElapsedTime(0);
-    }
-  }, [cleanRunning, cleanStartTime]);
-
-  // 估算剩余时间
-  const estimatedRemaining = cleanProgress.progress > 5
-    ? Math.max(0, Math.round(elapsedTime * (100 - cleanProgress.progress) / cleanProgress.progress))
-    : '--';
 
   /* ── 数据清洗：开始运行 ── */
-  const handleCleanStart = async () => {
+  const handleCleanStart = async (startStep?: string) => {
     const normalizedOutputRoot = resolveOutputRoot(effectiveCleanOutputDir);
     if (!normalizedOutputRoot.trim()) {
       alert('请先在下载面板选择输出目录，或在此手动指定');
@@ -349,10 +340,13 @@ export default function DownloadPage() {
     lastCleanLogCount.current = 0;
 
     try {
+      const requestBody = startStep
+        ? { output_root: normalizedOutputRoot, start_step: Number(startStep) }
+        : { output_root: normalizedOutputRoot };
       const res = await fetch('/api/download/clean-start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ output_root: normalizedOutputRoot }),
+        body: JSON.stringify(requestBody),
       });
       const data = await res.json();
       if (data.error) {
@@ -390,7 +384,7 @@ export default function DownloadPage() {
   /* ── 数据清洗：重置 ── */
   const handleCleanReset = () => {
     setCleanProgress({
-      status: 'idle', current_step: 0, total_steps: 0,
+      status: 'idle', current_step: 0, step_id: 0, total_steps: 0,
       step_name: '', progress: 0, message: '', output_root: '',
       error: null,
     });
@@ -416,7 +410,7 @@ export default function DownloadPage() {
           // stopped 状态自动重置，completed / error 保留卡片让用户查看结果
           if (data.status === 'stopped') {
             setCleanProgress({
-              status: 'idle', current_step: 0, total_steps: 0,
+              status: 'idle', current_step: 0, step_id: 0, total_steps: 0,
               step_name: '', progress: 0, message: '', output_root: '',
               error: null,
             });
@@ -461,13 +455,6 @@ export default function DownloadPage() {
     if (!el) return;
     el.scrollTop = el.scrollHeight;
   }, [cleanLogs, selectedLogStep]);
-
-  // 运行时自动跟随当前步骤 Tab
-  useEffect(() => {
-    if (cleanRunning && cleanProgress.current_step > 0) {
-      setSelectedLogStep(0); // 切到"当前"视图
-    }
-  }, [cleanProgress.current_step, cleanRunning]);
 
   const pct = progress.queries_total > 0 ? Math.round((progress.queries_completed / progress.queries_total) * 100) : 0;
   const isDone = progress.status === 'completed';
@@ -792,7 +779,7 @@ export default function DownloadPage() {
                     </label>
                     
                     {/* 目录选择和开始按钮同一行 */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <label
                         className="form-input-field group relative flex h-11 flex-1 items-center justify-center gap-2 py-0 cursor-pointer text-center text-gray-500 dark:text-gray-400 hover:border-[#0080ff] hover:text-[#0080ff]"
                       >
@@ -817,15 +804,43 @@ export default function DownloadPage() {
                           <span className="text-sm font-medium text-gray-500 dark:text-gray-400 transition-colors group-hover:text-[#0080ff]">点击选择</span>
                         )}
                       </label>
+
+                      {cleanProgress.status === 'idle' && (
+                        <div className="flex h-11 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-white/5 text-gray-700 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-[#0080ff] dark:border-white/10 dark:bg-white/[0.03] dark:text-gray-300">
+                          <label className="group relative flex w-[220px] items-center justify-center text-center text-gray-500 hover:text-[#0080ff] dark:text-gray-400">
+                            <select
+                              value={cleanStartStep}
+                              onChange={(e) => setCleanStartStep(e.target.value)}
+                              disabled={cleanRunning}
+                              className="h-full w-full appearance-none bg-transparent px-10 text-center text-sm font-medium text-gray-700 outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:text-gray-300"
+                              style={{ textAlignLast: 'center' }}
+                            >
+                              {CLEAN_STEPS.map(step => (
+                                <option key={step.id} value={String(step.id)}>
+                                  {step.label}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown className="pointer-events-none absolute right-4 h-4 w-4 text-gray-400 transition-colors group-hover:text-[#0080ff] dark:text-gray-500" />
+                          </label>
+                          <button
+                            onClick={() => handleCleanStart(cleanStartStep)}
+                            className="inline-flex items-center justify-center gap-1.5 border-l border-[#0072e6] bg-[#0080ff] px-4 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(0,128,255,0.18),inset_0_1px_0_rgba(255,255,255,0.24)] transition-all hover:bg-[#006fe0] hover:shadow-[0_10px_22px_rgba(0,128,255,0.26),inset_0_1px_0_rgba(255,255,255,0.28)] active:scale-[0.98] active:bg-[#005fc0] dark:border-[#0072e6]"
+                          >
+                            <Play className="h-3.5 w-3.5" />
+                            执行
+                          </button>
+                        </div>
+                      )}
                       
-                      {/* 开始清洗按钮 */}
+                      {/* 一键清洗按钮 */}
                       {cleanProgress.status === 'idle' && (
                         <button
-                          onClick={handleCleanStart}
+                          onClick={() => handleCleanStart()}
                           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-gray-300/70 dark:border-white/15 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-gray-900/20"
                         >
                           <Play className="w-4 h-4" />
-                          开始清洗
+                          一键清洗
                         </button>
                       )}
                     </div>
@@ -909,7 +924,7 @@ export default function DownloadPage() {
                               </div>
                             ) : (
                               <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-                                {STEP_NAMES[(cleanProgress.current_step || 1) - 1] || (cleanRunning ? 'Processing...' : 'Data Clean')}
+                                {cleanProgress.step_name || STEP_NAMES[(cleanProgress.step_id || cleanProgress.current_step || 1) - 1] || (cleanRunning ? 'Processing...' : 'Data Clean')}
                               </h2>
                             )}
                           </div>

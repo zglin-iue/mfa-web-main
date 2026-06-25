@@ -9,6 +9,7 @@ export async function GET() {
       return NextResponse.json({
         status: 'idle',
         current_step: 0,
+        step_id: 0,
         total_steps: 0,
         step_name: '',
         progress: 0,
@@ -24,6 +25,7 @@ export async function GET() {
     return NextResponse.json({
       status: 'idle',
       current_step: 0,
+      step_id: 0,
       total_steps: 0,
       step_name: '',
       progress: 0,

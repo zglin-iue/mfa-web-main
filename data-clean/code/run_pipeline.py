@@ -213,12 +213,14 @@ def main() -> int:
         steps = [s for s in PIPELINE_STEPS if s["id"] in args.steps]
 
     total = len(steps)
-    append_log(f"流水线启动，共 {total} 个步骤，输出目录: {output_root}")
+    selected_step_ids = [s["id"] for s in steps]
+    append_log(f"流水线启动，共 {total} 个步骤，步骤: {selected_step_ids}，输出目录: {output_root}")
 
     # 初始状态
     write_status({
         "status": "running",
         "current_step": 0,
+        "step_id": 0,
         "total_steps": total,
         "step_name": "初始化",
         "progress": 0,
@@ -234,6 +236,7 @@ def main() -> int:
             write_status({
                 "status": "stopped",
                 "current_step": i + 1,
+                "step_id": step["id"],
                 "total_steps": total,
                 "step_name": step["name"],
                 "progress": round(i / total * 100),
@@ -247,10 +250,11 @@ def main() -> int:
         write_status({
             "status": "running",
             "current_step": i + 1,
+            "step_id": step["id"],
             "total_steps": total,
             "step_name": step["name"],
             "progress": round(i / total * 100),
-            "message": f"正在执行第 {i+1}/{total} 步: {step['name']}",
+            "message": f"正在执行本次第 {i+1}/{total} 步（全流程第 {step['id']} 步）: {step['name']}",
             "output_root": str(output_root),
             "error": None,
         })
@@ -261,6 +265,7 @@ def main() -> int:
             write_status({
                 "status": "error",
                 "current_step": i + 1,
+                "step_id": step["id"],
                 "total_steps": total,
                 "step_name": step["name"],
                 "progress": round(i / total * 100),
@@ -275,6 +280,7 @@ def main() -> int:
     write_status({
         "status": "completed",
         "current_step": total,
+        "step_id": selected_step_ids[-1] if selected_step_ids else 0,
         "total_steps": total,
         "step_name": "全部完成",
         "progress": 100,
