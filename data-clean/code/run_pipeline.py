@@ -52,28 +52,20 @@ PIPELINE_STEPS: list[dict[str, Any]] = [
     {
         "id": 3,
         "name": "数据清洗",
-        "script": "4.1-clean/cleaning_script_AtomicWrite.py",
+        "script": "4-clean/cleaning_script_AtomicWrite.py",
         "arg_template": [],
         "env_var": True,
     },
     {
         "id": 4,
-        "name": "分层回退插补",
-        "script": "4.2-hierarchical_ratio_imputer/hierarchical_ratio_imputer.py",
-        "arg_template": ["--input", "{output_root}/4.1-clean",
-                         "--output", "{output_root}/4.2-hierarchical_ratio_imputer"],
-        "env_var": False,
-    },
-    {
-        "id": 5,
         "name": "清理再进出口",
         "script": "5-reflow/reflow_clean.py",
-        "arg_template": ["--input", "{output_root}/4.2-hierarchical_ratio_imputer",
+        "arg_template": ["--input", "{output_root}/4-clean",
                          "--output-dir", "{output_root}/5-reflow"],
         "env_var": False,
     },
     {
-        "id": 6,
+        "id": 5,
         "name": "HS 版本转换",
         "script": "6-hs-conversion/hs_converter.py",
         "arg_template": ["--input", "{output_root}/5-reflow",
@@ -81,7 +73,7 @@ PIPELINE_STEPS: list[dict[str, Any]] = [
         "env_var": False,
     },
     {
-        "id": 7,
+        "id": 6,
         "name": "双边贸易一致化",
         "script": "7-bilateral-trade-reconcile/mirror_reconcile_fast.py",
         "arg_template": ["--input", "{output_root}/6-hs-conversion",
@@ -89,7 +81,7 @@ PIPELINE_STEPS: list[dict[str, Any]] = [
         "env_var": False,
     },
     {
-        "id": 8,
+        "id": 7,
         "name": "统一 Export 视角",
         "script": "8-keep-export/keep_export_converter.py",
         "arg_template": ["--input", "{output_root}/7-bilateral-trade-reconcile",
@@ -97,7 +89,7 @@ PIPELINE_STEPS: list[dict[str, Any]] = [
         "env_var": False,
     },
     {
-        "id": 9,
+        "id": 8,
         "name": "按 cmdCode 重新分类 (final)",
         "script": "9-sort-by-cmdCode/sort_by_cmdCode.py",
         "arg_template": ["--input", "{output_root}/8-keep-export",
@@ -200,7 +192,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--steps", type=int, nargs="+",
-        help="只执行指定步骤编号（1-9），不指定则执行全部",
+        help="只执行指定步骤编号（1-8），不指定则执行全部",
     )
     args = parser.parse_args()
 

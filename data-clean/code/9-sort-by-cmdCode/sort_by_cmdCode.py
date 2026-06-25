@@ -33,6 +33,7 @@ logging.basicConfig(
 logger = logging.getLogger("sort_by_cmdcode")
 
 CHUNK_SIZE = 800_000
+FINAL_NUMERIC_COLUMNS = ("netWgt", "primaryValue", "qty")
 
 
 def parse_args() -> argparse.Namespace:
@@ -82,6 +83,28 @@ def _normalize_cmdcode(value) -> str:
     if text.isdigit() and len(text) <= 6:
         return text.zfill(6)
     return text
+
+
+def _format_final_number(value) -> str:
+    """Final CSV display format: keep up to 6 decimals without padding integers."""
+    if pd.isna(value):
+        return ""
+    numeric = float(value)
+    if numeric != 0 and abs(numeric) < 0.0000005:
+        numeric = 0.000001 if numeric > 0 else -0.000001
+    text = f"{numeric:.6f}".rstrip("0").rstrip(".")
+    return "0" if text == "-0" else text
+
+
+def _format_final_numeric_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Format final trade measures without changing sorting/grouping logic."""
+    result = df.copy()
+    for col in FINAL_NUMERIC_COLUMNS:
+        if col not in result.columns:
+            continue
+        numeric = pd.to_numeric(result[col], errors="coerce")
+        result[col] = numeric.map(_format_final_number)
+    return result
 
 
 def process_input_file(
@@ -138,6 +161,7 @@ def process_input_file(
         for cmd_code, group in chunk.groupby("cmdCode", sort=False):
             out_path = output_dir / f"{cmd_code}.csv"
             file_exists = out_path.exists()
+            group = _format_final_numeric_columns(group)
             group.to_csv(out_path, mode="a", index=False, header=not file_exists)
             unique_cmds.add(cmd_code)
 

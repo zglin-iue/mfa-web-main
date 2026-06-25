@@ -36,7 +36,7 @@ function resolveOutputRoot(input: string) {
 
 /* ── 主页面 ──────────────────────────────────────── */
 
-const STEP_NAMES = ['建立单位表', '建立单价表', '镜像法与单价法修复', '比值插补', '处理 reflow', 'HS 转换', '处理双边贸易不一致', '转换为 Export 视角', '按编码分类'];
+const STEP_NAMES = ['建立单位表', '建立单价表', '镜像法与单价法修复', '处理 reflow', 'HS 转换', '处理双边贸易不一致', '转换为 Export 视角', '按编码分类'];
 
 export default function DownloadPage() {
   /* ── 表单状态 ── */
@@ -866,7 +866,7 @@ export default function DownloadPage() {
                             <div className="flex items-center justify-between">
                               {cleanRunning ? (
                                 <span className="inline-flex items-center gap-2 rounded-full border border-cyan-200/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(236,252,255,0.88))] px-4 py-2 text-[13px] font-semibold tracking-[0.14em] text-cyan-800 shadow-[0_6px_18px_rgba(34,211,238,0.12)] dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-200">
-                                  STEP <span className="font-bold tabular-nums">{String(cleanProgress.current_step).padStart(2, '0')}</span> / {cleanProgress.total_steps || 9}
+                                  STEP <span className="font-bold tabular-nums">{String(cleanProgress.current_step).padStart(2, '0')}</span> / {cleanProgress.total_steps || STEP_NAMES.length}
                                   <span className="ml-2 inline-flex gap-0.5">
                                     <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" style={{ animation: 'dot-bounce 1.4s ease-in-out infinite' }} />
                                     <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" style={{ animation: 'dot-bounce 1.4s ease-in-out 0.2s infinite' }} />

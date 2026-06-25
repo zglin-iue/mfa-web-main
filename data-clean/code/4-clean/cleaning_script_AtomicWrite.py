@@ -46,6 +46,7 @@ PROJECT_ROOT = str(app_config.PROJECT_ROOT)
 
 DATA_DIR = str(app_config.DATA_DIR)
 OUTPUT_DIR = str(app_config.OUTPUT_DIR)
+CLEAN_LOG_DIR = str(app_config.CLEAN_LOG_DIR)
 RELIABILITY_CACHE_FILE = str(app_config.RELIABILITY_CACHE_FILE)
 
 SUV_FILE = str(app_config.SUV_FILE)
@@ -71,6 +72,11 @@ UNIT_VOTE_MIN_SHARE = app_config.UNIT_VOTE_MIN_SHARE
 QTY_SUV_UNIT_PRIORITY = app_config.QTY_SUV_UNIT_PRIORITY
 HS_VERSION_ORDER = app_config.HS_VERSION_ORDER
 MIRROR_RATIO_THRESHOLDS = app_config.MIRROR_RATIO_THRESHOLDS
+
+REMOVED_MX_INVALID_RECORDS_FILE = os.path.join(CLEAN_LOG_DIR, "removed_mx_invalid_records.csv")
+REMOVED_MX_INVALID_SUMMARY_FILE = os.path.join(CLEAN_LOG_DIR, "removed_mx_invalid_summary.txt")
+LEGACY_REMOVED_MX_ZERO_RECORDS_FILE = os.path.join(CLEAN_LOG_DIR, "removed_mx_zero_records.csv")
+LEGACY_REMOVED_MX_ZERO_SUMMARY_FILE = os.path.join(CLEAN_LOG_DIR, "removed_mx_zero_summary.txt")
 
 
 # =========================================================================
@@ -131,6 +137,62 @@ def int_or(x, default: int = -1) -> int:
         return int(v)
     except Exception:
         return default
+
+
+def mx_invalid_mask(df: pd.DataFrame) -> pd.Series:
+    """Strictly identify M/X rows with NaN or non-positive core fields before reflow."""
+    flow = df.get("flowCode", pd.Series("", index=df.index)).astype(str)
+    invalid_core = pd.Series(False, index=df.index)
+    for col in ("primaryValue", "qty", "netWgt"):
+        if col in df.columns:
+            values = pd.to_numeric(df[col], errors="coerce")
+        else:
+            values = pd.Series(np.nan, index=df.index)
+        invalid_core |= values.isna() | (values <= 0)
+    return flow.isin(["M", "X"]) & invalid_core
+
+
+def append_removed_mx_invalid_records(removed: pd.DataFrame, source_file: str) -> None:
+    if removed.empty:
+        return
+
+    detail = removed.copy()
+    detail.insert(0, "source_file", source_file)
+    detail.insert(1, "source_row_index", detail.index.astype(int))
+
+    invalid_fields = []
+    for _, row in removed.iterrows():
+        fields = []
+        for col in ("primaryValue", "qty", "netWgt"):
+            value = num(row.get(col))
+            if pd.isna(value):
+                fields.append(f"{col}:NA")
+            elif value < 0:
+                fields.append(f"{col}:NEG")
+            elif value == 0:
+                fields.append(f"{col}:ZERO")
+        invalid_fields.append(",".join(fields))
+    detail.insert(2, "invalid_fields", invalid_fields)
+
+    os.makedirs(CLEAN_LOG_DIR, exist_ok=True)
+    write_header = not os.path.exists(REMOVED_MX_INVALID_RECORDS_FILE)
+    detail.to_csv(
+        REMOVED_MX_INVALID_RECORDS_FILE,
+        mode="a",
+        header=write_header,
+        index=False,
+        encoding="utf-8-sig",
+    )
+
+
+def write_removed_mx_invalid_summary(rows: List[dict]) -> None:
+    os.makedirs(CLEAN_LOG_DIR, exist_ok=True)
+    with open(REMOVED_MX_INVALID_SUMMARY_FILE, "w", encoding="utf-8") as f:
+        f.write("cmdCode sum\n")
+        for row in rows:
+            removed = int(row.get("mx_invalid_removed", 0) or 0)
+            if removed > 0:
+                f.write(f"{row.get('cmdCode', '')} {removed}\n")
 
 
 def load_qty_unit_mapping(mapping_file: str) -> Dict[str, Dict[str, Any]]:
@@ -2145,19 +2207,34 @@ def process_one_file(fname: str, suv: SUVLookup, tracker: ProductFamilyTracker,
     logger.info("[stage] 逐行清洗完成: 耗时=%.2fs API调用=%d 命中=%d 失败=%d",
                 _t_row_loop, _api_calls_delta, _api_hits_delta, _api_failures_delta)
 
+    # ---- Stage: 输出前剔除 M/X 无效核心字段记录 ----
+    _t0 = time.time()
+    remove_mask = mx_invalid_mask(df)
+    mx_invalid_removed = int(remove_mask.sum())
+    removed_mx_invalid = df.loc[remove_mask].copy()
+    if mx_invalid_removed:
+        df = df.loc[~remove_mask].copy()
+        logger.info(
+            "[stage] 输出前剔除 M/X 无效记录: removed=%d 明细将写入=%s",
+            mx_invalid_removed,
+            REMOVED_MX_INVALID_RECORDS_FILE,
+        )
+    _t_mx_invalid_filter = time.time() - _t0
+
     # ---- Stage: 写出结果（原子写入） ----
     _t0 = time.time()
     out_path = os.path.join(OUTPUT_DIR, fname.replace('.csv', '_clean.csv'))
     atomic_write_csv(df, out_path, index=False, encoding='utf-8-sig')
+    append_removed_mx_invalid_records(removed_mx_invalid, fname)
     _t_write = time.time() - _t0
     logger.info("[stage] 写出结果完成: path=%s 耗时=%.2fs", out_path, _t_write)
 
     # ---- Stage: 文件汇总 ----
     _t_total = time.time() - _t_file_start
-    logger.info("[stage] 文件汇总: total=%.2fs read=%.2fs vote=%.2fs self_index=%.2fs family_load=%.2fs pool=%.2fs row_loop=%.2fs write=%.2fs",
-                _t_total, _t_read, _t_vote, _t_self_index, _t_family_load, _t_pool, _t_row_loop, _t_write)
+    logger.info("[stage] 文件汇总: total=%.2fs read=%.2fs vote=%.2fs self_index=%.2fs family_load=%.2fs pool=%.2fs row_loop=%.2fs mx_invalid_filter=%.2fs write=%.2fs",
+                _t_total, _t_read, _t_vote, _t_self_index, _t_family_load, _t_pool, _t_row_loop, _t_mx_invalid_filter, _t_write)
 
-    return dict(cmdCode=cmd, total=total, **counts)
+    return dict(cmdCode=cmd, total=total, mx_invalid_removed=mx_invalid_removed, **counts)
 
 
 def output_exists_for_input(fname: str) -> bool:
@@ -2180,6 +2257,15 @@ def main():
     RELIABILITY_CACHE_FILE = os.path.join(os.path.dirname(__file__), "country_reliability.csv")
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
+    os.makedirs(CLEAN_LOG_DIR, exist_ok=True)
+    for log_path in (
+        REMOVED_MX_INVALID_RECORDS_FILE,
+        REMOVED_MX_INVALID_SUMMARY_FILE,
+        LEGACY_REMOVED_MX_ZERO_RECORDS_FILE,
+        LEGACY_REMOVED_MX_ZERO_SUMMARY_FILE,
+    ):
+        if os.path.exists(log_path):
+            os.remove(log_path)
 
     formatter = logging.Formatter(
         fmt='%(asctime)s [%(name)s] %(message)s',
@@ -2197,6 +2283,7 @@ def main():
     logger.info("UN Comtrade 数据清洗开始")
     logger.info(f"数据目录: {DATA_DIR}")
     logger.info(f"输出目录: {OUTPUT_DIR}")
+    logger.info(f"清洗日志目录: {CLEAN_LOG_DIR}")
     logger.info("=" * 60)
 
     # ---- 预过滤：批量全文件夹一次性删除 reporterCode==partnerCode & partner2 汇总去重 ----
@@ -2248,6 +2335,7 @@ def main():
 
     if not files:
         logger.info("没有需要处理的新文件，结束。")
+        write_removed_mx_invalid_summary([])
         return
 
     for i, fname in enumerate(tqdm(files, desc="处理文件", unit="文件", file=sys.stdout)):
@@ -2257,7 +2345,7 @@ def main():
         result = process_one_file(fname, suv, tracker, reliability, qty_unit_mapping)
 
         elapsed = (datetime.now() - t_file).total_seconds()
-        msg = f"  → 总{result['total']} | reflow:{result['reflow']} 正常:{result['normal']} 修复:{result['fixed']} 未解:{result['unresolved']} ({elapsed:.1f}s)"
+        msg = f"  → 总{result['total']} | reflow:{result['reflow']} 正常:{result['normal']} 修复:{result['fixed']} 未解:{result['unresolved']} M/X无效剔除:{result['mx_invalid_removed']} ({elapsed:.1f}s)"
         logger.info(msg)
 
         all_summary.append(dict(
@@ -2267,6 +2355,7 @@ def main():
             normal=result['normal'],
             fixed=result['fixed'],
             unresolved=result['unresolved'],
+            mx_invalid_removed=result['mx_invalid_removed'],
         ))
 
     # 输出汇总
@@ -2279,7 +2368,9 @@ def main():
     normal = summary_df['normal'].sum()
     fixed = summary_df['fixed'].sum()
     unrs = summary_df['unresolved'].sum()
+    mx_invalid_removed = summary_df['mx_invalid_removed'].sum()
     fixable = tot - reflow
+    write_removed_mx_invalid_summary(all_summary)
 
     # 打印总结
     elapsed_total = (datetime.now() - t_start).total_seconds()
@@ -2289,6 +2380,8 @@ def main():
     logger.info(f"  正常: {normal:,} ({normal/max(fixable,1)*100:.1f}%)")
     logger.info(f"  已修复: {fixed:,} ({fixed/max(fixable,1)*100:.1f}%)")
     logger.info(f"  未解决(需人工): {unrs:,} ({unrs/max(fixable,1)*100:.1f}%)")
+    logger.info(f"  M/X 无效剔除: {mx_invalid_removed:,} (明细: {REMOVED_MX_INVALID_RECORDS_FILE})")
+    logger.info(f"  M/X 无效剔除汇总: {REMOVED_MX_INVALID_SUMMARY_FILE}")
     logger.info(
         f"  API调用: {suv._stats['api_calls']}次 "
         f"(命中{suv._stats['api_hits']}次, 失败{suv._stats['api_failures']}次, 追加{suv._stats['api_appended']}次)"
