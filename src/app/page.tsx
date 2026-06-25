@@ -164,14 +164,6 @@ export default function HomePage() {
             <p className="text-base sm:text-lg md:text-xl text-muted max-w-2xl mx-auto mb-8 leading-relaxed">
               交互式可视化平台，追踪全球铝碳转移溯源 — 从铝土矿开采到回收利用 — 覆盖222个国家，支持实时贸易路线分析。
             </p>
-            <div className="flex items-center justify-center gap-3 flex-wrap">
-              <Link
-                href="/download"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0080ff] to-[#8b00ff] text-white text-base font-semibold hover:opacity-90 transition-all cursor-pointer"
-              >
-                前往数据清洗 <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
           </div>
         </div>
       </section>
