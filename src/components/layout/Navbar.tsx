@@ -14,7 +14,7 @@ const navItems = [
   { href: '/', label: '总览', icon: Globe },
   { href: '/trade-map', label: '贸易地图', icon: Map, prefetch: false },
   { href: '/download', label: '数据清洗', icon: Download },
-  { href: '/3d-map', label: '3D Map', icon: Box, prefetch: false },
+  { href: '/3d-map', label: '3D地图', icon: Box, prefetch: false },
 ];
 
 export default function Navbar() {
