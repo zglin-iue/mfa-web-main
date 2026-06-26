@@ -30,13 +30,13 @@ function killResidualProcesses() {
   const patterns = [
     'download_web_light.py',
     'run_pipeline.py',
-    'data-clean/code/2-cmdCode-qtyUnitCode/',
-    'data-clean/code/3-get-suv/',
-    'data-clean/code/4-clean/',
-    'data-clean/code/5-reflow/',
-    'data-clean/code/6-hs-conversion/',
-    'data-clean/code/7-bilateral-trade-reconcile/',
-    'data-clean/code/8-keep-export/',
+    'data-clean/code/1-cmdCode-qtyUnitCode/',
+    'data-clean/code/2-get-suv/',
+    'data-clean/code/3-clean/',
+    'data-clean/code/4-reflow/',
+    'data-clean/code/5-hs-conversion/',
+    'data-clean/code/6-bilateral-trade-reconcile/',
+    'data-clean/code/7-keep-export/',
   ];
   for (const pat of patterns) {
     try { execSync(`pkill -f "${pat}" 2>/dev/null`, { stdio: 'ignore' }); } catch (_) {}

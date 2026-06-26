@@ -8,13 +8,16 @@ import path from 'path';
 const execAsync = promisify(exec);
 
 const SUBDIRS = [
-  '1-download/sort_by_cmdCode',
-  '4-clean',
-  '5-reflow',
-  '6-hs-conversion',
-  '7-bilateral-trade-reconcile',
-  '8-keep-export',
-  '9-sort-by-cmdCode',
+  'download/sort_by_cmdCode',
+  '1-cmdCode-qtyUnitCode',
+  '2-get-suv',
+  '3-clean',
+  '3-clean-logs',
+  '4-reflow',
+  '5-hs-conversion',
+  '6-bilateral-trade-reconcile',
+  '7-keep-export',
+  '8-sort-by-cmdCode',
 ];
 
 function resolveOutputRoot(selectedPath: string) {
@@ -23,10 +26,13 @@ function resolveOutputRoot(selectedPath: string) {
   const last = parts.at(-1);
   const prev = parts.at(-2);
 
-  if (last === 'sort_by_cmdCode' && prev === '1-download') {
+  if (last === 'sort_by_cmdCode' && prev === 'download') {
     return path.dirname(path.dirname(normalized));
   }
-  if (last === '1-download' && prev === 'output') {
+  if (last === 'download' && prev === 'output') {
+    return path.dirname(normalized);
+  }
+  if (last && SUBDIRS.includes(last) && prev === 'output') {
     return path.dirname(normalized);
   }
   if (last === 'output') {
@@ -80,15 +86,18 @@ export async function GET() {
     }
 
     return NextResponse.json({ path: outputRoot, selectedPath, created: createdDirs });
-  } catch (err: any) {
+  } catch (err: unknown) {
     // Check if it's a user cancellation or actual error
-    const errMsg = err?.message || '';
+    const errMsg = err instanceof Error ? err.message : String(err);
+    const exitCode = typeof err === 'object' && err !== null && 'exitCode' in err
+      ? (err as { exitCode?: number }).exitCode
+      : undefined;
     if (
       errMsg.includes('User canceled') ||
       errMsg.includes('User cancelled') ||
       errMsg.includes('canceled') ||
       errMsg.includes('cancelled') ||
-      err.exitCode === 1
+      exitCode === 1
     ) {
       return NextResponse.json({ cancelled: true });
     }

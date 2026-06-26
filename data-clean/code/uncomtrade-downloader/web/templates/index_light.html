@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UN Comtrade 轻量版下载器</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f2f5;
+            color: #333;
+        }
+        .container {
+            background: #fff;
+            padding: 32px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #1a73e8;
+            border-bottom: 2px solid #1a73e8;
+            padding-bottom: 10px;
+            font-size: 22px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-top: -6px;
+            margin-bottom: 24px;
+        }
+        .badge {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #1a73e8;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-align: middle;
+            margin-left: 8px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 2px rgba(26,115,232,0.15);
+        }
+        textarea {
+            height: 120px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .help-text {
+            color: #888;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        .upload-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .upload-section label {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: #555;
+        }
+        .upload-section input[type="file"] {
+            font-size: 13px;
+        }
+        .btn {
+            background: #1a73e8;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #1557b0; }
+        .btn:disabled { background: #93c5fd; cursor: not-allowed; }
+        .btn-stop {
+            background: #ea4335;
+        }
+        .btn-stop:hover { background: #c5221f; }
+        .btn-upload {
+            background: #5f6368;
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+        .btn-upload:hover { background: #444; }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .progress-container {
+            display: none;
+            margin-top: 24px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #1a73e8;
+            border-radius: 4px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+        .status-message {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .stats-row {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #555;
+        }
+        .stats-row span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .log-container {
+            display: none;
+            margin-top: 16px;
+        }
+        .log-header {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .log-content {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+        .log-entry {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .log-timestamp {
+            color: #6a9955;
+        }
+        .api-info {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #6d4c00;
+            line-height: 1.6;
+        }
+        .api-info strong { color: #e65100; }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-dialog {
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px 24px 20px;
+            max-width: 480px;
+            width: 92%;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #1a73e8;
+        }
+        .modal-body {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+        .modal-path {
+            background: #f3f4f6;
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-top: 8px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .modal-btn {
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 28px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .modal-btn:hover { background: #1557b0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>UN Comtrade 轻量版下载器 <span class="badge">API 直查</span></h1>
+        <div class="subtitle">使用 data/v1/get API 直接查询，无需下载 bulk .gz 文件，适合少量数据</div>
+
+        <div class="api-info">
+            <strong>API 限制：</strong>每次查询最多 250,000 条 | cmdCode 最多 20 个 | 年份最多 5 个 | 1 请求/秒<br>
+            系统会自动按限制分批查询。如需大批量下载，请使用 <a href="/">Bulk 版下载器</a>。
+        </div>
+
+        <form id="downloadForm">
+            <div class="form-group">
+                <label for="year_range">年份范围</label>
+                <input type="text" id="year_range" name="year_range" placeholder="例如：2023 或 2010-2015 或 2020,2022,2024" required>
+                <div class="help-text">支持单一年份、范围（2010-2015）、逗号分隔多值</div>
+            </div>
+
+            <div class="form-group">
+                <label for="cmd_codes">cmdCode 编码</label>
+                <textarea id="cmd_codes" name="cmd_codes" placeholder="直接输入编码，用逗号、空格或换行分隔&#10;例如：&#10;391510, 391520, 391530&#10;760200, 760611&#10;&#10;或上传 CSV 文件自动填入"></textarea>
+                <div class="upload-section">
+                    <label>上传 CSV：</label>
+                    <input type="file" id="cmd_file" accept=".csv">
+                    <button type="button" id="uploadBtn" class="btn btn-upload">上传并填入</button>
+                </div>
+                <div class="help-text">直接输入编码（逗号/空格/换行分隔均可），或上传 CSV 文件</div>
+            </div>
+
+            <div class="form-group">
+                <label for="countries">国家 ISO3 代码（可选）</label>
+                <input type="text" id="countries" name="countries" placeholder="例如：CHN,USA,JPN — 留空则使用国家列表中的所有国家">
+                <div class="help-text">留空 = 使用 国家列表.csv 中的全部国家；填写则只保留指定国家</div>
+            </div>
+
+            <div class="form-group">
+                <label for="output_dir">输出目录</label>
+                <input type="text" id="output_dir" name="output_dir" placeholder="留空则自动保存到项目根目录下的 output/download">
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="btn" id="startBtn">开始查询下载</button>
+                <button type="button" class="btn btn-stop" id="stopBtn" style="display:none;">停止</button>
+            </div>
+        </form>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="status-message" id="statusMessage">准备中...</div>
+            <div class="stats-row">
+                <span>📊 查询进度: <b id="queryProgress">0/0</b></span>
+                <span>📋 匹配记录: <b id="rowsCount">0</b></span>
+            </div>
+        </div>
+
+        <div class="log-container" id="logContainer">
+            <div class="log-header">📋 运行日志</div>
+            <div class="log-content" id="logContent"></div>
+        </div>
+        <div class="modal-overlay" id="completionModal">
+            <div class="modal-dialog">
+                <div class="modal-title" id="modalTitle">下载完成</div>
+                <div class="modal-body">
+                    <div id="modalMessage">下载任务已完成。</div>
+                    <div class="modal-path" id="modalPath"></div>
+                </div>
+                <button class="modal-btn" id="modalOkBtn">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showToast(msg, type) {
+            var existing = document.getElementById('toastMsg');
+            if (existing) existing.remove();
+            var div = document.createElement('div');
+            div.id = 'toastMsg';
+            div.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;'
+                + 'padding:12px 24px;border-radius:6px;font-size:15px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,0.2);'
+                + 'transition:opacity 0.3s;max-width:80%;text-align:center;';
+            if (type === 'success') { div.style.backgroundColor = '#1a73e8'; div.style.color = '#fff'; }
+            else if (type === 'error') { div.style.backgroundColor = '#ea4335'; div.style.color = '#fff'; }
+            else { div.style.backgroundColor = '#5f6368'; div.style.color = '#fff'; }
+            div.textContent = msg;
+            document.body.appendChild(div);
+            setTimeout(function() { div.style.opacity = '0'; }, 2500);
+            setTimeout(function() { if (div.parentNode) div.remove(); }, 3000);
+        }
+
+        document.getElementById('uploadBtn').addEventListener('click', function() {
+            var fileInput = document.getElementById('cmd_file');
+            if (!fileInput.files[0]) { showToast('请先选择 CSV 文件', 'error'); return; }
+            var btn = this;
+            btn.disabled = true; btn.textContent = '上传中...';
+            var formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            fetch('/upload', { method: 'POST', body: formData })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                btn.disabled = false; btn.textContent = '上传并填入';
+                if (data.error) {
+                    showToast(data.error, 'error');
+                } else {
+                    var textarea = document.getElementById('cmd_codes');
+                    var existing = textarea.value.trim();
+                    var newCodes = data.cmd_codes.join(', ');
+                    textarea.value = existing ? existing + ', ' + newCodes : newCodes;
+                    showToast('已填入 ' + data.cmd_codes.length + ' 个编码', 'success');
+                }
+            })
+            .catch(function(err) {
+                btn.disabled = false; btn.textContent = '上传并填入';
+                showToast('上传失败：' + err, 'error');
+            });
+        });
+
+        document.getElementById('stopBtn').addEventListener('click', function() {
+            fetch('/stop_download', { method: 'POST' })
+            .then(function() {
+                document.getElementById('stopBtn').textContent = '停止中...';
+                document.getElementById('stopBtn').disabled = true;
+            });
+        });
+
+        document.getElementById('downloadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            var startBtn = document.getElementById('startBtn');
+            startBtn.disabled = true; startBtn.textContent = '启动中...';
+
+            completionModalShown = false;
+            fetch('/start_download', {
+                method: 'POST',
+                body: new URLSearchParams(formData)
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                startBtn.disabled = false; startBtn.textContent = '开始查询下载';
+                if (data.error) {
+                    showToast(data.error, 'error');
+                } else {
+                    document.getElementById('progressContainer').style.display = 'block';
+                    document.getElementById('logContainer').style.display = 'block';
+                    document.getElementById('stopBtn').style.display = 'inline-block';
+                    startBtn.style.display = 'none';
+                    checkProgress();
+                    checkLogs();
+                }
+            })
+            .catch(function(err) {
+                startBtn.disabled = false; startBtn.textContent = '开始查询下载';
+                showToast('启动失败：' + err, 'error');
+            });
+        });
+
+        var lastLogCount = 0;
+        var completionModalShown = false;
+
+        function showCompletionModal(title, message, outputDir) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('modalPath').textContent = outputDir || '';
+            document.getElementById('completionModal').classList.add('active');
+        }
+
+        document.getElementById('modalOkBtn').addEventListener('click', function() {
+            document.getElementById('completionModal').classList.remove('active');
+        });
+
+        function checkProgress() {
+            fetch('/progress')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var fill = document.getElementById('progressFill');
+                var msg = document.getElementById('statusMessage');
+                var qp = document.getElementById('queryProgress');
+                var rc = document.getElementById('rowsCount');
+
+                qp.textContent = data.queries_completed + '/' + data.queries_total;
+                rc.textContent = data.rows_processed;
+
+                if (data.queries_total > 0) {
+                    fill.style.width = (data.queries_completed / data.queries_total * 100) + '%';
+                }
+
+                msg.textContent = data.message;
+
+                if (data.status === 'running') {
+                    setTimeout(checkProgress, 1000);
+                } else if (data.status === 'completed') {
+                    fill.style.width = '100%';
+                    msg.style.color = '#1a73e8';
+                    document.getElementById('stopBtn').style.display = 'none';
+                    document.getElementById('startBtn').style.display = 'inline-block';
+                    if (!completionModalShown) {
+                        completionModalShown = true;
+                        showCompletionModal(
+                            '下载完成',
+                            '下载完成！共 ' + data.rows_processed + ' 条记录',
+                            data.output_dir || ''
+                        );
+                    }
+                } else if (data.status === 'error') {
+                    msg.style.color = '#ea4335';
+                    document.getElementById('stopBtn').style.display = 'none';
+                    document.getElementById('startBtn').style.display = 'inline-block';
+                    if (!completionModalShown) {
+                        completionModalShown = true;
+                        showCompletionModal('下载出错', data.error || '未知错误', '');
+                    }
+                } else if (data.status === 'stopped') {
+                    msg.style.color = '#f9ab00';
+                    document.getElementById('stopBtn').style.display = 'none';
+                    document.getElementById('startBtn').style.display = 'inline-block';
+                    if (!completionModalShown) {
+                        completionModalShown = true;
+                        showCompletionModal('下载已停止', '下载任务已停止。', '');
+                    }
+                }
+            });
+        }
+
+        function checkLogs() {
+            fetch('/logs')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var logContent = document.getElementById('logContent');
+                if (data.length > lastLogCount) {
+                    var newLogs = data.slice(lastLogCount);
+                    newLogs.forEach(function(log) {
+                        var entry = document.createElement('div');
+                        entry.className = 'log-entry';
+                        entry.innerHTML = '<span class="log-timestamp">[' + log.timestamp + ']</span> ' + log.message;
+                        logContent.appendChild(entry);
+                    });
+                    lastLogCount = data.length;
+                    logContent.scrollTop = logContent.scrollHeight;
+                }
+                fetch('/progress')
+                .then(function(r) { return r.json(); })
+                .then(function(p) {
+                    if (p.status !== 'completed' && p.status !== 'error' && p.status !== 'stopped') {
+                        setTimeout(checkLogs, 500);
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>

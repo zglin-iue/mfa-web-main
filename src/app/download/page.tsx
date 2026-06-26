@@ -23,11 +23,27 @@ function resolveOutputRoot(input: string) {
   const raw = input.trim().replace(/\/+$/, '');
   if (!raw) return '';
 
-  if (raw.endsWith('/output/1-download/sort_by_cmdCode')) {
-    return raw.slice(0, -'/1-download/sort_by_cmdCode'.length);
+  if (raw.endsWith('/output/download/sort_by_cmdCode')) {
+    return raw.slice(0, -'/download/sort_by_cmdCode'.length);
   }
-  if (raw.endsWith('/output/1-download')) {
-    return raw.slice(0, -'/1-download'.length);
+  if (raw.endsWith('/output/download')) {
+    return raw.slice(0, -'/download'.length);
+  }
+  const outputSubdirs = [
+    '1-cmdCode-qtyUnitCode',
+    '2-get-suv',
+    '3-clean',
+    '3-clean-logs',
+    '4-reflow',
+    '5-hs-conversion',
+    '6-bilateral-trade-reconcile',
+    '7-keep-export',
+    '8-sort-by-cmdCode',
+  ];
+  for (const subdir of outputSubdirs) {
+    if (raw.endsWith(`/output/${subdir}`)) {
+      return raw.slice(0, -`/${subdir}`.length);
+    }
   }
   if (raw.endsWith('/output')) {
     return raw;

@@ -4,7 +4,7 @@ import path from 'path';
 
 const SCRIPT_PATH = path.resolve(
   process.cwd(),
-  'data-clean/code/1-uncomtrade-downloader/web/download_web_light.py'
+  'data-clean/code/uncomtrade-downloader/web/download_web_light.py'
 );
 const FLASK_URL = 'http://127.0.0.1:8081';
 
@@ -81,9 +81,10 @@ export async function POST() {
       message: '下载服务已启动',
       url: FLASK_URL,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
-      { success: false, error: err.message },
+      { success: false, error: message },
       { status: 500 }
     );
   }

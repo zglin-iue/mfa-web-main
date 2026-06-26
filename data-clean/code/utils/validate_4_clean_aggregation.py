@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate whether 4-clean files mix aggregate and detail records.
+"""Validate whether 3-clean files mix aggregate and detail records.
 
 This is a read-only diagnostic for UN Comtrade cleaned CSV files. It checks
 the dimensions where isAggregate=True can create double counting if aggregate
@@ -263,12 +263,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--input-dir",
-        default="/Volumes/Samsung SSD T5/output/4-clean",
+        default="/Volumes/Samsung SSD T5/output/3-clean",
         help="Directory containing *_clean.csv files.",
     )
     parser.add_argument(
         "--report-dir",
-        default="/Volumes/Samsung SSD T5/output/4-clean-logs",
+        default="/Volumes/Samsung SSD T5/output/3-clean-logs",
         help="Directory for validation reports.",
     )
     parser.add_argument("--chunksize", type=int, default=200_000)
