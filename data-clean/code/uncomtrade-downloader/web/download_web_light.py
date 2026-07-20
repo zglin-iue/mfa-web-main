@@ -7,6 +7,8 @@
 import os
 import sys
 import json
+import csv
+import io
 import re
 import time
 import tempfile
@@ -484,6 +486,50 @@ def index():
     return render_template('index_light.html', default_output_dir=OUTPUT_DIR)
 
 
+def normalize_uploaded_code(value):
+    """把 Excel/pandas 中的单元格值转成稳定的代码字符串。"""
+    if pd.isna(value):
+        return None
+    text = str(value).strip().lstrip("'")
+    if re.fullmatch(r'\d+\.0', text):
+        text = text[:-2]
+    return text or None
+
+
+def extract_uploaded_cmd_codes(df):
+    """同时兼容有 HSCode 表头和无表头的纯代码文件。"""
+    candidate_names = {
+        'cmdcode', 'commoditycode', 'hscode', 'hs', 'hs6', 'productcode',
+        '商品编码', '海关编码', '税则号', '编码',
+    }
+
+    for col in df.columns:
+        normalized_name = re.sub(r'[\s_-]+', '', str(col).strip().lower())
+        if normalized_name in candidate_names:
+            values = [normalize_uploaded_code(value) for value in df[col].tolist()]
+            return [value for value in values if value]
+
+    # 无表头文件会把第一个 HS Code 当成列名，因此要把列名也放回
+    # 候选数据中，再选择“数字代码占比最高”的一列。
+    best_codes = []
+    best_score = (-1.0, -1)
+    for col in df.columns:
+        values = [normalize_uploaded_code(col)]
+        values.extend(normalize_uploaded_code(value) for value in df[col].tolist())
+        values = [value for value in values if value]
+        numeric_codes = [value for value in values if re.fullmatch(r'\d{2,10}', value)]
+        if not numeric_codes:
+            continue
+        score = (len(numeric_codes) / len(values), len(numeric_codes))
+        if score > best_score:
+            best_score = score
+            best_codes = numeric_codes
+
+    if best_codes:
+        return best_codes
+    return []
+
+
 @app.route('/upload', methods=['POST'])
 def upload_file():
     if 'file' not in request.files:
@@ -491,34 +537,55 @@ def upload_file():
     file = request.files['file']
     if file.filename == '':
         return jsonify({'error': 'No selected file'})
-    if not file.filename.endswith('.csv'):
-        return jsonify({'error': '请上传 CSV 格式文件'})
+    filename_lower = file.filename.lower()
+    if not (filename_lower.endswith('.csv') or filename_lower.endswith('.xlsx')):
+        return jsonify({'error': '请上传 CSV 或 XLSX 格式文件'})
     try:
-        df = pd.read_csv(file)
-        cmd_col = None
-        for c in ['cmdCode', 'CmdCode', 'cmdcode', 'CMD_CODE', 'cmd_code',
-                  'commodityCode', 'CommodityCode', 'HS', 'hs', 'HS6', 'hs6',
-                  'productCode', 'ProductCode']:
-            if c in df.columns:
-                cmd_col = c
-                break
-        if not cmd_col:
-            for col in df.columns:
-                cl = col.lower().strip()
-                if 'cmd' in cl or 'code' in cl or 'hs' in cl:
-                    cmd_col = col
+        if filename_lower.endswith('.xlsx'):
+            df = pd.read_excel(file, dtype=str)
+        else:
+            # Excel 导出的 CSV 常见 UTF-8、UTF-16 和 GB18030；先严格解码，
+            # 再让 pandas 自动判断逗号/制表符等分隔符。
+            raw = file.read()
+            df = None
+            last_err = None
+            encodings = ('utf-8-sig', 'utf-16', 'gb18030', 'cp1252')
+            for enc in encodings:
+                try:
+                    text = raw.decode(enc)
+                except UnicodeDecodeError as e:
+                    last_err = e
+                    continue
+
+                try:
+                    try:
+                        delimiter = csv.Sniffer().sniff(
+                            text[:4096], delimiters=',;\t|'
+                        ).delimiter
+                    except csv.Error:
+                        delimiter = ','
+                    df = pd.read_csv(
+                        io.StringIO(text), sep=delimiter, engine='python', dtype=str
+                    )
                     break
-        if not cmd_col and len(df.columns) == 1:
-            cmd_col = df.columns[0]
-        if not cmd_col:
-            return jsonify({'error': f'CSV 列名不匹配: {list(df.columns)}'})
-        codes = df[cmd_col].dropna().astype(str).str.strip().unique().tolist()
-        codes = [c for c in codes if c and c.lower() != 'nan']
+                except Exception as e:
+                    last_err = e
+                    continue
+            if df is None:
+                detail = str(last_err) if last_err else '未知错误'
+                raise ValueError(
+                    f'CSV 无法解析（已尝试 UTF-8、UTF-16、GB18030 和 Windows 编码）: {detail}'
+                )
+        codes = extract_uploaded_cmd_codes(df)
+        codes = list(dict.fromkeys(codes))
         if not codes:
-            return jsonify({'error': 'CSV 文件中未找到有效的编码数据'})
+            return jsonify({
+                'error': '文件中未找到有效的 HS Code。'
+                         '请使用 HSCode/cmdCode 列，或上传单列纯数字代码。'
+            })
         return jsonify({'cmd_codes': codes})
     except Exception as e:
-        return jsonify({'error': f'CSV 处理失败: {str(e)}'})
+        return jsonify({'error': f'文件处理失败: {str(e)}'})
 
 
 @app.route('/start_download', methods=['POST'])

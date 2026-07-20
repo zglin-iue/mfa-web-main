@@ -139,6 +139,12 @@ export default function DownloadPage() {
     if (!file) return;
     setUploading(true);
     try {
+      // 上传依赖 Flask 后端；每次上传前强制重启后端，确保代码变更生效
+      const launchRes = await fetch('/api/download/launch', { method: 'POST' });
+      const launchData = await launchRes.json();
+      if (!launchData.success) {
+        throw new Error(launchData.error || '启动后端失败');
+      }
       const fd = new FormData();
       fd.append('file', file);
       const res = await fetch('/api/download/upload', { method: 'POST', body: fd });
@@ -149,8 +155,9 @@ export default function DownloadPage() {
         const newCodes = data.cmd_codes.join(', ');
         setCmdCodes((prev) => (prev ? prev + ', ' + newCodes : newCodes));
       }
-    } catch {
-      alert('上传失败');
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : '上传失败';
+      alert(message);
     }
     setUploading(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -540,7 +547,7 @@ export default function DownloadPage() {
                         <input
                           ref={fileInputRef}
                           type="file"
-                          accept=".csv"
+                          accept=".csv,.xlsx"
                           onChange={handleUpload}
                           disabled={running || uploading}
                           className="absolute inset-0 opacity-0 cursor-pointer"
