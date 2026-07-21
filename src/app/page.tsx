@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import HomeBackground from '../../首页.png';
 import {
   Globe,
   BarChart3,
@@ -54,7 +55,7 @@ export default function HomePage() {
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
           <Image
-            src="/carbon-trace-hero-2k.png"
+            src={HomeBackground}
             alt="全球原材料碳溯源"
             fill
             priority
@@ -63,7 +64,7 @@ export default function HomePage() {
           />
         </div>
 
-        {/* Left-side readability gradient */}
+        {/* Keep the artwork soft behind the foreground content. */}
         <div className="absolute inset-0 z-[1] bg-gradient-to-r from-white/90 via-white/70 to-transparent" />
         <div className="absolute inset-0 z-[1] bg-gradient-to-b from-white/40 via-transparent to-white" />
 
