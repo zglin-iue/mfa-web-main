@@ -54,10 +54,10 @@ export default function AboutPage() {
             关于本平台
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3">
-            全球<span className="gradient-text">铝</span>物质流
+            全球原材料碳溯源平台
           </h1>
           <p className="text-muted max-w-2xl mx-auto">
-            一个用于追踪和分析全球铝物质流的综合可视化平台。采用前沿 Web 技术构建，提供沉浸式数据探索体验。
+            一个用于追踪和分析全球原材料碳转移溯源的综合可视化平台。采用前沿 Web 技术构建，提供沉浸式数据探索体验。
           </p>
         </div>
 

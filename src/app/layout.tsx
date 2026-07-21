@@ -6,8 +6,8 @@ import Navbar from "@/components/layout/Navbar";
 import GlobalAssistantWidget from "@/components/layout/GlobalAssistantWidget";
 
 export const metadata: Metadata = {
-  title: "全球铝碳转移溯源平台 | 可视化分析平台",
-  description: "交互式全球铝碳转移溯源可视化分析平台 — 从铝土矿开采到回收利用，覆盖20+国家的贸易路线分析",
+  title: "全球原材料碳溯源平台 | 可视化分析平台",
+  description: "交互式全球原材料碳溯源可视化分析平台 — 从原材料开采到回收利用，覆盖20+国家的贸易路线分析",
 };
 
 export default function RootLayout({

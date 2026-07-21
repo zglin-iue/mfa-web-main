@@ -54,19 +54,9 @@ export default function Navbar() {
 
       {/* Sticky Nav */}
       <nav className="sticky top-0 z-50 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md border-b border-blue-500/10 dark:border-blue-500/15">
-        <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0080ff] to-[#8b00ff] flex items-center justify-center">
-              <span className="text-white font-bold text-sm">Al</span>
-            </div>
-            <span className="hidden sm:block font-bold text-base tracking-tight text-gray-900 dark:text-white">
-              全球<span className="gradient-text">铝</span>物质流
-            </span>
-          </Link>
-
+        <div className="max-w-7xl mx-auto h-[4.5rem] px-4 sm:px-6 flex items-center justify-center">
           {/* Nav Links */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-2">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
               return (
@@ -74,13 +64,14 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   prefetch={item.prefetch}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-base font-semibold tracking-wide transition-all duration-200 ${
                     isActive
                       ? 'bg-blue-500/15 text-[#0080ff]'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                      : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
                   }`}
+                  style={{ fontFamily: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif' }}
                 >
-                  <item.icon className="w-4 h-4" />
+                  <item.icon className="w-[18px] h-[18px]" />
                   {item.label}
                 </Link>
               );
@@ -88,7 +79,7 @@ export default function Navbar() {
           </div>
 
           {/* Right actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 md:absolute md:right-4 lg:md:right-6">
             {/* Mobile menu - simplified */}
             <div className="md:hidden flex items-center gap-1">
               {navItems.map((item) => {
@@ -102,7 +93,7 @@ export default function Navbar() {
                       isActive ? 'bg-blue-500/15 text-[#0080ff]' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                     }`}
                   >
-                    <item.icon className="w-4 h-4" />
+                    <item.icon className="w-5 h-5" />
                   </Link>
                 );
               })}

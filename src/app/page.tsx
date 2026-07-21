@@ -159,10 +159,10 @@ export default function HomePage() {
           <div className="max-w-3xl animate-fade-in">
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
-              全球铝碳转移溯源平台
+              全球原材料碳溯源平台
             </h1>
             <p className="text-base sm:text-lg md:text-xl text-muted max-w-2xl mx-auto mb-8 leading-relaxed">
-              交互式可视化平台，追踪全球铝碳转移溯源 — 从铝土矿开采到回收利用 — 覆盖222个国家，支持实时贸易路线分析。
+              交互式可视化平台，追踪全球原材料碳转移溯源 — 从原材料开采到回收利用 — 覆盖222个国家，支持实时贸易路线分析。
             </p>
           </div>
         </div>
