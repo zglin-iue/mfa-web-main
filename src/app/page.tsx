@@ -85,7 +85,11 @@ export default function HomePage() {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-current shrink-0" />
-                  <span>支持实时贸易路线分析</span>
+                  <span>可视化交互贸易路线</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+                  <span>智能体助手分析</span>
                 </li>
               </ul>
           </div>

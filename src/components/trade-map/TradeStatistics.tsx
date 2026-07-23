@@ -937,15 +937,15 @@ function AnnualTrendChart({
 
     productionDataAll.forEach((r) => {
       const current = byYear.get(r.year) || { production: 0, consumption: 0, exports: 0, imports: 0 };
-      current.production += r.production_based_emissions_kgco2e / 1000;
-      current.consumption += r.consumption_based_emissions_kgco2e / 1000;
+      current.production += r.production_based_emissions_kgco2e;
+      current.consumption += r.consumption_based_emissions_kgco2e;
       byYear.set(r.year, current);
     });
 
     tradeDataAll.forEach((r) => {
       const current = byYear.get(r.year) || { production: 0, consumption: 0, exports: 0, imports: 0 };
-      current.exports += r.embodied_exports_kgco2e / 1000;
-      current.imports += r.embodied_imports_kgco2e / 1000;
+      current.exports += r.embodied_exports_kgco2e;
+      current.imports += r.embodied_imports_kgco2e;
       byYear.set(r.year, current);
     });
 

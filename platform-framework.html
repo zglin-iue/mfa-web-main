@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平台构建研究框架</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    background: #eef2f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+    padding: 36px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .title {
+    font-size: 34px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: 2px;
+  }
+  .title-bar {
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, #0080ff 0%, #00b4d8 100%);
+    margin: 10px auto 0;
+    border-radius: 2px;
+  }
+  .main {
+    display: flex;
+    gap: 36px;
+    height: 560px;
+  }
+  /* Left flow */
+  .flow {
+    width: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    padding: 8px 0;
+  }
+  .flow-line {
+    position: absolute;
+    left: 50%;
+    top: 60px;
+    bottom: 60px;
+    width: 3px;
+    background: linear-gradient(180deg, #0080ff 0%, #00b4d8 100%);
+    transform: translateX(-50%);
+    z-index: 0;
+  }
+  .flow-step {
+    width: 140px;
+    height: 90px;
+    background: linear-gradient(135deg, #1e40af 0%, #0080ff 100%);
+    color: white;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 6px 16px rgba(0,128,255,0.25);
+  }
+  .flow-step::after {
+    content: '';
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 12px solid #0080ff;
+    z-index: 2;
+  }
+  .flow-step:last-child::after {
+    display: none;
+  }
+  /* Right content */
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+  .row {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    min-height: 90px;
+  }
+  .row-label {
+    width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e3a5f;
+    background: #f1f5f9;
+    border-radius: 10px;
+    border-left: 4px solid #0080ff;
+    flex-shrink: 0;
+  }
+  .row-items {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 14px 18px;
+    border: 1px solid #e2e8f0;
+  }
+  .item {
+    background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+    color: #1e3a5f;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 100px;
+  }
+  .item.dark {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: white;
+    border-color: #1e3a5f;
+  }
+  .item.orange {
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+    border-color: #fdba74;
+    color: #9a3412;
+  }
+  .item.green {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border-color: #86efac;
+    color: #166534;
+  }
+  .item.purple {
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+    border-color: #d8b4fe;
+    color: #6b21a8;
+  }
+  .footer-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #0080ff 0%, #00b4d8 100%);
+  }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <div class="header">
+      <div class="title">全球原材料碳溯源平台构建框架</div>
+      <div class="title-bar"></div>
+    </div>
+
+    <div class="main">
+      <!-- Left flow -->
+      <div class="flow">
+        <div class="flow-line"></div>
+        <div class="flow-step">数据<br/>采集</div>
+        <div class="flow-step">数据<br/>清洗</div>
+        <div class="flow-step">算法<br/>模型</div>
+        <div class="flow-step">平台<br/>开发</div>
+        <div class="flow-step">应用<br/>服务</div>
+      </div>
+
+      <!-- Right content -->
+      <div class="content">
+        <div class="row">
+          <div class="row-label">数据来源</div>
+          <div class="row-items">
+            <div class="item">UN Comtrade</div>
+            <div class="item">生产数据</div>
+            <div class="item">消费数据</div>
+            <div class="item">贸易数据</div>
+            <div class="item">回收数据</div>
+            <div class="item dark">200+ 国家 · 80+ 年跨度</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">清洗方法</div>
+          <div class="row-items">
+            <div class="item">单位标准化</div>
+            <div class="item">HS 编码转换</div>
+            <div class="item orange">镜像对账</div>
+            <div class="item orange">可靠性评分</div>
+            <div class="item">输出标准化数据集</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">核心算法</div>
+          <div class="row-items">
+            <div class="item">物质流分析 MFA</div>
+            <div class="item">生命周期评价 LCA</div>
+            <div class="item">碳转移追踪算法</div>
+            <div class="item purple">检索增强生成 RAG</div>
+            <div class="item purple">大模型智能体 Agent</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">技术栈</div>
+          <div class="row-items">
+            <div class="item">Next.js + React</div>
+            <div class="item">Three.js（3D）</div>
+            <div class="item">D3.js（2D）</div>
+            <div class="item green">Python 数据管线</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">平台功能</div>
+          <div class="row-items">
+            <div class="item dark">全球贸易地图可视化</div>
+            <div class="item dark">3D 地球碳转移飞线</div>
+            <div class="item dark">AI 智能问答助手</div>
+            <div class="item dark">碳排放追踪与分析</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar"></div>
+  </div>
+</body>
+</html>
