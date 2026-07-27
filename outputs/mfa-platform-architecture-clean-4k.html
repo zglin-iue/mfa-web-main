@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>碳核算平台架构图（4K 清晰重绘版）</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:3840px;height:1536px;overflow:hidden;background:#fff}
+  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}
+  #stage{width:1536px;height:614.4px;transform:scale(2.5);transform-origin:0 0;background:#fff;color:#07145f;padding:6px}
+  .page{width:100%;height:100%;display:grid;grid-template-columns:42px 190px 45px 1fr;grid-template-rows:170px 280px 132px;gap:10px}
+  .side-label{border-radius:5px;color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:6px}
+  .side-label.orange{background:linear-gradient(180deg,#ff8200,#ff7400)}
+  .side-label.red{background:linear-gradient(180deg,#d80808,#c90000)}
+  .app-side{grid-column:1;grid-row:1/4}
+  .left-stack{grid-column:2;grid-row:1/4;display:grid;grid-template-rows:repeat(5,1fr);gap:9px}
+  .left-card{border:1.5px solid #bcc7d8;border-radius:7px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:31px;font-weight:800;line-height:1.35;background:linear-gradient(135deg,#fff,#fbfcff);box-shadow:inset 0 0 8px rgba(12,44,120,.025)}
+  .service-side{grid-column:3;grid-row:1/3;background:linear-gradient(180deg,#ff8300,#ff7600)}
+  .resource-mid{grid-column:3;grid-row:3}
+  .main{grid-column:4;grid-row:1/4;display:grid;grid-template-rows:170px 280px 132px;gap:10px;min-width:0}
+  .panel{border:1px solid #e3e7ef;border-radius:5px;overflow:hidden;background:#fff}
+  .top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .head{height:36px;background:linear-gradient(180deg,#00560e,#004407);color:#fff;font-size:31px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+  .card-grid{height:134px;padding:8px 14px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:8px 14px}
+  .blue-card{background:linear-gradient(105deg,#07319a,#0044bd);border-radius:7px;color:#fff;display:flex;align-items:center;padding:0 16px;gap:14px;font-size:24px;font-weight:700;box-shadow:0 3px 8px rgba(0,47,153,.18)}
+  .blue-card .ico{width:30px;height:30px;border:2px solid rgba(255,255,255,.92);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500;flex:0 0 auto}
+  .middle{border:1px solid #dce3eb;border-radius:6px;overflow:hidden}
+  .middle>.head{height:36px}
+  .mid-body{height:204px;display:grid;grid-template-columns:48% 52%;gap:8px;padding:8px 6px}
+  .workflow{border:1px solid #cbd6e5;border-radius:8px;position:relative;padding:48px 12px 10px}
+  .section-title{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:27px;font-weight:800}
+  .agent-area{height:262px;display:grid;grid-template-columns:96px 1fr 72px;gap:10px;align-items:center}
+  .agent-input{display:flex;flex-direction:column;gap:30px;align-items:center}
+  .black-node{background:#050505;color:#fff;border-radius:7px;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 8px;font-size:13px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,.22)}
+  .memory{font-size:13px;font-weight:700;white-space:nowrap}.memory b{color:#f00;font-size:22px;margin-right:4px}
+  .brain{height:214px;border:1px solid #d8dde5;border-radius:8px;display:grid;grid-template-columns:98px 1fr;overflow:hidden;background:#fff}
+  .rag{border-right:1px solid #d8dde5;padding:8px 8px;text-align:center}
+  .rag h3,.core h3{margin:0 0 7px;font-size:18px;color:#111}
+  .rag-box{height:48px;border:1px solid #e2e6ec;border-radius:6px;margin:7px 0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#111;background:#fff}
+  .core{position:relative;padding:8px 8px}
+  .task{margin:3px auto 14px;width:78px;background:#0648d8;color:#fff;padding:7px;border-radius:5px;text-align:center;font-size:13px;font-weight:700}
+  .core-flow{display:flex;align-items:center;justify-content:space-around;margin-top:8px}
+  .core-item{text-align:center;color:#111;font-size:12px;font-weight:700}
+  .core-icon{width:54px;height:54px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;color:#0953e7}
+  .arrow{font-size:25px;color:#777}
+  .db-row{height:76px;display:flex;align-items:center;justify-content:center;gap:55px}
+  .db{border:1px solid #d9dde4;border-radius:6px;min-width:95px;padding:11px;text-align:center;font-size:14px;font-weight:700;color:#111;line-height:1.45;background:#fff}
+  .cleaning{border:1px solid #cbd6e5;border-radius:8px;position:relative;padding:62px 14px 10px}
+  .iter{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:#0650ed;color:#fff;font-size:14px;font-weight:700;padding:10px 15px;border-radius:7px;box-shadow:0 3px 8px rgba(0,70,225,.25);z-index:2}
+  .iter-line{position:absolute;top:44px;left:90px;right:86px;height:47px;border-top:1.5px dashed #777;border-left:1.5px dashed #777;border-right:1.5px dashed #777}
+  .clean-core{margin:92px 76px 0 83px;height:146px;border:1px solid #d8dde5;border-radius:8px;padding:43px 12px 8px;position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:center}
+  .clean-core h3{position:absolute;top:8px;left:0;right:0;text-align:center;margin:0;font-size:19px;color:#111}
+  .clean-step{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+  .clean-step .step{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12px;font-weight:700;color:#111;white-space:nowrap}
+  .step-ico{font-size:34px;color:#0754ef;height:43px;display:flex;align-items:center;justify-content:center}
+  .clean-step:nth-of-type(4) .step-ico{color:#ff6b00}
+  .reliability{height:101px;margin:16px 48px 0;border:1px solid #d8dde5;border-radius:8px;position:relative;padding:43px 26px 8px;display:flex;align-items:center;justify-content:space-between;color:#111;font-size:14px;font-weight:700}
+  .reliability h3{position:absolute;top:8px;left:0;right:0;margin:0;text-align:center;font-size:17px}
+  .strip{height:40px;padding:4px 6px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .strip span{border-radius:6px;background:#eff5ff;color:#06166d;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700}
+  .bottom{display:grid;grid-template-columns:1.08fr .92fr;gap:10px}
+  .resources,.infra{border:1px solid #e0e5ec;border-radius:5px;overflow:hidden}
+  .bottom .head{height:32px;font-size:27px}
+  .resource-grid{height:100px;display:grid;grid-template-columns:repeat(6,1fr);padding:7px 7px}
+  .resource{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-right:1px solid #e6e9ee;font-size:20px;color:#111;font-weight:800;gap:5px;line-height:1.12}
+  .resource span{display:block;width:100%;min-height:34px}
+  .resource:last-child{border-right:0}.resource .r-ico{font-size:31px;color:#074dd8;font-weight:800;line-height:1}.resource:nth-child(2) .r-ico,.resource:nth-child(4) .r-ico{color:#df1010}
+  .infra-grid{height:100px;padding:7px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:7px}
+  .infra-item{border:1px solid #e3e7ee;border-radius:7px;display:flex;align-items:center;gap:7px;padding:0 7px;font-size:18px;font-weight:800;color:#07145f;line-height:1.08;white-space:nowrap}
+  .infra-item .i-ico{width:28px;height:28px;border-radius:7px;background:#0b50dc;color:white;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex:0 0 auto}
+  .infra-item:nth-child(2) .i-ico{background:#078022}.infra-item:nth-child(4) .i-ico{background:#e30a0a}.infra-item:nth-child(5) .i-ico{background:#d22b20}.infra-item:nth-child(6) .i-ico{background:#050505;border-radius:50%}
+  .connector-line{position:absolute;color:#777;font-size:19px;font-weight:500}
+  .source-node{position:absolute;left:6px;top:164px;width:62px;height:80px}.source-node .black-node{height:80px;font-size:12px;line-height:1.3}
+  .cleaning-inner{position:relative;height:100%}
+  .source-panel{border:1px solid #cbd6e5;border-radius:8px;position:relative;overflow:hidden;background:#fff}
+  .source-panel .section-title{z-index:2}
+  .tech-canvas{position:absolute;left:12px;right:12px;top:46px;bottom:10px;color:#111;font-weight:800}
+  .mini-node{position:absolute;border:1px solid #d8dde7;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;box-shadow:0 1px 4px rgba(11,33,72,.05)}
+  .black-node2{background:#050505;color:#fff;border-color:#050505;box-shadow:0 3px 7px rgba(0,0,0,.22)}
+  .arrow-txt{position:absolute;color:#838383;font-size:25px;font-weight:800;line-height:1}
+  .thin-line{position:absolute;background:#8d8d8d}
+  .dash-line{position:absolute;border-color:#888;border-style:dashed}
+  .agent-core-box{position:absolute;left:170px;top:18px;width:385px;height:225px;border-radius:32px;background:#f2f2f2;border:1px solid #e0e0e0}
+  .agent-core-title{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:20px;font-weight:900}
+  .agent-rag{position:absolute;left:28px;top:39px;width:118px;height:173px;border-radius:23px;background:#d3d3d3;padding:9px 10px;text-align:center}
+  .agent-rag h3{margin:0 0 9px;font-size:22px;color:#111}
+  .agent-rag-row{height:43px;margin:8px 0;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px;color:#111}
+  .agent-main-steps{position:absolute;left:181px;top:94px;right:24px;display:grid;grid-template-columns:1fr 25px 1fr 25px 1fr;align-items:center}
+  .agent-step{height:88px;border-radius:18px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;gap:6px}
+  .agent-ico{font-size:34px;line-height:1;color:#0754ef}
+  .agent-ico.tool{filter:saturate(1.2)}
+  .agent-opt{position:absolute;left:246px;top:58px;background:#1180dc;color:#fff;border-radius:7px;padding:9px 18px;font-size:18px;box-shadow:0 2px 6px rgba(4,92,190,.25)}
+  .agent-query{left:10px;top:112px;width:98px;height:51px;font-size:15px}
+  .agent-memory{left:8px;top:198px;width:112px;height:46px;border:0;background:transparent;color:#07145f;font-size:15px;justify-content:flex-start;gap:5px}
+  .agent-memory b{color:#fb1414;font-size:22px}
+  .agent-final{right:3px;top:116px;width:73px;height:84px;font-size:15px}
+  .iceberg{position:absolute;left:12px;bottom:9px;width:148px;height:94px}
+  .iceberg .berg-top{position:absolute;left:41px;top:0;width:66px;height:64px;background:linear-gradient(135deg,#b9ccdc,#6f91ad);clip-path:polygon(48% 0,82% 42%,100% 48%,76% 72%,58% 60%,42% 42%,15% 56%)}
+  .iceberg .berg-body{position:absolute;left:25px;top:40px;width:98px;height:62px;background:linear-gradient(150deg,#0c66a8,#063a73);clip-path:polygon(50% 0,95% 20%,78% 100%,18% 100%,0 24%);color:#fff;font-size:12px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center}
+  .iceberg .water{position:absolute;left:0;right:0;top:47px;height:2px;background:#3d94d5}
+  .iceberg .caption{position:absolute;left:88px;top:28px;width:96px;font-size:11px;white-space:nowrap}
+  .agent-db{left:178px;bottom:34px;width:90px;height:67px;font-size:17px}
+  .agent-tools{right:135px;bottom:40px;width:175px;height:51px;font-size:17px}
+  .algo-canvas{left:18px;right:18px}
+  .algo-iter{position:absolute;left:50%;top:20px;transform:translateX(-50%);background:#0877f2;color:#fff;border-radius:9px;padding:9px 28px;font-size:19px;box-shadow:0 3px 8px rgba(0,94,205,.25);z-index:2}
+  .algo-core{position:absolute;left:83px;right:83px;top:78px;height:154px;border:1px solid #d8dde7;border-radius:30px;background:linear-gradient(180deg,#fff,#f8f8f8)}
+  .algo-core h3{position:absolute;left:0;right:0;top:12px;text-align:center;margin:0;font-size:23px}
+  .algo-steps{position:absolute;left:24px;right:24px;top:61px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;align-items:center}
+  .algo-step{height:76px;border:1px solid #e0e4eb;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;gap:5px}
+  .algo-step .step-ico{font-size:31px;height:auto;line-height:1;color:#0768f2}
+  .algo-step.orange .step-ico{color:#ff6700}
+  .algo-source{left:0;top:105px;width:74px;height:73px;font-size:16px;line-height:1.25}
+  .algo-output{right:0;top:105px;width:92px;height:73px;font-size:16px;line-height:1.25}
+  .algo-eval{position:absolute;left:236px;right:41px;bottom:15px;height:113px;border:1px dashed #2a6bdc;border-radius:11px;background:rgba(255,255,255,.86)}
+  .algo-eval h3{margin:8px 0 12px;text-align:center;font-size:22px}
+  .algo-eval-row{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:center;gap:10px;padding:0 28px}
+  .algo-eval-box{height:48px;border:1px solid #d8dde7;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .tech-svg{position:absolute;left:10px;right:10px;top:46px;bottom:9px;width:calc(100% - 20px);height:calc(100% - 55px);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif}
+  .svg-title{font-size:18px;font-weight:900;fill:#111}
+  .svg-label{font-size:14px;font-weight:800;fill:#111}
+  .svg-small{font-size:12px;font-weight:800;fill:#111}
+  .svg-blue-label{font-size:16px;font-weight:900;fill:#fff}
+  .source-img{position:absolute;left:8px;right:8px;top:40px;bottom:8px;width:calc(100% - 16px);height:calc(100% - 48px);object-fit:fill;object-position:center center;display:block}
+  .agent-source-img,.algorithm-source-img{object-fit:fill}
+  </style>
+</head>
+<body>
+<main id="stage">
+  <div class="page">
+    <div class="side-label orange app-side">应用层</div>
+    <div class="left-stack">
+      <div class="left-card">生产端<br>碳核算</div>
+      <div class="left-card">消费端<br>碳核算</div>
+      <div class="left-card">贸易<br>碳转移核算</div>
+      <div class="left-card">碳转移<br>链路追踪</div>
+      <div class="left-card">数据平衡<br>清洗可视化</div>
+    </div>
+    <div class="side-label orange service-side">公共服务层</div>
+    <div class="side-label red resource-mid">资源层</div>
+
+    <section class="main">
+      <div class="top">
+        <section class="panel">
+          <div class="head">业务服务层</div>
+          <div class="card-grid">
+            <div class="blue-card"><span class="ico">✓</span>核算任务管理</div>
+            <div class="blue-card"><span class="ico">▥</span>分析任务管理</div>
+            <div class="blue-card"><span class="ico">☷</span>贸易地图交互</div>
+            <div class="blue-card"><span class="ico">⌕</span>结果查询汇总</div>
+            <div class="blue-card"><span class="ico">▤</span>报告生成服务</div>
+            <div class="blue-card"><span class="ico">♙</span>用户权限管理</div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="head">模型计算层</div>
+          <div class="card-grid">
+            <div class="blue-card"><span class="ico">▧</span>生产端碳核算模型</div>
+            <div class="blue-card"><span class="ico">▥</span>消费端碳核算模型</div>
+            <div class="blue-card"><span class="ico">＝</span>贸易平衡校准模型</div>
+            <div class="blue-card"><span class="ico">⬡</span>贸易网络分析模型</div>
+            <div class="blue-card"><span class="ico">⇄</span>碳转移核算模型</div>
+            <div class="blue-card"><span class="ico">▼</span>物质流分析模型</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="middle">
+        <div class="head">技术服务层</div>
+        <div class="mid-body">
+          <section class="source-panel">
+            <div class="section-title">大模型 Agent 技术流程</div>
+            <img class="source-img agent-source-img" src="mfa-agent-source.png" alt="大模型 Agent 技术流程">
+          </section>
+
+          <section class="source-panel">
+            <div class="section-title">数据清洗与质量评估算法</div>
+            <img class="source-img algorithm-source-img" src="mfa-algorithm-source.png" alt="数据清洗与质量评估算法">
+          </section>
+        </div>
+        <div class="strip">
+          <span>RAG 检索与增强网关</span>
+          <span>会话、记忆与工具调用</span>
+          <span>任务调度与消息处理</span>
+          <span>空间计算与图表生成</span>
+          <span>文件、缓存与会话服务</span>
+        </div>
+      </section>
+
+      <div class="bottom">
+        <section class="resources">
+          <div class="head">数据资源</div>
+          <div class="resource-grid">
+            <div class="resource"><div class="r-ico">▰</div><span>数据分布<br>存储</span></div>
+            <div class="resource"><div class="r-ico">⌖</div><span>地理空间<br>数据</span></div>
+            <div class="resource"><div class="r-ico">CO₂</div><span>碳排放<br>因子库</span></div>
+            <div class="resource"><div class="r-ico">AI</div><span>向量检索<br>索引</span></div>
+            <div class="resource"><div class="r-ico">◎</div><span>双边贸易<br>数据</span></div>
+            <div class="resource"><div class="r-ico">▥</div><span>生产消费<br>数据</span></div>
+          </div>
+        </section>
+        <section class="infra">
+          <div class="head">基础设施</div>
+          <div class="infra-grid">
+            <div class="infra-item"><span class="i-ico">☁</span>容器与计算资源</div>
+            <div class="infra-item"><span class="i-ico">N</span>网络与安全防护</div>
+            <div class="infra-item"><span class="i-ico">▰</span>存储资源</div>
+            <div class="infra-item"><span class="i-ico">◆</span>缓存服务</div>
+            <div class="infra-item"><span class="i-ico">M</span>对象存储</div>
+            <div class="infra-item"><span class="i-ico">✥</span>消息队列</div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
