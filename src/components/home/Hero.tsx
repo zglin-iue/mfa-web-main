@@ -17,6 +17,7 @@ const navLinks: NavLink[] = [
   { label: '贸易地图', href: '/trade-map' },
   { label: '数据清洗', href: '/download' },
   { label: '3D地图', href: '/3d-map' },
+  { label: '智能体', href: '/trade-map/assistant' },
 ];
 
 
@@ -79,23 +80,15 @@ export default function Hero() {
           ))}
         </div>
 
-        {/* Right: 大模型智能体 CTA + mobile hamburger */}
-        <div className="flex items-center gap-3">
-          <Link
-            href="/trade-map/assistant"
-            className="hidden lg:inline-block rounded-full bg-[#2D2D2F] text-white text-sm font-medium px-7 py-3.5 shadow-sm hover:bg-black transition-colors"
-          >
-            大模型智能体
-          </Link>
-          <button
-            type="button"
-            className="lg:hidden"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu className="w-7 h-7 text-[#2D2D2F]" />
-          </button>
-        </div>
+        {/* Mobile hamburger */}
+        <button
+          type="button"
+          className="lg:hidden"
+          onClick={() => setMenuOpen(true)}
+          aria-label="Open menu"
+        >
+          <Menu className="w-7 h-7 text-[#2D2D2F]" />
+        </button>
       </nav>
 
       {/* Hero content */}
@@ -137,13 +130,6 @@ export default function Hero() {
                 className="text-2xl text-[#2D2D2F] font-medium hover:text-[#0E7824] transition-colors"
               />
             ))}
-            <Link
-              href="/trade-map/assistant"
-              onClick={() => setMenuOpen(false)}
-              className="text-2xl text-[#2D2D2F] font-medium hover:text-[#0E7824] transition-colors w-fit"
-            >
-              大模型智能体
-            </Link>
           </div>
         </div>
       )}
