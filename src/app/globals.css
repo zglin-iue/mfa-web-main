@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* SpeakUp Venture Hero 字体（定义为无层规则，确保覆盖 globals 中无层的 h1 字体设定） */
+.font-recoleta {
+  font-family: "Recoleta Regular", Georgia, serif;
+}
+.font-inter {
+  font-family: "Inter", "Noto Sans SC", system-ui, sans-serif;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -15,6 +23,8 @@
   --font-sans: "Noto Sans SC", "Open Sans", system-ui, sans-serif;
   --font-heading: "Noto Sans SC", "Poppins", sans-serif;
   --font-mono: "Fira Code", monospace;
+  --font-recoleta: "Recoleta Regular", Georgia, serif;
+  --font-inter: "Inter", "Noto Sans SC", system-ui, sans-serif;
 }
 
 @layer utilities {

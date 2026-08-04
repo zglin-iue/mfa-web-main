@@ -71,7 +71,23 @@ for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
 }
 process.on('exit', () => killAllChildren('SIGTERM'));
 
-// === 4) 真正的启动逻辑：spawn next dev ===
+// === 4) 启动 Ragent 前端 dev server (Vite, port 5173) ===
+const RAGENT_FRONTEND_DIR = require('node:path').resolve(__dirname, '..', 'ragent-main', 'frontend');
+function startRagentDev() {
+  const isWin = process.platform === 'win32';
+  const cmd = isWin ? 'npx.cmd' : 'npx';
+  const child = spawn(cmd, ['vite', '--port', '5173', '--host'], {
+    stdio: 'inherit',
+    env: process.env,
+    cwd: RAGENT_FRONTEND_DIR,
+  });
+  trackChild(child);
+  child.on('exit', (code) => {
+    console.log(`[dev-preflight] Ragent Vite dev server exited with code ${code}`);
+  });
+}
+
+// === 5) 真正的启动逻辑：spawn next dev ===
 function startNextDev() {
   // 通过 npm 启动 next dev，这样 npm 的退出信号能正确传到 child
   const isWin = process.platform === 'win32';
@@ -92,5 +108,7 @@ function startNextDev() {
 console.log('[dev-preflight] 清理残留的下载/清洗子进程...');
 killResidualProcesses();
 cleanTmpFiles();
-console.log('[dev-preflight] 启动 Next.js dev server...');
+console.log('[dev-preflight] 启动 Ragent 前端 dev server (port 5173)...');
+startRagentDev();
+console.log('[dev-preflight] 启动 Next.js dev server (port 3000)...');
 startNextDev();

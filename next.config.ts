@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
           '**/data-clean/**',
           '**/dashboard-globe-ui/**',
           '**/orion-dashboard-react/**',
+          '**/ragent-main/**',
           '**/*.xlsx',
         ],
       };
