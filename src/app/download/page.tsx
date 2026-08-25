@@ -765,6 +765,26 @@ export default function DownloadPage() {
                       </div>
                       <span className="text-[10px] text-gray-400 tabular-nums">{logs.length} 条</span>
                     </div>
+                    {/* tqdm 风格实时状态行：覆盖更新，不计入历史日志 */}
+                    <div
+                      className={`flex items-center gap-2.5 px-4 py-2.5 border-b border-gray-200/60 dark:border-gray-700/30 font-mono text-xs ${
+                        running
+                          ? 'bg-cyan-500/5 text-cyan-600 dark:text-cyan-300'
+                          : isDone
+                            ? 'bg-emerald-500/5 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-gray-500/5 text-gray-500 dark:text-gray-400'
+                      }`}
+                    >
+                      <span className={`inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent ${running ? 'animate-spin' : ''}`} />
+                      <span className="truncate">
+                        {running
+                          ? (logs.length > 0 ? logs[logs.length - 1].message : '正在启动下载任务...')
+                          : isDone ? `下载完成 — 共 ${progress.rows_processed.toLocaleString()} 条匹配记录`
+                          : isError ? `下载出错: ${progress.message || ''}`
+                          : isStopped ? '已停止'
+                          : '等待任务启动...'}
+                      </span>
+                    </div>
                     {/* 日志内容 */}
                     <div ref={logContainerRef} className="bg-[#0d1117] p-4 h-64 overflow-y-auto font-mono text-xs leading-relaxed scroll-smooth">
                       {logs.length === 0 ? (

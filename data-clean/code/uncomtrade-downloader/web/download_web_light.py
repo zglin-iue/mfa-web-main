@@ -212,7 +212,8 @@ def align_record(rec: dict, iso_map: Dict[str, str], name_map: Dict[str, str],
     reporter_iso = iso_map.get(reporter_m49, normalize_code(rec.get('reporterISO', '')))
     partner_iso = iso_map.get(partner_m49, normalize_code(rec.get('partnerISO', '')))
 
-    if valid_iso3 and (reporter_iso not in valid_iso3 or partner_iso not in valid_iso3):
+    # 国家筛选只约束报告国(reporter)；伙伴国(partner)不做限制，否则指定国家后会全部被丢弃
+    if valid_iso3 and reporter_iso not in valid_iso3:
         return None
 
     out = {}
@@ -304,12 +305,15 @@ def download_worker(
             for code in cmd_codes:
                 f.write(f'{code}\n')
 
-        valid_iso3, iso_map, name_map, hs_set = load_reference_data(cmd_file)
-        add_log(f'参考数据加载完成，有效国家: {len(valid_iso3)}，cmdCode: {len(hs_set)}')
+        _, iso_map, name_map, hs_set = load_reference_data(cmd_file)
+        add_log(f'参考数据加载完成，cmdCode: {len(hs_set)}')
 
         if countries:
-            valid_iso3 = valid_iso3.intersection(countries)
-            add_log(f'国家筛选后: {len(valid_iso3)} 个国家')
+            valid_iso3 = countries
+            add_log(f'指定 {len(valid_iso3)} 个国家，仅保留这些国家作为报告国的数据')
+        else:
+            valid_iso3 = set()
+            add_log('未指定国家，下载全部报告国数据（不做国家筛选）')
 
         cmd_list = sorted(hs_set)
 
@@ -353,12 +357,17 @@ def download_worker(
                     add_log(f'  查询失败: {err}')
                 else:
                     matched = 0
-                    for rec in data:
+                    total_data = len(data)
+                    # tqdm 风格：按数据量自适应输出间隔，避免海量数据刷屏又保证可见进度
+                    log_interval = max(1, total_data // 20) if total_data > 1000 else max(1, total_data // 5) if total_data > 100 else 1
+                    for idx, rec in enumerate(data):
                         aligned = align_record(rec, iso_map, name_map, valid_iso3, hs_set)
                         if aligned:
                             all_records.append(aligned)
                             matched += 1
-                    add_log(f'  返回 {len(data)} 条，匹配 {matched} 条')
+                        if (idx + 1) % log_interval == 0 or idx == total_data - 1:
+                            add_log(f'  处理中 {idx+1}/{total_data} 条原始数据 → 已匹配 {matched} 条')
+                    add_log(f'  查询完成: 返回 {total_data} 条原始数据，最终匹配 {matched} 条')
 
                 with state_lock:
                     download_progress['queries_completed'] = query_count
