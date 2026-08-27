@@ -14,6 +14,7 @@ import time
 import tempfile
 import threading
 import subprocess
+import shutil
 from datetime import datetime
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -43,6 +44,7 @@ REQUEST_INTERVAL = 1.1
 MAX_RETRIES = 5
 BASE_BACKOFF = 2.0
 MAX_BACKOFF = 60.0
+FLUSH_THRESHOLD = 100_000
 
 HTTP = urllib3.PoolManager(
     num_pools=4,
@@ -324,7 +326,9 @@ def download_worker(
         year_chunks = chunk_list(years, 5)
         total_queries = len(year_chunks) * len(cmd_chunks)
         query_count = 0
-        all_records: List[dict] = []
+        year_buffers: Dict[str, List[dict]] = {}
+        buffered_count = 0
+        _total_rows = 0
 
         with state_lock:
             download_progress['queries_total'] = total_queries
@@ -335,6 +339,16 @@ def download_worker(
             add_log(f'批量模式：每次查询合并 {cmd_chunk_size} 个 cmdCode')
 
         os.makedirs(output_dir, exist_ok=True)
+
+        # 清理本次年份范围的旧中间文件，避免重复数据累积（不影响其他年份）
+        for y in years:
+            old_fp = os.path.join(output_dir, f'{y}_all_data.csv')
+            if os.path.exists(old_fp):
+                try:
+                    os.remove(old_fp)
+                    add_log(f'已清理旧中间文件: {y}_all_data.csv')
+                except OSError:
+                    pass
 
         for yc in year_chunks:
             if stop_download.is_set():
@@ -363,32 +377,37 @@ def download_worker(
                     for idx, rec in enumerate(data):
                         aligned = align_record(rec, iso_map, name_map, valid_iso3, hs_set)
                         if aligned:
-                            all_records.append(aligned)
+                            y = str(aligned.get('refYear', '')).strip()
+                            if not re.fullmatch(r'\d{4}', y):
+                                y = 'unknown'
+                            buf = year_buffers.setdefault(y, [])
+                            buf.append(aligned)
+                            buffered_count += 1
                             matched += 1
+                            if len(buf) >= FLUSH_THRESHOLD:
+                                n = flush_year_buffer(y, buf, output_dir)
+                                _total_rows += n
+                                buffered_count -= n
                         if (idx + 1) % log_interval == 0 or idx == total_data - 1:
                             add_log(f'  处理中 {idx+1}/{total_data} 条原始数据 → 已匹配 {matched} 条')
                     add_log(f'  查询完成: 返回 {total_data} 条原始数据，最终匹配 {matched} 条')
 
                 with state_lock:
+                    rows_so_far = _total_rows + buffered_count
                     download_progress['queries_completed'] = query_count
-                    download_progress['rows_processed'] = len(all_records)
+                    download_progress['rows_processed'] = rows_so_far
 
                 if not stop_download.is_set():
                     time.sleep(REQUEST_INTERVAL)
 
-            # 每批年份查询完，立即写入该批年份的文件
-            batch_df = pd.DataFrame(all_records, columns=OUTPUT_COLUMNS)
-            batch_years = batch_df[batch_df['refYear'].isin(yc)]
-            if len(batch_years) > 0:
-                for y in sorted(batch_years['refYear'].unique()):
-                    year_df = batch_years[batch_years['refYear'] == y]
-                    year_file = os.path.join(output_dir, f'{y}_all_data.csv')
-                    if os.path.exists(year_file):
-                        existing = pd.read_csv(year_file, dtype=str)
-                        year_df = pd.concat([existing, year_df], ignore_index=True)
-                        year_df.drop_duplicates(inplace=True)
-                    year_df.to_csv(year_file, index=False)
-                    add_log(f'  → {y} 年已写入 {len(year_df)} 行')
+            # 每批年份查询完，立即将本批年份的缓冲落盘（中断也不丢已完成年份）
+            for y in yc:
+                buf = year_buffers.get(str(y))
+                if buf:
+                    n = flush_year_buffer(str(y), buf, output_dir)
+                    _total_rows += n
+                    buffered_count -= n
+                    add_log(f'  → {y} 年本批写入 {n} 行 (中间文件)')
 
         if stop_download.is_set():
             with state_lock:
@@ -397,28 +416,39 @@ def download_worker(
             add_log('下载已停止')
             return
 
-        add_log(f'查询完成，共匹配 {len(all_records)} 条记录')
+        # 兜底：写空所有剩余缓冲（含 refYear 异常的 unknown 桶）
+        for y, buf in list(year_buffers.items()):
+            if buf:
+                n = flush_year_buffer(y, buf, output_dir)
+                _total_rows += n
+                buffered_count -= n
+                add_log(f'  → {y} 年最后写入 {n} 行 (中间文件)')
 
-        if not all_records:
+        total_matched = _total_rows + buffered_count
+        add_log(f'查询完成，共匹配 {total_matched} 条记录')
+
+        if total_matched == 0:
             with state_lock:
                 download_progress['status'] = 'completed'
                 download_progress['message'] = '查询完成，无匹配数据'
             return
 
-        df = pd.DataFrame(all_records, columns=OUTPUT_COLUMNS)
-
-        all_file = os.path.join(output_dir, 'all_years_data.csv')
-        df.to_csv(all_file, index=False)
-        add_log(f'全部数据: {len(df)} 行 → {all_file}')
+        add_log(f'全部数据: {_total_rows} 行 → {output_dir} 下的各年份文件')
         add_log('[自动重组流程 v2] 开始执行下载后自动重组...')
 
         # ── 步骤1：验证下载文件 ──
-        if not os.path.exists(all_file):
-            raise FileNotFoundError(f"下载验证失败：输出文件不存在 {all_file}")
-        file_size = os.path.getsize(all_file)
-        if file_size == 0:
+        expected_keys = {str(y) for y in years} | {'unknown'}
+        year_files = [
+            os.path.join(output_dir, f) for f in sorted(os.listdir(output_dir))
+            if f.endswith('.csv') and not f.startswith('._')
+            and f[:-len('_all_data.csv')] in expected_keys
+        ]
+        if not year_files:
+            raise FileNotFoundError(f"下载验证失败：输出目录中没有生成数据文件 {output_dir}")
+        total_size = sum(os.path.getsize(p) for p in year_files)
+        if total_size == 0:
             raise ValueError("下载验证失败：输出文件为空")
-        add_log(f'下载验证通过：文件大小 {file_size / 1024:.1f} KB')
+        add_log(f'下载验证通过：{len(year_files)} 个年份文件，共 {total_size / (1024 * 1024):.1f} MB')
 
         # ── 步骤2：执行重组脚本，按 cmdCode 转换 ──
         reorganize_script = os.path.join(
@@ -431,11 +461,19 @@ def download_worker(
             raise FileNotFoundError(f"重组脚本不存在: {reorganize_script}")
 
         add_log(f'开始按 cmdCode 重组数据...')
+        # 用软链接临时目录作为重组输入，只重组本次下载的年份文件
+        merge_dir = tempfile.mkdtemp(prefix='light_reorg_')
         try:
+            for fp in year_files:
+                link = os.path.join(merge_dir, os.path.basename(fp))
+                try:
+                    os.symlink(fp, link)
+                except OSError:
+                    shutil.copy2(fp, link)
             result = subprocess.run(
                 [
                     sys.executable, str(reorganize_script),
-                    '--input', str(all_file),
+                    '--input', str(merge_dir),
                     '--output', str(output_subdir),
                 ],
                 check=True,
@@ -464,18 +502,22 @@ def download_worker(
             raise ValueError("重组验证失败：输出目录中没有生成 CSV 文件")
         add_log(f'重组验证通过：生成 {len(cmd_files)} 个 cmdCode 文件')
 
-        try:
-            os.remove(all_file)
-            add_log(f'已删除原始文件: {all_file}')
-        except PermissionError as e:
-            add_log(f'删除原始文件失败（权限不足）: {e}')
-        except OSError as e:
-            add_log(f'删除原始文件失败: {e}')
+        deleted = 0
+        for fp in year_files:
+            try:
+                os.remove(fp)
+                deleted += 1
+            except PermissionError as e:
+                add_log(f'删除原始文件失败（权限不足）: {os.path.basename(fp)}: {e}')
+            except OSError as e:
+                add_log(f'删除原始文件失败: {os.path.basename(fp)}: {e}')
+        if deleted:
+            add_log(f'已删除 {deleted} 个原始年份文件')
 
         with state_lock:
             download_progress['status'] = 'completed'
             download_progress['message'] = ''
-            download_progress['rows_processed'] = len(df)
+            download_progress['rows_processed'] = total_matched
 
     except Exception as e:
         with state_lock:
@@ -493,6 +535,19 @@ def download_worker(
 @app.route('/')
 def index():
     return render_template('index_light.html', default_output_dir=OUTPUT_DIR)
+
+
+def flush_year_buffer(year_key: str, records: List[dict], output_dir: str) -> int:
+    """将某年份缓冲中的记录追加写入 {year}_all_data.csv，并清空缓冲。"""
+    if not records:
+        return 0
+    year_file = os.path.join(output_dir, f'{year_key}_all_data.csv')
+    header = not (os.path.exists(year_file) and os.path.getsize(year_file) > 0)
+    df = pd.DataFrame(records, columns=OUTPUT_COLUMNS)
+    df.to_csv(year_file, mode='a', header=header, index=False)
+    n = len(records)
+    records.clear()
+    return n
 
 
 def normalize_uploaded_code(value):
@@ -551,7 +606,7 @@ def upload_file():
         return jsonify({'error': '请上传 CSV 或 XLSX 格式文件'})
     try:
         if filename_lower.endswith('.xlsx'):
-            df = pd.read_excel(file, dtype=str)
+            sheet_dfs = pd.read_excel(file, sheet_name=None, dtype=str)
         else:
             # Excel 导出的 CSV 常见 UTF-8、UTF-16 和 GB18030；先严格解码，
             # 再让 pandas 自动判断逗号/制表符等分隔符。
@@ -585,7 +640,12 @@ def upload_file():
                 raise ValueError(
                     f'CSV 无法解析（已尝试 UTF-8、UTF-16、GB18030 和 Windows 编码）: {detail}'
                 )
-        codes = extract_uploaded_cmd_codes(df)
+            sheet_dfs = {'csv': df}
+
+        # 遍历所有 sheet，提取 HS Code 后合并去重
+        codes = []
+        for _sheet_name, df in sheet_dfs.items():
+            codes.extend(extract_uploaded_cmd_codes(df))
         codes = list(dict.fromkeys(codes))
         if not codes:
             return jsonify({
