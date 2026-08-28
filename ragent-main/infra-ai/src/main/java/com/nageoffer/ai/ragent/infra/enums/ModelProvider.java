@@ -49,6 +49,11 @@ public enum ModelProvider {
     AI_HUB_MIX("aihubmix"),
 
     /**
+     * 小米 MiMo OpenAI 兼容服务
+     */
+    MIMO("mimo"),
+
+    /**
      * 空实现，用于测试或占位
      */
     NOOP("noop");
