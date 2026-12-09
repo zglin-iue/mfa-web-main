@@ -64,10 +64,12 @@ const CLEAN_STEPS = [
   { id: 8, label: '8-sort-by-cmdCode' },
 ];
 const STEP_NAMES = CLEAN_STEPS.map(step => step.label);
+const YEAR_HISTORY_KEY = 'uncomtrade_recent_year_ranges';
 
 export default function DownloadPage() {
   /* ── 表单状态 ── */
   const [yearRange, setYearRange] = useState('');
+  const [recentYearRanges, setRecentYearRanges] = useState<string[]>([]);
   const [cmdCodes, setCmdCodes] = useState('');
   const [countries, setCountries] = useState('');
   const [outputDir, setOutputDir] = useState('');
@@ -75,15 +77,38 @@ export default function DownloadPage() {
 
   /* ── 运行状态 ── */
   const [running, setRunning] = useState(false);
-  const [progress, setProgress] = useState({ status: 'idle', message: '', queries_completed: 0, queries_total: 0, rows_processed: 0, error: null as string | null, output_dir: '' });
+  const [progress, setProgress] = useState({ status: 'idle', message: '', queries_completed: 0, queries_total: 0, rows_processed: 0, error: null as string | null, output_dir: '', download_mode: 'data' });
+  const [activeDownloadMode, setActiveDownloadMode] = useState<'data' | 'bulk'>('data');
   const [logs, setLogs] = useState<{ timestamp: string; message: string }[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [downloadModal, setDownloadModal] = useState<{ title: string; message: string; outputDir: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logContainerRef = useRef<HTMLDivElement | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const logPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastLogCount = useRef(0);
+  const downloadModalShownRef = useRef(false);
+
+  useEffect(() => {
+    let values: string[] = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(YEAR_HISTORY_KEY) || '[]');
+      if (Array.isArray(saved)) {
+        values = saved.filter((value): value is string => typeof value === 'string').slice(0, 3);
+      }
+    } catch { /* 忽略损坏的本地历史数据 */ }
+    const frame = requestAnimationFrame(() => setRecentYearRanges(values));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const saveYearRangeHistory = (value: string) => {
+    const next = [value, ...recentYearRanges.filter((item) => item !== value)].slice(0, 3);
+    setRecentYearRanges(next);
+    try {
+      localStorage.setItem(YEAR_HISTORY_KEY, JSON.stringify(next));
+    } catch { /* localStorage 不可用时仅保留当前页面状态 */ }
+  };
 
   /* ══════════════════════════════════════════════════════
      数据清洗相关状态
@@ -227,14 +252,17 @@ export default function DownloadPage() {
   };
 
   /* ── 开始下载 ── */
-  const handleStart = async () => {
+  const handleStart = async (downloadMode: 'data' | 'bulk') => {
     if (!yearRange.trim() || !cmdCodes.trim()) {
       alert('请填写年份范围和 cmdCode 编码');
       return;
     }
     setRunning(true);
+    setActiveDownloadMode(downloadMode);
     setLogs([]);
     lastLogCount.current = 0;
+    downloadModalShownRef.current = false;
+    setDownloadModal(null);
 
     const normalizedOutputRoot = resolveOutputRoot(outputDir);
     if (normalizedOutputRoot && normalizedOutputRoot !== outputDir) {
@@ -256,6 +284,7 @@ export default function DownloadPage() {
       cmd_codes: cmdCodes,
       countries,
       output_dir: normalizedOutputRoot,
+      download_mode: downloadMode,
     });
 
     try {
@@ -270,6 +299,7 @@ export default function DownloadPage() {
         setRunning(false);
         return;
       }
+      saveYearRangeHistory(yearRange.trim());
       startPolling();
     } catch {
       alert('启动下载失败');
@@ -293,6 +323,17 @@ export default function DownloadPage() {
           if (pollRef.current) clearInterval(pollRef.current);
           if (logPollRef.current) clearInterval(logPollRef.current);
           setRunning(false);
+          if (!downloadModalShownRef.current) {
+            downloadModalShownRef.current = true;
+            const title = data.status === 'completed' ? '下载完成'
+              : data.status === 'error' ? '下载出错' : '下载已停止';
+            const message = data.status === 'completed'
+              ? `共下载 ${(data.rows_processed || 0).toLocaleString()} 条匹配记录`
+              : data.status === 'error'
+                ? data.error || data.message || '未知错误'
+                : '下载任务已停止。';
+            setDownloadModal({ title, message, outputDir: data.output_dir || '' });
+          }
         }
       } catch {/* ignore */}
     }, 1000);
@@ -302,7 +343,7 @@ export default function DownloadPage() {
         const res = await fetch('/api/download/logs');
         const data: { timestamp: string; message: string }[] = await res.json();
         if (data.length > lastLogCount.current) {
-          setLogs(data.slice(lastLogCount.current));
+          setLogs((previous) => [...previous, ...data.slice(lastLogCount.current)]);
           lastLogCount.current = data.length;
         }
         const progRes = await fetch('/api/download/progress');
@@ -486,6 +527,23 @@ export default function DownloadPage() {
 
   return (
     <div className="min-h-screen">
+      {downloadModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="download-modal-title">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+            <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-full ${downloadModal.title === '下载出错' ? 'bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-300' : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300'}`}>
+              {downloadModal.title === '下载出错' ? <AlertCircle className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
+            </div>
+            <h2 id="download-modal-title" className="text-lg font-bold text-slate-900 dark:text-white">{downloadModal.title}</h2>
+            <p className="mt-2 break-words text-sm leading-6 text-slate-600 dark:text-slate-300">{downloadModal.message}</p>
+            {downloadModal.outputDir && (
+              <p className="mt-3 break-all rounded-lg bg-slate-100 px-3 py-2 font-mono text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">{downloadModal.outputDir}</p>
+            )}
+            <button onClick={() => setDownloadModal(null)} className="mt-6 w-full rounded-xl bg-[#0080ff] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#006fe0]">
+              确定
+            </button>
+          </div>
+        </div>
+      )}
       {/* ═══ Hero ═══ */}
       <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/80 via-white to-white dark:from-[#0a1628] dark:via-[#0F172A] dark:to-[#0F172A]">
         <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_-20%,rgba(0,128,255,0.08),transparent),radial-gradient(40%_30%_at_80%_40%,rgba(139,0,255,0.06),transparent)] pointer-events-none" />
@@ -513,10 +571,15 @@ export default function DownloadPage() {
                       type="text"
                       value={yearRange}
                       onChange={(e) => setYearRange(e.target.value)}
+                      list="year-range-history"
+                      autoComplete="off"
                       placeholder="例如：2026 或 2023-2026"
                       disabled={running}
                       className="form-input-field"
                     />
+                    <datalist id="year-range-history">
+                      {recentYearRanges.map((value) => <option key={value} value={value} />)}
+                    </datalist>
                   </FormField>
 
                   {/* 右列第一、二行：cmdCode */}
@@ -540,7 +603,7 @@ export default function DownloadPage() {
 
                   {/* 右列第三行：上传区和开始下载按钮 */}
                   <div className="lg:col-start-2 lg:row-start-3 pt-[1.875rem]">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <label
                         className="form-input-field group relative flex h-11 flex-1 items-center justify-center gap-2 py-0 cursor-pointer text-center text-gray-500 dark:text-gray-400 hover:border-[#0080ff] hover:text-[#0080ff]"
                       >
@@ -565,15 +628,23 @@ export default function DownloadPage() {
                         )}
                       </label>
                       
-                      {/* 开始下载按钮 */}
                       {!running ? (
-                        <button
-                          onClick={handleStart}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-gray-300/70 dark:border-white/15 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-gray-900/20"
-                        >
-                          <Play className="w-4 h-4" />
-                          开始下载
-                        </button>
+                        <>
+                          <button
+                            onClick={() => handleStart('data')}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-gray-300/70 dark:border-white/15 text-gray-700 dark:text-gray-200 text-sm font-semibold hover:bg-gray-900 hover:text-white hover:border-gray-900 active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-gray-900/20"
+                          >
+                            <Database className="w-4 h-4" />
+                            Data API下载
+                          </button>
+                          <button
+                            onClick={() => handleStart('bulk')}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0080ff] border border-[#0080ff] text-white text-sm font-semibold hover:bg-[#006fe0] hover:border-[#006fe0] active:scale-[0.96] transition-all cursor-pointer shadow-sm hover:shadow-lg hover:shadow-blue-500/20"
+                          >
+                            <HardDrive className="w-4 h-4" />
+                            Bulk API下载
+                          </button>
+                        </>
                       ) : (
                         <button
                           onClick={handleStop}
@@ -684,7 +755,9 @@ export default function DownloadPage() {
                     {/* 进度条 */}
                       <div className="relative space-y-4">
                         <div className="flex items-center justify-between">
-                          <span className="text-base font-semibold text-slate-700 dark:text-slate-200">下载进度</span>
+                          <span className="text-base font-semibold text-slate-700 dark:text-slate-200">
+                            {activeDownloadMode === 'bulk' ? 'Bulk API 下载进度' : 'Data API 下载进度'}
+                          </span>
                           <span className={`text-2xl font-semibold tabular-nums ${isDone ? 'text-emerald-600 dark:text-emerald-400' : isError ? 'text-red-500' : isStopped ? 'text-amber-500' : 'text-cyan-700 dark:text-cyan-300'}`}>
                             {pct}%
                           </span>

@@ -1,6 +1,6 @@
 import os
 
-SUBSCRIPTION_KEY = '4acd7ac0c9bf4581b38628c7ac762d41'
+SUBSCRIPTION_KEY = '5e4fd78c2c0447e9a9f4beea0ba87d13'
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CODE_ROOT = os.path.dirname(BASE_DIR)

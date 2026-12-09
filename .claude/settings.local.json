@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx next *)",
+      "Bash(npx tsc *)",
+      "Bash(python3 -c \"import cairosvg; cairosvg.svg2png\\(url='/Users/lzg/Desktop/mfa-web-main/outputs/mfa-web-architecture.svg', write_to='/Users/lzg/Desktop/mfa-web-main/outputs/mfa-web-architecture.png', output_width=3200, output_height=2760\\)\")"
+    ]
+  }
+}

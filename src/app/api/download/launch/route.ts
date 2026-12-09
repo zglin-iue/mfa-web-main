@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { execSync, spawn } from 'child_process';
+import { existsSync } from 'fs';
 import path from 'path';
 
 const SCRIPT_PATH = path.resolve(
@@ -9,6 +10,12 @@ const SCRIPT_PATH = path.resolve(
 const FLASK_URL = 'http://127.0.0.1:8081';
 
 let processRef: ReturnType<typeof spawn> | null = null;
+
+function resolvePythonExecutable() {
+  if (process.env.COMTRADE_PYTHON) return process.env.COMTRADE_PYTHON;
+  const anacondaPython = '/opt/anaconda3/bin/python3';
+  return existsSync(anacondaPython) ? anacondaPython : 'python3';
+}
 
 function killProcessOnPort(port: number) {
   try {
@@ -46,7 +53,7 @@ export async function POST() {
   await new Promise((r) => setTimeout(r, 300));
 
   try {
-    processRef = spawn('python3', [SCRIPT_PATH], {
+    processRef = spawn(resolvePythonExecutable(), [SCRIPT_PATH], {
       cwd: path.dirname(SCRIPT_PATH),
       detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],

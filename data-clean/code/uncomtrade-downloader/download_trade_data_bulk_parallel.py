@@ -287,6 +287,7 @@ def transform_and_write(
     iso_map: Dict[str, str],
     name_map: Dict[str, str],
     valid_iso3: Set[str],
+    filter_partner_iso3: bool = True,
 ) -> int:
     lf = pl.scan_csv(
         gz_path,
@@ -327,10 +328,10 @@ def transform_and_write(
         pl.col('partner2Code').replace_strict(iso_map, default='').alias('partner2ISO'),
     ])
 
-    lf = lf.filter(
-        pl.col('reporterISO').is_in(list(valid_iso3))
-        & pl.col('partnerISO').is_in(list(valid_iso3))
-    )
+    country_filter = pl.col('reporterISO').is_in(list(valid_iso3))
+    if filter_partner_iso3:
+        country_filter &= pl.col('partnerISO').is_in(list(valid_iso3))
+    lf = lf.filter(country_filter)
 
     lf = lf.with_columns([
         pl.col('reporterCode').replace_strict(name_map, default='').alias('reporterDesc'),
@@ -418,6 +419,7 @@ def process_one_file(
     skip_existing_download: bool,
     delete_gz_after_process: bool,
     chunk_size: int,
+    filter_partner_iso3: bool = True,
 ) -> Tuple[str, int, str]:
     file_url = item.get('fileUrl')
     if not file_url:
@@ -454,7 +456,15 @@ def process_one_file(
     try:
         t0 = time.time()
         log(f"🔄 {file_desc} 处理 {file_name}")
-        rows_out = transform_and_write(local_gz, temp_csv, hs_set, iso_map, name_map, valid_iso3)
+        rows_out = transform_and_write(
+            local_gz,
+            temp_csv,
+            hs_set,
+            iso_map,
+            name_map,
+            valid_iso3,
+            filter_partner_iso3,
+        )
         elapsed = time.time() - t0
 
         if rows_out == 0:
@@ -529,6 +539,8 @@ def process_year(
     progress_callback: Optional[callable] = None,
     status_callback: Optional[callable] = None,
     stop_event: Optional[threading.Event] = None,
+    reporter_iso3: Optional[Set[str]] = None,
+    filter_partner_iso3: bool = True,
 ) -> Tuple[int, int, int]:
     year_cache = os.path.join(cache_dir, str(year))
     year_out_file = os.path.join(output_dir, f'{year}_all_data.csv')
@@ -545,6 +557,11 @@ def process_year(
     if status_callback:
         status_callback(year, 'listing', f'{year} 年：正在获取 UN Comtrade bulk 文件列表')
     files = list_bulk_files_for_year(year)
+    if reporter_iso3:
+        files = [
+            item for item in files
+            if iso_map.get(normalize_code(item.get('reporterCode')), '') in reporter_iso3
+        ]
     total_files = len(files)
     log(f"{year} 年 bulk 文件数: {total_files} | workers={workers} | chunk_size={chunk_size}")
     if status_callback:
@@ -572,6 +589,7 @@ def process_year(
                     skip_existing_download,
                     delete_gz_after_process,
                     chunk_size,
+                    filter_partner_iso3,
                 ): (idx, item)
             for idx, item in enumerate(files, start=1)
         }
@@ -645,6 +663,7 @@ def process_year(
                     False,
                     delete_gz_after_process,
                     chunk_size,
+                    filter_partner_iso3,
                 ): (idx, item)
                 for idx, item in failed_items
             }

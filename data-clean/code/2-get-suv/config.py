@@ -27,7 +27,7 @@ DEFAULT_FAILED_LOG_FILENAME = "failed_cmdCodes_log.csv"
 # API 与业务配置
 # ============================================================
 
-DEFAULT_API_KEY = "4acd7ac0c9bf4581b38628c7ac762d41"
+DEFAULT_API_KEY = "5e4fd78c2c0447e9a9f4beea0ba87d13"
 DEFAULT_PERIOD_YEARS = range(2005, 2026)
 ALL_QTY_UNITS_GLOBAL = [8, 5, 2, 9, 36, 6, 11, 40, 21]
 
