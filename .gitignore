@@ -26,6 +26,18 @@
 # misc
 .DS_Store
 *.pem
+# Hidden tooling and metadata that are not part of the deployed site
+**/.*
+!**/.gitignore
+!**/.gitattributes
+!**/.npmrc
+!**/.nvmrc
+!**/.node-version
+!/.vercelignore
+!/.github/
+!/.github/**
+!**/.well-known/
+!**/.well-known/**
 
 # debug
 npm-debug.log*
@@ -35,6 +47,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!**/.env.example
 
 # vercel
 .vercel
@@ -43,3 +56,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 data_check.txt
+
+# generated assistant artifacts
+/public/generated/

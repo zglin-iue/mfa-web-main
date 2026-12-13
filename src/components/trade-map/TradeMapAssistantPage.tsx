@@ -10,6 +10,7 @@ import {
 import {
   useTradeMapAssistantSessions,
 } from "./useTradeMapAssistantSessions";
+import TradeMapAssistantCapabilities from "./TradeMapAssistantCapabilities";
 
 type TradeMapAssistantPageProps = TradeMapAssistantContext;
 
@@ -109,6 +110,7 @@ export default function TradeMapAssistantPage(props: TradeMapAssistantPageProps)
             )}
           </div>
         </div>
+        <TradeMapAssistantCapabilities />
       </aside>
 
       {/* Main chat area */}

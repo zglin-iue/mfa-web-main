@@ -13,6 +13,7 @@ import remarkMath from "remark-math";
 import {
   BarChart3,
   BrainCircuit,
+  Check,
   ChevronDown,
   ChevronUp,
   Download,
@@ -20,6 +21,8 @@ import {
   MessagesSquare,
   Send,
   Sparkles,
+  Wrench,
+  X,
 } from "lucide-react";
 import { getFallbackTradeMapAssistantSuggestions } from "@/lib/trade-map-assistant-suggestions";
 import type { AssistantArtifact } from "@/lib/assistant-message-types";
@@ -54,6 +57,12 @@ export type ChartPayload = {
   mermaid?: string;
 };
 
+export type AssistantToolActivity = {
+  id: string;
+  name: string;
+  status: "running" | "completed" | "failed";
+};
+
 export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -63,6 +72,7 @@ export type ChatMessage = {
   evidence?: EvidenceBlock[];
   chart?: ChartPayload | null;
   artifacts?: AssistantArtifact[];
+  tools?: AssistantToolActivity[];
   plotPending?: boolean;
   pending?: boolean;
   error?: boolean;
@@ -114,6 +124,20 @@ function getEvidenceSourceLabel(evidence: EvidenceBlock[]) {
 
   if (!tableRefs.size) return null;
   return `数据来源：${Array.from(tableRefs).join("、")}`;
+}
+
+function formatAssistantToolName(name: string) {
+  const labels: Record<string, string> = {
+    query_trade_map_data: "查询贸易数据",
+    create_python_plot: "生成 Python 图表",
+    list_skills: "查看可用 Skills",
+    load_skill: "读取 Skill",
+  };
+  if (labels[name]) return labels[name];
+
+  const [server, toolName] = name.split("__", 2);
+  const readableName = (toolName || server).replace(/[_-]+/g, " ");
+  return toolName ? `${server} · ${readableName}` : readableName;
 }
 
 export function buildTradeMapAssistantHref() {
@@ -642,6 +666,7 @@ export function TradeMapAssistantConversation({
 
       let fullAnswer = "";
       let fullThinking = "";  // 累积思考内容
+      let toolActivities: AssistantToolActivity[] = [];
       let chart: ChartPayload | null = null;
       let evidence: EvidenceBlock[] = [];
       let artifacts: AssistantArtifact[] = [];
@@ -659,6 +684,7 @@ export function TradeMapAssistantConversation({
                   role: "assistant",
                   content,
                   thinking: thinking ?? message.thinking,
+                  tools: toolActivities.length ? [...toolActivities] : (message.tools ?? []),
                   chart: chart ?? message.chart ?? null,
                   evidence: evidence.length ? evidence : (message.evidence ?? []),
                   artifacts: artifacts.length ? artifacts : (message.artifacts ?? []),
@@ -716,6 +742,21 @@ export function TradeMapAssistantConversation({
                   plotPending = false;
                 }
                 updateMessage(fullAnswer, false, fullThinking);
+              } else if (parsed.type === "tool") {
+                const toolName = typeof parsed.name === "string" ? parsed.name : "assistant_tool";
+                const toolId = typeof parsed.id === "string" ? parsed.id : `${toolName}-${toolActivities.length}`;
+                const toolStatus: AssistantToolActivity["status"] = parsed.status === "completed" || parsed.status === "failed"
+                  ? parsed.status
+                  : "running";
+                const existingIndex = toolActivities.findIndex((item) => item.id === toolId);
+                if (existingIndex >= 0) {
+                  toolActivities = toolActivities.map((item, index) => index === existingIndex
+                    ? { ...item, name: toolName, status: toolStatus }
+                    : item);
+                } else {
+                  toolActivities = [...toolActivities, { id: toolId, name: toolName, status: toolStatus }];
+                }
+                updateMessage(fullAnswer, false, fullThinking);
               } else if (parsed.type === "thinking") {
                 // 🔥 核心：实时追加 AI 思考/推理过程
                 fullThinking += parsed.content;
@@ -741,9 +782,14 @@ export function TradeMapAssistantConversation({
                 plotPending = false;
                 break;
               } else if (parsed.type === "error") {
-                throw new Error(parsed.error);
+                const streamError = new Error(parsed.error || "聊天服务暂时不可用");
+                streamError.name = "AssistantStreamError";
+                throw streamError;
               }
             } catch (error) {
+              if (error instanceof Error && error.name === "AssistantStreamError") {
+                throw error;
+              }
               if (error instanceof Error && error.message !== "无法读取响应流") {
                 console.error("解析SSE数据失败:", error);
               }
@@ -859,8 +905,32 @@ export function TradeMapAssistantConversation({
                 <ThinkingBlock thinking={message.thinking} />
               ) : null}
 
+              {message.tools?.length ? (
+                <div className="my-3 space-y-1.5" aria-live="polite">
+                  {message.tools.map((activity) => (
+                    <div
+                      key={activity.id}
+                      className="flex items-center gap-2 rounded-xl border border-slate-200/70 bg-white/75 px-3 py-2 text-xs text-slate-600"
+                    >
+                      {activity.status === "running" ? (
+                        <LoaderCircle className="h-3.5 w-3.5 animate-spin text-sky-600" />
+                      ) : activity.status === "completed" ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      ) : (
+                        <X className="h-3.5 w-3.5 text-rose-600" />
+                      )}
+                      <Wrench className="h-3.5 w-3.5 text-slate-400" />
+                      <span className="font-medium text-slate-700">{formatAssistantToolName(activity.name)}</span>
+                      <span className="ml-auto text-slate-400">
+                        {activity.status === "running" ? "运行中" : activity.status === "completed" ? "已完成" : "失败"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
               {/* pending 且无内容且无思考过程时显示打字动画 */}
-              {message.pending && !message.content && !message.thinking ? (
+              {message.pending && !message.content && !message.thinking && !message.tools?.length ? (
                 <div className="flex items-center py-6">
                   <Image
                     src="/clawd/clawd-working-typing.svg"
