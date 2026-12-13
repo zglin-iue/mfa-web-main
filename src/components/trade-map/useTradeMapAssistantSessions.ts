@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { ChatMessage } from "./TradeMapAssistantConversation";
 
 const TRADE_MAP_ASSISTANT_STORAGE_KEY = "trade-map-assistant-sessions-v2";
 const TRADE_MAP_ASSISTANT_LEGACY_STORAGE_KEY = "trade-map-assistant-chat-v1";
+const SESSION_API_URL = "/api/trade-map-assistant-sessions";
 const MAX_SAVED_SESSIONS = 20;
 const EMPTY_SESSION_STORE: TradeMapAssistantSessionStore = {
   currentSessionId: null,
@@ -59,10 +60,6 @@ function makeEmptySession(): TradeMapAssistantSession {
   };
 }
 
-function sortSessions(sessions: TradeMapAssistantSession[]) {
-  return [...sessions].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
-}
-
 function ensureStore(store: TradeMapAssistantSessionStore) {
   // Keep sessions in their original order, don't sort by updatedAt
   const sessions = store.sessions.slice(0, MAX_SAVED_SESSIONS);
@@ -110,6 +107,29 @@ function readLegacyMessages() {
   }
 }
 
+function parseStore(value: unknown): TradeMapAssistantSessionStore {
+  const parsed = (value && typeof value === "object" ? value : {}) as Partial<TradeMapAssistantSessionStore>;
+  const sessions = Array.isArray(parsed.sessions)
+    ? parsed.sessions
+        .map((item) => {
+          const raw = (item && typeof item === "object" ? item : {}) as Partial<TradeMapAssistantSession>;
+          return {
+            id: typeof raw.id === "string" ? raw.id : makeSessionId(),
+            title: typeof raw.title === "string" ? raw.title : "新对话",
+            messages: Array.isArray(raw.messages) ? sanitizeMessages(raw.messages) : [],
+            createdAt: typeof raw.createdAt === "string" ? raw.createdAt : makeIsoNow(),
+            updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : makeIsoNow(),
+          };
+        })
+        .filter((item) => item.id)
+    : [];
+
+  return {
+    currentSessionId: typeof parsed.currentSessionId === "string" ? parsed.currentSessionId : null,
+    sessions,
+  };
+}
+
 function readStore(): TradeMapAssistantSessionStore {
   const raw = window.localStorage.getItem(TRADE_MAP_ASSISTANT_STORAGE_KEY);
   if (!raw) {
@@ -129,35 +149,84 @@ function readStore(): TradeMapAssistantSessionStore {
   }
 
   try {
-    const parsed = JSON.parse(raw) as Partial<TradeMapAssistantSessionStore>;
-    const sessions = Array.isArray(parsed.sessions)
-      ? parsed.sessions
-          .map((item) => ({
-            id: typeof item.id === "string" ? item.id : makeSessionId(),
-            title: typeof item.title === "string" ? item.title : "新对话",
-            messages: Array.isArray(item.messages) ? sanitizeMessages(item.messages) : [],
-            createdAt: typeof item.createdAt === "string" ? item.createdAt : makeIsoNow(),
-            updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : makeIsoNow(),
-          }))
-          .filter((item) => item.id)
-      : [];
-
-    return ensureStore({
-      currentSessionId: typeof parsed.currentSessionId === "string" ? parsed.currentSessionId : null,
-      sessions,
-    });
+    return ensureStore(parseStore(JSON.parse(raw) as unknown));
   } catch {
     return ensureStore({ currentSessionId: null, sessions: [] });
   }
 }
 
+function mergeStores(
+  left: TradeMapAssistantSessionStore,
+  right: TradeMapAssistantSessionStore,
+): TradeMapAssistantSessionStore {
+  const byId = new Map<string, TradeMapAssistantSession>();
+  for (const session of [...left.sessions, ...right.sessions]) {
+    const existing = byId.get(session.id);
+    if (!existing || session.updatedAt > existing.updatedAt) {
+      byId.set(session.id, session);
+    }
+  }
+
+  const sessions = [...byId.values()]
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .slice(0, MAX_SAVED_SESSIONS);
+  const currentSessionId = [left.currentSessionId, right.currentSessionId]
+    .find((id) => id && sessions.some((session) => session.id === id)) || null;
+
+  return ensureStore({ currentSessionId, sessions });
+}
+
 function writeStore(store: TradeMapAssistantSessionStore) {
   window.localStorage.setItem(TRADE_MAP_ASSISTANT_STORAGE_KEY, JSON.stringify(store));
   emitStoreChange();
+  scheduleServerSave();
 }
 
 const storeListeners = new Set<() => void>();
 let cachedStore: TradeMapAssistantSessionStore | null = null;
+let serverHydrationStarted = false;
+let serverHydrated = false;
+let pendingServerSave: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleServerSave() {
+  if (typeof window === "undefined" || !serverHydrated) return;
+
+  if (pendingServerSave) clearTimeout(pendingServerSave);
+  pendingServerSave = setTimeout(() => {
+    pendingServerSave = null;
+    const snapshot = getStoreSnapshot();
+    void fetch(SESSION_API_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(snapshot),
+    }).catch(() => {
+      // Keep the local cache when the server is unavailable.
+    });
+  }, 800);
+}
+
+async function hydrateFromServer() {
+  if (serverHydrationStarted || typeof window === "undefined") return;
+  serverHydrationStarted = true;
+
+  try {
+    const response = await fetch(SESSION_API_URL, { cache: "no-store" });
+    if (response.ok) {
+      const serverStore = parseStore(await response.json() as unknown);
+      const merged = mergeStores(serverStore, getStoreSnapshot());
+      cachedStore = merged;
+      window.localStorage.setItem(TRADE_MAP_ASSISTANT_STORAGE_KEY, JSON.stringify(merged));
+      emitStoreChange();
+      serverHydrated = true;
+      scheduleServerSave();
+      return;
+    }
+  } catch {
+    // Fall back to the browser cache when the server endpoint is unreachable.
+  }
+
+  serverHydrated = true;
+}
 
 function emitStoreChange() {
   storeListeners.forEach((listener) => listener());
@@ -221,6 +290,10 @@ export function formatSessionTime(value: string) {
 export function useTradeMapAssistantSessions() {
   const store = useSyncExternalStore(subscribeStore, getStoreSnapshot, getServerStoreSnapshot);
   const isReady = useSyncExternalStore(subscribeHydration, getHydrationSnapshot, getServerHydrationSnapshot);
+
+  useEffect(() => {
+    void hydrateFromServer();
+  }, []);
 
   const commitStore = useCallback((updater: (current: TradeMapAssistantSessionStore) => TradeMapAssistantSessionStore) => {
     const current = getStoreSnapshot();
