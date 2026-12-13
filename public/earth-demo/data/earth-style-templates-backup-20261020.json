@@ -1,0 +1,335 @@
+{
+  "version": 2,
+  "templates": [
+    {
+      "id": "earth-style-mvdvppgf-1",
+      "name": "地球样式 3",
+      "createdAt": "2026-10-18T13:46:30.303Z",
+      "updatedAt": "2026-10-20T03:25:02.742Z",
+      "snapshot": {
+        "version": 2,
+        "surface": {
+          "landStops": [
+            {
+              "position": 0.011515534428160244,
+              "color": "#202d26"
+            },
+            {
+              "position": 0.06064865772382576,
+              "color": "#35554e"
+            },
+            {
+              "position": 0.15625000206051343,
+              "color": "#4a6d58"
+            },
+            {
+              "position": 0.427700496349434,
+              "color": "#878d7c"
+            },
+            {
+              "position": 0.7388931238392303,
+              "color": "#c5cbbe"
+            },
+            {
+              "position": 0.9999548189911854,
+              "color": "#eff6f4"
+            }
+          ],
+          "oceanStops": [
+            {
+              "position": 0,
+              "color": "#263136"
+            },
+            {
+              "position": 0.5317467368297525,
+              "color": "#3c606d"
+            },
+            {
+              "position": 0.9883943020066652,
+              "color": "#2a828d"
+            }
+          ],
+          "gradientStrength": 1,
+          "waterThreshold": 0.02,
+          "gradientEnabled": true,
+          "labelsEnabled": false,
+          "terrainBump": 0.1,
+          "material": {
+            "land": {
+              "roughness": 0.85,
+              "specularIntensity": 0.11,
+              "reflectionIntensity": 0.48
+            },
+            "ocean": {
+              "roughness": 0.56,
+              "specularIntensity": 1,
+              "reflectionIntensity": 1.17
+            }
+          }
+        },
+        "country": {
+          "worldVisible": true,
+          "worldColor": "#dbfffb",
+          "worldOpacity": 0.51,
+          "chinaVisible": true,
+          "chinaColor": "#d7fef1",
+          "chinaOpacity": 1,
+          "southChinaSeaVisible": false,
+          "southChinaSeaColor": "#ff8a65",
+          "southChinaSeaOpacity": 0.95,
+          "provincesVisible": true,
+          "provinceColor": "#d6ffef",
+          "provinceOpacity": 0.62,
+          "labelsVisible": true,
+          "labelColor": "#f5fbff",
+          "labelOpacity": 0.42,
+          "labelSize": 4
+        },
+        "halos": [
+          {
+            "id": "halo-mvdrjab0-1",
+            "visible": true,
+            "outward": false,
+            "color": "#57d5ff",
+            "opacity": 0.31,
+            "radius": 1.001,
+            "softness": 0,
+            "lightResponse": 0.57
+          },
+          {
+            "id": "halo-mvdrw83o-2",
+            "visible": true,
+            "outward": true,
+            "color": "#80dfff",
+            "opacity": 0.52,
+            "radius": 1.191,
+            "softness": 0,
+            "lightResponse": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "id": "earth-style-mvdsok9w-3",
+      "name": "真实-偏暗",
+      "createdAt": "2026-10-18T12:21:38.084Z",
+      "updatedAt": "2026-10-20T03:25:26.374Z",
+      "snapshot": {
+        "version": 2,
+        "surface": {
+          "landStops": [
+            {
+              "position": 0,
+              "color": "#232829"
+            },
+            {
+              "position": 0.08534389441520421,
+              "color": "#3a3e41"
+            },
+            {
+              "position": 0.16633281953469584,
+              "color": "#404345"
+            },
+            {
+              "position": 0.544798825645816,
+              "color": "#545859"
+            },
+            {
+              "position": 0.9981657144676989,
+              "color": "#565c5d"
+            }
+          ],
+          "oceanStops": [
+            {
+              "position": 0,
+              "color": "#2b2d31"
+            },
+            {
+              "position": 0.5339958010362965,
+              "color": "#53595f"
+            },
+            {
+              "position": 0.9909637420189722,
+              "color": "#788182"
+            }
+          ],
+          "gradientStrength": 1,
+          "waterThreshold": 0.02,
+          "gradientEnabled": true,
+          "labelsEnabled": false,
+          "terrainBump": 0.25,
+          "material": {
+            "land": {
+              "roughness": 0.59,
+              "specularIntensity": 0.76,
+              "reflectionIntensity": 0
+            },
+            "ocean": {
+              "roughness": 0.59,
+              "specularIntensity": 0.06,
+              "reflectionIntensity": 0
+            }
+          }
+        },
+        "country": {
+          "worldVisible": true,
+          "worldColor": "#e5f4ff",
+          "worldOpacity": 0.23,
+          "chinaVisible": true,
+          "chinaColor": "#e5f4ff",
+          "chinaOpacity": 0.73,
+          "southChinaSeaVisible": false,
+          "southChinaSeaColor": "#ff8a65",
+          "southChinaSeaOpacity": 0.95,
+          "provincesVisible": true,
+          "provinceColor": "#e1effe",
+          "provinceOpacity": 0.4,
+          "labelsVisible": true,
+          "labelColor": "#f5fbff",
+          "labelOpacity": 0.42,
+          "labelSize": 4
+        },
+        "halos": [
+          {
+            "id": "halo-mvdrjab0-1",
+            "visible": true,
+            "outward": false,
+            "color": "#e0f2ff",
+            "opacity": 0.39,
+            "radius": 1.001,
+            "softness": 0.12,
+            "lightResponse": 0.71
+          },
+          {
+            "id": "halo-mvdrw83o-2",
+            "visible": true,
+            "outward": true,
+            "color": "#d6eaff",
+            "opacity": 0.25,
+            "radius": 1.2,
+            "softness": 0,
+            "lightResponse": 0.79
+          }
+        ],
+        "scan": {
+          "visible": true,
+          "color": "#f0fcff",
+          "opacity": 0.09,
+          "speed": 0.14,
+          "rings": 245,
+          "lineWidthPx": 0.1,
+          "scanWidth": 0.005,
+          "trailLength": 0
+        }
+      }
+    },
+    {
+      "id": "earth-style-mvdscvdl-2",
+      "name": "真实-偏绿",
+      "createdAt": "2026-10-18T12:12:32.601Z",
+      "updatedAt": "2026-10-19T10:37:24.204Z",
+      "snapshot": {
+        "version": 2,
+        "surface": {
+          "landStops": [
+            {
+              "position": 0.011515534428160244,
+              "color": "#202d26"
+            },
+            {
+              "position": 0.06064865772382576,
+              "color": "#355540"
+            },
+            {
+              "position": 0.15602437816411766,
+              "color": "#476c55"
+            },
+            {
+              "position": 0.427700496349434,
+              "color": "#769882"
+            },
+            {
+              "position": 0.7427297439414284,
+              "color": "#becacb"
+            },
+            {
+              "position": 0.9999548189911854,
+              "color": "#ebf2f4"
+            }
+          ],
+          "oceanStops": [
+            {
+              "position": 0,
+              "color": "#303d41"
+            },
+            {
+              "position": 0.5317467368297525,
+              "color": "#3c606d"
+            },
+            {
+              "position": 0.9883943020066652,
+              "color": "#2a828d"
+            }
+          ],
+          "gradientStrength": 1,
+          "waterThreshold": 0.02,
+          "gradientEnabled": true,
+          "labelsEnabled": false,
+          "terrainBump": 0.1,
+          "material": {
+            "land": {
+              "roughness": 0.85,
+              "specularIntensity": 0.11,
+              "reflectionIntensity": 0.48
+            },
+            "ocean": {
+              "roughness": 0.56,
+              "specularIntensity": 0,
+              "reflectionIntensity": 0
+            }
+          }
+        },
+        "country": {
+          "worldVisible": true,
+          "worldColor": "#d6ffe4",
+          "worldOpacity": 0.41,
+          "chinaVisible": true,
+          "chinaColor": "#c7fff1",
+          "chinaOpacity": 0.73,
+          "southChinaSeaVisible": false,
+          "southChinaSeaColor": "#ff8a65",
+          "southChinaSeaOpacity": 0.95,
+          "provincesVisible": true,
+          "provinceColor": "#d6ffec",
+          "provinceOpacity": 0.57,
+          "labelsVisible": true,
+          "labelColor": "#f5fbff",
+          "labelOpacity": 0.42,
+          "labelSize": 4
+        },
+        "halos": [
+          {
+            "id": "halo-mvdrjab0-1",
+            "visible": true,
+            "outward": false,
+            "color": "#57d5ff",
+            "opacity": 0.31,
+            "radius": 1.001,
+            "softness": 0,
+            "lightResponse": 0.57
+          },
+          {
+            "id": "halo-mvdrw83o-2",
+            "visible": true,
+            "outward": true,
+            "color": "#80dfff",
+            "opacity": 0.52,
+            "radius": 1.191,
+            "softness": 0,
+            "lightResponse": 0.85
+          }
+        ]
+      }
+    }
+  ]
+}

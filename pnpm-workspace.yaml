@@ -1,6 +1,5 @@
 packages:
   - .
-  - 410globeMapGd
 allowBuilds:
   '@parcel/watcher': true
   es5-ext: true

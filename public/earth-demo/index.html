@@ -1,0 +1,2873 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <title>[演示版] 天地图 · Three.js 地球</title>
+  <link rel="stylesheet" href="./src/style.css?v=config-guard-3" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <div id="demo-badge" style="position:fixed;right:14px;bottom:12px;z-index:50;font:12px/1.4 'Microsoft YaHei',sans-serif;color:#9fc7ff;background:rgba(8,14,22,.72);border:1px solid rgba(120,190,255,.25);border-radius:8px;padding:6px 10px;pointer-events:none">演示版 · 本地打包</div>
+  <canvas id="scene" aria-label="Three.js 天地图地球"></canvas>
+
+  <header class="brand">
+    <div class="brand-mark">TIANDITU · EARTH</div>
+    <div class="brand-sub">Three.js / WMTS globe</div>
+  </header>
+
+  <!-- 每个图层 tab 右侧跟一个总开关按钮：ON = 打开，OFF = 关闭 -->
+  <nav id="layer-tabs" class="layer-tabs" role="tablist" aria-label="图层">
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab active"
+        data-layer-category="population"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >人口</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="population"
+        aria-pressed="true"
+        aria-label="人口图层总开关"
+      >ON</button>
+    </div>
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="transport"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >交通</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="transport"
+        aria-pressed="true"
+        aria-label="交通图层总开关"
+      >ON</button>
+    </div>
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="cables"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >光缆</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="cables"
+        aria-pressed="true"
+        aria-label="海底光缆图层总开关"
+      >ON</button>
+    </div>
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="attack"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >攻击</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="attack"
+        aria-pressed="true"
+        aria-label="攻击图层总开关"
+      >ON</button>
+    </div>
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="flight"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >航班</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="flight"
+        aria-pressed="true"
+        aria-label="航班图层总开关"
+      >ON</button>
+    </div>
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="worldCities"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >世界城市</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="worldCities"
+        aria-pressed="true"
+        aria-label="世界城市图层总开关"
+      >ON</button>
+    </div>
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="satellites"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >千帆卫星</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="satellites"
+        aria-pressed="true"
+        aria-label="千帆卫星图层总开关"
+      >ON</button>
+    </div>
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="earthquake"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >地震</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="earthquake"
+        aria-pressed="true"
+        aria-label="地震图层总开关"
+      >ON</button>
+    </div>
+
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="typhoon"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >台风</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="typhoon"
+        aria-pressed="true"
+        aria-label="台风图层总开关"
+      >ON</button>
+    </div>
+
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="flow"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >风场</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="flow"
+        aria-pressed="true"
+        aria-label="风场 / 洋流图层总开关"
+      >ON</button>
+    </div>
+
+    <div class="layer-tab-group">
+      <button
+        type="button"
+        class="layer-tab"
+        data-layer-category="powerPlants"
+        role="tab"
+        aria-controls="layers-panel"
+        aria-expanded="false"
+      >电厂</button>
+      <button
+        type="button"
+        class="layer-master-switch is-on"
+        data-layer-master-switch="powerPlants"
+        aria-pressed="true"
+        aria-label="全球电厂图层总开关"
+      >ON</button>
+    </div>
+  </nav>
+
+  <div id="layers-panel" class="layers-panel hidden" role="dialog" aria-label="图层内容">
+    <div class="layers-panel-header layers-panel-header-compact">
+      <div>
+        <div class="panel-kicker">MAP LAYERS</div>
+        <h2 id="layers-panel-title" class="layers-panel-title">人口</h2>
+      </div>
+      <button id="close-layers-panel" type="button" class="layers-close" aria-label="关闭图层面板">×</button>
+    </div>
+    <div class="layers-menu layers-menu-single">
+      <div class="layers-submenus">
+        <div class="layers-submenu" data-layer-content="population">
+            <section id="population-panel" class="population-panel-inline" aria-label="中国人口热力">
+      <div class="panel-kicker">CHINA POPULATION</div>
+      <h2>中国人口热力</h2>
+      <p class="panel-desc population-panel-desc">
+        中国人口密度以 GeoJSON 点阵或柱形图叠加显示。点阵适合观察疏密；柱形图用 WorldPop 1km 格网人口决定每根柱的高度。
+      </p>
+
+      <div class="country-layer">
+        <div class="country-layer-header">
+          <label class="layer-toggle" for="population-visible">
+            <input id="population-visible" type="checkbox" />
+            <span>显示中国人口热力</span>
+          </label>
+        </div>
+        <label class="slider-label" for="population-opacity">
+          <span>图层不透明度</span>
+          <span id="population-opacity-value">78%</span>
+        </label>
+        <input id="population-opacity" type="range" min="0" max="1" step="0.01" value="0.78" />
+
+        <div class="population-style-switch">
+          <span>显示样式</span>
+          <div class="quality-buttons population-style-buttons" role="group" aria-label="人口热力显示样式">
+            <button id="population-style-points" type="button" class="active">点阵</button>
+            <button id="population-style-bars" type="button">柱形图</button>
+          </div>
+        </div>
+
+        <div class="population-filter-panel">
+          <div class="population-filter-head">
+            <span>人口密度筛选</span>
+            <span id="population-filter-count" class="population-filter-count">切换到柱形图后生效</span>
+          </div>
+          <label class="slider-label" for="population-filter-min">
+            <span>最低人口密度</span>
+            <span id="population-filter-min-value">不限</span>
+          </label>
+          <input id="population-filter-min" type="range" min="0" max="1000" step="1" value="0" />
+          <label class="slider-label" for="population-filter-max">
+            <span>最高人口密度</span>
+            <span id="population-filter-max-value">不限</span>
+          </label>
+          <input id="population-filter-max" type="range" min="0" max="1000" step="1" value="1000" />
+          <div class="population-filter-actions">
+            <span class="hint">单位：人/km² · 对数刻度</span>
+            <button id="population-filter-reset" type="button">显示全部</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="population-style-controls">
+        <label class="slider-label" for="population-point-size">
+          <span>点大小</span>
+          <span id="population-point-size-value">1.00×</span>
+        </label>
+        <input id="population-point-size" type="range" min="0" max="3.5" step="0.05" value="1" />
+
+        <label class="slider-label" for="population-glow">
+          <span>发光强度</span>
+          <span id="population-glow-value">0.225×</span>
+        </label>
+        <input id="population-glow" type="range" min="0" max="2.5" step="0.005" value="0.225" />
+
+        <label class="slider-label" for="population-bar-height">
+          <span>柱高倍数</span>
+          <span id="population-bar-height-value">1.00×</span>
+        </label>
+        <input id="population-bar-height" type="range" min="0.1" max="3" step="0.05" value="1" />
+
+        <div class="gradient-header population-gradient-header">
+          <span>人口密度颜色</span>
+          <div class="gradient-header-actions">
+            <button id="zoom-population-gradient" type="button" class="zoom-stop">放大</button>
+            <button id="add-population-stop" type="button" class="add-stop">+ 添加颜色</button>
+          </div>
+        </div>
+        <div id="population-gradient-bar" class="gradient-bar">
+          <div id="population-gradient-handles" class="gradient-handles"></div>
+        </div>
+        <div class="stop-editor">
+          <input id="population-selected-color" type="color" value="#2d6dff" title="选中的颜色" />
+          <input id="population-selected-position" type="range" min="0" max="1" step="0.01" value="0" title="选中色标的位置" />
+          <span id="population-selected-position-value" class="stop-position">0%</span>
+          <button id="population-delete-stop" type="button" class="delete-stop">删除</button>
+        </div>
+        <p class="hint">拖动色标调整密度区间，双击渐变条添加颜色。</p>
+      </div>
+
+      <div class="population-legend" aria-hidden="true">
+        <span class="population-dot-sample population-dot-sample-low"></span>
+        <span class="population-dot-sample population-dot-sample-mid"></span>
+        <span class="population-dot-sample population-dot-sample-high"></span>
+      </div>
+      <div class="population-legend-labels" aria-hidden="true">
+        <span>稀疏</span>
+        <span>密集</span>
+      </div>
+
+      <p id="population-status" class="hint">中国人口点阵：关闭</p>
+      <p id="population-china-status" class="hint">中国人口 GeoJSON：尚未生成</p>
+      <p class="hint population-inline-hint">页面启动会自动加载 WorldPop 2020 中国 1km 人口格网（含台湾省），无需点击。点阵每个点代表约 3.65 万人；柱形图会自动聚合为约 20,000 根柱，柱高表示聚合区域的平均人口数（人/km²）。颜色表示人口密度，柱高倍数只改变视觉高度；柱形图还支持按人口密度上下限筛选。</p>
+<div class="color-actions">
+        <button id="population-china-generate" type="button">生成中国 GeoJSON</button>
+        <button id="population-china-download" type="button" disabled>下载 GeoJSON</button>
+        <button id="population-reset" type="button">恢复默认</button>
+      </div>
+    </section>
+        </div>
+        <div class="layers-submenu hidden" data-layer-content="transport">
+          <div class="layers-entry layers-rail-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="rail-visible">
+                <input id="rail-visible" type="checkbox" checked />
+                <span>全国高铁</span>
+              </label>
+              <input id="rail-color" type="color" value="#ff5f7a" title="高铁线路颜色" />
+            </div>
+            <label class="slider-label" for="rail-opacity">
+              <span>不透明度</span>
+              <span id="rail-opacity-value">92%</span>
+            </label>
+            <input id="rail-opacity" type="range" min="0" max="1" step="0.01" value="0.92" />
+            <p id="rail-status" class="hint">高铁数据：准备加载…</p>
+          </div>
+          <div class="layers-entry layers-flow-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="flow-visible">
+                <input id="flow-visible" type="checkbox" checked />
+                <span>高铁车流面</span>
+              </label>
+              <span class="layers-flow-badge">模拟</span>
+            </div>
+            <label class="slider-label" for="flow-opacity">
+              <span>面透明度</span>
+              <span id="flow-opacity-value">58%</span>
+            </label>
+            <input id="flow-opacity" type="range" min="0" max="1" step="0.01" value="0.58" />
+            <label class="slider-label" for="flow-height">
+              <span>高度倍数</span>
+              <span id="flow-height-value">1.00×</span>
+            </label>
+            <input id="flow-height" type="range" min="0.2" max="3" step="0.05" value="1" />
+            <p id="flow-status" class="hint">车流面：模拟单位时间车流量</p>
+          </div>
+          <div class="layers-entry layers-stations-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="stations-visible">
+                <input id="stations-visible" type="checkbox" checked />
+                <span>高铁站点</span>
+              </label>
+              <input id="stations-color" type="color" value="#ffe08a" title="高铁站点颜色" />
+            </div>
+            <label class="slider-label" for="stations-size">
+              <span>站点大小</span>
+              <span id="stations-size-value">0.008</span>
+            </label>
+            <input id="stations-size" type="range" min="0.002" max="0.02" step="0.001" value="0.008" />
+            <label class="slider-label" for="stations-opacity">
+              <span>不透明度</span>
+              <span id="stations-opacity-value">95%</span>
+            </label>
+            <input id="stations-opacity" type="range" min="0" max="1" step="0.01" value="0.95" />
+            <label class="layer-toggle stations-nearby-toggle" for="stations-nearby">
+              <input id="stations-nearby" type="checkbox" checked />
+              <span>仅显示线路附近站点</span>
+            </label>
+            <label class="slider-label" for="stations-nearby-distance">
+              <span>线路最大距离</span>
+              <span id="stations-nearby-distance-value">10 km</span>
+            </label>
+            <input id="stations-nearby-distance" type="range" min="1" max="50" step="1" value="10" />
+            <p id="stations-status" class="hint">站点数据：准备加载…</p>
+          </div>
+          <div class="layers-entry layers-station-traffic-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="station-traffic-visible">
+                <input id="station-traffic-visible" type="checkbox" checked />
+                <span>站点车流柱</span>
+              </label>
+              <span class="layers-flow-badge">模拟</span>
+            </div>
+            <label class="slider-label" for="station-traffic-opacity">
+              <span>柱体透明度</span>
+              <span id="station-traffic-opacity-value">70%</span>
+            </label>
+            <input id="station-traffic-opacity" type="range" min="0" max="1" step="0.01" value="0.7" />
+            <label class="slider-label" for="station-traffic-height">
+              <span>柱高倍数</span>
+              <span id="station-traffic-height-value">1.00×</span>
+            </label>
+            <input id="station-traffic-height" type="range" min="0.2" max="3" step="0.05" value="1" />
+            <p id="station-traffic-status" class="hint">站点车流：模拟 12–650 列/日</p>
+          </div>
+
+          <button id="rail-online-refresh" type="button" class="layers-refresh">在线更新高铁数据</button>
+          <p id="rail-online-status" class="hint">从 OpenStreetMap 获取较新的高铁线路与站点</p>
+        </div>
+
+        <div class="layers-submenu hidden" data-layer-content="cables">
+          <div class="layers-entry layers-cable-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="cable-visible">
+                <input id="cable-visible" type="checkbox" checked />
+                <span>海底光缆</span>
+              </label>
+              <input id="cable-color" type="color" value="#38d6ff" title="光缆颜色" />
+            </div>
+            <label class="slider-label" for="cable-opacity">
+              <span>光缆不透明度</span>
+              <span id="cable-opacity-value">90%</span>
+            </label>
+            <input id="cable-opacity" type="range" min="0" max="1" step="0.01" value="0.9" />
+            <label class="slider-label" for="cable-width">
+              <span>光缆粗细</span>
+              <span id="cable-width-value">1.6 px</span>
+            </label>
+            <input id="cable-width" type="range" min="0.4" max="6" step="0.1" value="1.6" />
+            <label class="slider-label" for="cable-color-mode">
+              <span>着色方式</span>
+            </label>
+            <select id="cable-color-mode" class="halo-type-select cable-color-mode-select" title="按光缆的分类信息上色">
+              <option value="single">单色</option>
+              <option value="status">状态（已投产 / 规划中）</option>
+              <option value="era" selected>启用年代</option>
+              <option value="length">长度</option>
+              <option value="owner">所有者 Top10</option>
+              <option value="supplier">承建商</option>
+            </select>
+            <div id="cable-legend" class="cable-legend hidden"></div>
+            <label class="layer-toggle cable-flow-toggle" for="cable-flow-visible" title="沿光缆跑动的亮点，代表数据传输">
+              <input id="cable-flow-visible" type="checkbox" checked />
+              <span>数据流动</span>
+            </label>
+            <label class="slider-label" for="cable-flow-speed">
+              <span>流动速度</span>
+              <span id="cable-flow-speed-value">0.18×</span>
+            </label>
+            <input id="cable-flow-speed" type="range" min="0.02" max="1.2" step="0.01" value="0.18" />
+            <label class="slider-label" for="cable-flow-length">
+              <span>流光长度</span>
+              <span id="cable-flow-length-value">14%</span>
+            </label>
+            <input id="cable-flow-length" type="range" min="0.01" max="0.5" step="0.01" value="0.14" />
+            <label class="slider-label" for="cable-flow-intensity">
+              <span>流光亮度</span>
+              <span id="cable-flow-intensity-value">1.00×</span>
+            </label>
+            <input id="cable-flow-intensity" type="range" min="0" max="2" step="0.05" value="1" />
+            <div class="light-color-row">
+              <label for="cable-flow-color">流光颜色</label>
+              <input id="cable-flow-color" type="color" value="#ffffff" title="数据流光的颜色" />
+            </div>
+            <label class="slider-label" for="cable-flow-tint">
+              <span>流光混色强度</span>
+              <span id="cable-flow-tint-value">62%</span>
+            </label>
+            <input id="cable-flow-tint" type="range" min="0" max="1" step="0.01" value="0.62" />
+            <p class="hint">亮点沿缆从一端流到另一端，代表数据传输方向；每根缆同时有两处流光。流光颜色按「混色强度」与缆线本色调和，100% 就是纯流光色。</p>
+            <label class="layer-toggle" for="cable-hover-focus" title="鼠标移到某个登陆站或某条缆上时，只留它和相关缆，其它变暗">
+              <input id="cable-hover-focus" type="checkbox" checked />
+              <span>悬浮聚焦</span>
+            </label>
+            <p class="hint">鼠标悬浮到某个登陆站或某条光缆上：只显示它和相关光缆，其余压暗；移开即恢复。</p>
+            <p id="cable-status" class="hint">海底光缆：准备加载…</p>
+          </div>
+          <div class="layers-entry layers-cable-landing-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="cable-landing-visible">
+                <input id="cable-landing-visible" type="checkbox" checked />
+                <span>登陆站</span>
+              </label>
+              <input id="cable-landing-color" type="color" value="#ffe3a3" title="登陆站颜色" />
+            </div>
+            <label class="slider-label" for="cable-landing-size">
+              <span>站点大小</span>
+              <span id="cable-landing-size-value">3.2 px</span>
+            </label>
+            <input id="cable-landing-size" type="range" min="0" max="14" step="0.2" value="3.2" />
+            <label class="slider-label" for="cable-landing-glow">
+              <span>站点发光强度</span>
+              <span id="cable-landing-glow-value">1.15×</span>
+            </label>
+            <input id="cable-landing-glow" type="range" min="0.1" max="4" step="0.05" value="1.15" />
+            <p id="cable-landing-status" class="hint">登陆站：准备加载…</p>
+            <p class="hint">数据来源：TeleGeography（submarinecablemap.com），仅作演示。</p>
+          </div>
+          <div class="layers-entry layers-cable-pillar-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="cable-station-pillar-visible">
+                <input id="cable-station-pillar-visible" type="checkbox" checked />
+                <span>登陆站容量柱</span>
+              </label>
+              <span class="layers-flow-badge">演示数据</span>
+              <input id="cable-station-pillar-color" type="color" value="#7fd8ff" title="容量柱颜色" />
+            </div>
+            <label class="slider-label" for="cable-station-pillar-height">
+              <span>柱子高度</span>
+              <span id="cable-station-pillar-height-value">0.050</span>
+            </label>
+            <input id="cable-station-pillar-height" type="range" min="0" max="0.2" step="0.001" value="0.05" />
+            <label class="slider-label" for="cable-station-pillar-width">
+              <span>柱子粗细</span>
+              <span id="cable-station-pillar-width-value">0.0035</span>
+            </label>
+            <input id="cable-station-pillar-width" type="range" min="0.0005" max="0.02" step="0.0005" value="0.0035" />
+            <label class="slider-label" for="cable-station-pillar-opacity">
+              <span>柱子亮度</span>
+              <span id="cable-station-pillar-opacity-value">62%</span>
+            </label>
+            <input id="cable-station-pillar-opacity" type="range" min="0" max="1" step="0.01" value="0.62" />
+            <p id="cable-station-pillar-status" class="hint">容量柱：准备加载…</p>
+            <p class="hint">每个有光缆的登陆站一根柱子，高度代表该站的设计容量。数据里没有容量字段，按「该站光缆数量 × 各缆投产年代」估算（越新单缆容量越大），真值请以运营商公布为准。</p>
+          </div>
+        </div>
+
+        <div class="layers-submenu hidden" data-layer-content="attack">
+          <div class="layers-entry attack-reflection-entry">
+    <div class="layers-entry-head"><span>攻击光反射</span><span class="attack-reference-label">球面 / 平面</span></div>
+    <label class="slider-label" for="attack-reflection-strength">
+      <span>攻击光反射强度</span>
+      <span id="attack-reflection-strength-value">60%</span>
+    </label>
+    <input id="attack-reflection-strength" type="range" min="0" max="1" step="0.01" value="0.6" />
+    <div class="light-slider-grid">
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-line-weight">
+          <span>飞线反射权重</span>
+          <span id="attack-reflection-line-weight-value">1.00×</span>
+        </label>
+        <input id="attack-reflection-line-weight" type="range" min="0" max="2" step="0.05" value="1" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-source-weight">
+          <span>起始点反射权重</span>
+          <span id="attack-reflection-source-weight-value">1.00×</span>
+        </label>
+        <input id="attack-reflection-source-weight" type="range" min="0" max="2" step="0.05" value="1" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-cylinder-weight">
+          <span>攻击柱反射权重</span>
+          <span id="attack-reflection-cylinder-weight-value">1.00×</span>
+        </label>
+        <input id="attack-reflection-cylinder-weight" type="range" min="0" max="2" step="0.05" value="1" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-shield-weight">
+          <span>防护罩反射权重</span>
+          <span id="attack-reflection-shield-weight-value">1.00×</span>
+        </label>
+        <input id="attack-reflection-shield-weight" type="range" min="0" max="2" step="0.05" value="1" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-distortion">
+          <span>反射偏移</span>
+          <span id="attack-reflection-distortion-value">0.025</span>
+        </label>
+        <input id="attack-reflection-distortion" type="range" min="0" max="0.12" step="0.001" value="0.025" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-blur">
+          <span>倒影模糊程度</span>
+          <span id="attack-reflection-blur-value">35%</span>
+        </label>
+        <input id="attack-reflection-blur" type="range" min="0" max="1" step="0.01" value="0.35" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-fresnel-power">
+          <span>边缘增强指数</span>
+          <span id="attack-reflection-fresnel-power-value">3.0</span>
+        </label>
+        <input id="attack-reflection-fresnel-power" type="range" min="0.5" max="8" step="0.1" value="3" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-base">
+          <span>正面反射权重</span>
+          <span id="attack-reflection-base-value">35%</span>
+        </label>
+        <input id="attack-reflection-base" type="range" min="0" max="1" step="0.01" value="0.35" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-roughness-floor">
+          <span>粗糙度最低权重</span>
+          <span id="attack-reflection-roughness-floor-value">25%</span>
+        </label>
+        <input id="attack-reflection-roughness-floor" type="range" min="0" max="1" step="0.01" value="0.25" />
+      </div>
+    </div>
+    <div class="attack-curve-heading">
+      <span>镜面反射</span>
+      <span class="attack-reference-label">以地面为镜面</span>
+    </div>
+    <div class="light-slider-grid">
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-mirror-strength">
+          <span>镜像强度</span>
+          <span id="attack-reflection-mirror-strength-value">1.00×</span>
+        </label>
+        <input id="attack-reflection-mirror-strength" type="range" min="0" max="2" step="0.05" value="1" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-mirror-plane-height">
+          <span>镜面高度</span>
+          <span id="attack-reflection-mirror-plane-height-value">0.000</span>
+        </label>
+        <input id="attack-reflection-mirror-plane-height" type="range" min="-0.05" max="0.05" step="0.001" value="0" />
+      </div>
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-depth-fade">
+          <span>镜像淡出距离</span>
+          <span id="attack-reflection-depth-fade-value">0.180</span>
+        </label>
+        <input id="attack-reflection-depth-fade" type="range" min="0.01" max="0.5" step="0.005" value="0.18" />
+      </div>
+
+
+      <div class="light-slider">
+        <label class="slider-label" for="attack-reflection-mirror-offset-y">
+          <span>镜像纵向偏移</span>
+          <span id="attack-reflection-mirror-offset-y-value">0.000</span>
+        </label>
+        <input id="attack-reflection-mirror-offset-y" type="range" min="-0.1" max="0.1" step="0.001" value="0" />
+      </div>
+    </div>
+    <p class="hint">伪反射使用飞线、攻击起始点、攻击柱和防护罩四类发光结果，权重可分别调整。球体模式沿球面径向做表面对称，并自动隐藏背向相机的半球反射；平面模式以地面为镜面。镜像强度控制亮度，倒影模糊控制反射的柔化程度；镜像距离越接近镜面/球面透明度越高，超过淡出距离后完全透明。镜面高度调整平面镜像轴，纵向偏移微调落点。</p>
+          </div>
+                  <div class="layers-entry attack-shield-entry">
+        <div class="layers-entry-head">
+                      <label class="layer-toggle" for="attack-shield-visible">
+                        <input id="attack-shield-visible" type="checkbox" checked>
+                        <span>防护罩</span>
+                      </label>
+                    <span class="attack-reference-label">罩子 / 同心圆</span>
+        </div>
+
+                    <div class="attack-curve-heading">
+        <span>罩子</span><span class="attack-reference-label">主体 / 发光</span>
+        </div>
+        <label class="slider-label" for="attack-shield-opacity">
+                      <span>防护罩总透明度</span>
+                      <span id="attack-shield-opacity-value">70%</span>
+                    </label>
+                    <input id="attack-shield-opacity" type="range" min="0" max="1" step="0.01" value="0.7">
+
+                    <div class="attack-curve-heading">
+                      <span>透明度分层</span>
+                      <span class="attack-reference-label">与总透明度相乘</span>
+                    </div>
+                    <label class="slider-label" for="attack-shield-shell-opacity">
+                      <span>外壳透明度</span>
+                      <span id="attack-shield-shell-opacity-value">6%</span>
+                    </label>
+                    <input id="attack-shield-shell-opacity" type="range" min="0" max="1" step="0.01" value="0.06">
+                    <label class="slider-label" for="attack-shield-dome-outline-opacity">
+                      <span>轮廓弧线透明度</span>
+                      <span id="attack-shield-dome-outline-opacity-value">42%</span>
+                    </label>
+                    <input id="attack-shield-dome-outline-opacity" type="range" min="0" max="1" step="0.01" value="0.42">
+                    <label class="slider-label" for="attack-shield-face-opacity">
+                      <span>六边形填充透明度</span>
+                      <span id="attack-shield-face-opacity-value">64%</span>
+                    </label>
+                    <input id="attack-shield-face-opacity" type="range" min="0" max="1" step="0.01" value="0.64">
+                    <label class="slider-label" for="attack-shield-outline-opacity">
+                      <span>六边形描边透明度</span>
+                      <span id="attack-shield-outline-opacity-value">92%</span>
+                    </label>
+                    <input id="attack-shield-outline-opacity" type="range" min="0" max="1" step="0.01" value="0.92">
+                    <label class="slider-label" for="attack-shield-marker-opacity">
+                      <span>中心点透明度</span>
+                      <span id="attack-shield-marker-opacity-value">100%</span>
+                    </label>
+                    <input id="attack-shield-marker-opacity" type="range" min="0" max="1" step="0.01" value="1">
+                    <label class="slider-label" for="attack-shield-sweep-strength">
+                      <span>扫光透明度增强</span>
+                      <span id="attack-shield-sweep-strength-value">1.35×</span>
+                    </label>
+                    <input id="attack-shield-sweep-strength" type="range" min="0" max="4" step="0.05" value="1.35">
+
+                    <label class="slider-label" for="attack-shield-glow">
+                      <span>防护罩发光强度</span>
+                      <span id="attack-shield-glow-value">1.20</span>
+                    </label>
+                    <input id="attack-shield-glow" type="range" min="0" max="3" step="0.05" value="1.2">
+                    <div class="gradient-header">
+                      <span>防护罩颜色 / 透明度</span>
+                      <div class="gradient-header-actions">
+                        <button id="zoom-attack-shield-gradient" type="button" class="zoom-stop">放大</button>
+                        <button id="add-attack-shield-stop" type="button" class="add-stop">+ 添加颜色</button>
+                      </div>
+                    </div>
+                    <div id="attack-shield-gradient-bar" class="gradient-bar">
+                      <div id="attack-shield-gradient-handles" class="gradient-handles"></div>
+                    </div>
+                    <div class="stop-editor">
+                      <input id="attack-shield-selected-color" type="color" value="#165b86" title="防护罩渐变选中颜色">
+                      <input id="attack-shield-selected-position" type="range" min="0" max="1" step="0.01" value="0.52" title="防护罩渐变色标位置">
+                      <span id="attack-shield-selected-position-value" class="stop-position">52%</span>
+                      <button id="attack-shield-delete-stop" type="button" class="delete-stop">删除</button>
+                    </div>
+
+                    <div class="attack-curve-heading">
+                      <span>同心圆</span>
+                      <span class="attack-reference-label">底部扩散</span>
+                    </div>
+                    <div class="layers-entry-head">
+                      <label class="layer-toggle" for="attack-shield-ripple-visible">
+                        <input id="attack-shield-ripple-visible" type="checkbox" checked>
+                        <span>显示同心圆</span>
+                      </label>
+                    </div>
+                    <label class="slider-label" for="attack-shield-ripple-inner-color">
+                      <span>内侧颜色</span>
+                      <input id="attack-shield-ripple-inner-color" type="color" value="#b9f6ff" title="同心圆内侧颜色">
+                    </label>
+                    <label class="slider-label" for="attack-shield-ripple-outer-color">
+                      <span>外侧颜色</span>
+                      <input id="attack-shield-ripple-outer-color" type="color" value="#2b8cff" title="同心圆外缘颜色">
+                    </label>
+                    <label class="slider-label" for="attack-shield-ripple-opacity">
+                      <span>圆透明度</span>
+                      <span id="attack-shield-ripple-opacity-value">85%</span>
+                    </label>
+                    <input id="attack-shield-ripple-opacity" type="range" min="0" max="1" step="0.01" value="0.85">
+                    <label class="slider-label" for="attack-shield-ripple-scale">
+                      <span>扩散范围</span>
+                      <span id="attack-shield-ripple-scale-value">1.60×</span>
+                    </label>
+                    <input id="attack-shield-ripple-scale" type="range" min="0.25" max="3" step="0.05" value="1.6">
+                    <label class="slider-label" for="attack-shield-ripple-speed">
+                      <span>扩散速度</span>
+                      <span id="attack-shield-ripple-speed-value">0.72×</span>
+                    </label>
+                    <input id="attack-shield-ripple-speed" type="range" min="0.05" max="2" step="0.01" value="0.72">
+                    <label class="slider-label" for="attack-shield-ripple-ring-count">
+                      <span>同心圆密度</span>
+                      <span id="attack-shield-ripple-ring-count-value">4</span>
+                    </label>
+                    <input id="attack-shield-ripple-ring-count" type="range" min="1" max="8" step="1" value="4">
+                    <label class="slider-label" for="attack-shield-ripple-band-width">
+                      <span>圆环宽度</span>
+                      <span id="attack-shield-ripple-band-width-value">0.035</span>
+                    </label>
+                    <input id="attack-shield-ripple-band-width" type="range" min="0.004" max="0.12" step="0.002" value="0.035">
+                    <p class="hint">同心圆从防护罩底部圆周开始贴地向外扩散，圆间距已加密；总透明度会与圆透明度相乘。</p>
+
+                    <p class="hint">总透明度控制整个防护罩；外壳、轮廓弧线、六边形填充、六边形描边和中心点分别与总透明度相乘。整体加法混合强度当前固定为 50%。扫光透明度增强只提高扫描带经过时的局部透明度，取值为 0–4×。颜色渐变仍按各区域的明暗/透明度采样。</p>
+                  </div>
+        <div class="layers-entry attack-lines-entry">
+        <div class="layers-entry-head">
+                      <label class="layer-toggle" for="attack-visible">
+                        <input id="attack-visible" type="checkbox" checked>
+                        <span>飞线（含起始点）</span>
+                      </label>
+
+                    <span class="attack-reference-label">曲线 / 流光</span>
+        </div>
+
+                    <label class="slider-label" for="attack-opacity">
+                      <span>飞线透明度</span>
+                      <span id="attack-opacity-value">86%</span>
+                    </label>
+                    <input id="attack-opacity" type="range" min="0" max="1" step="0.01" value="0.86">
+                    <label class="slider-label" for="attack-flow-opacity">
+                      <span>流光透明度</span>
+                      <span id="attack-flow-opacity-value">100%</span>
+                    </label>
+                    <input id="attack-flow-opacity" type="range" min="0" max="1" step="0.01" value="1">
+
+                    <div class="gradient-header">
+                      <span>飞线渐变</span>
+                      <div class="gradient-header-actions">
+                        <button id="zoom-attack-line-gradient" type="button" class="zoom-stop">放大</button>
+                        <button id="add-attack-line-stop" type="button" class="add-stop">+ 添加颜色</button>
+                      </div>
+                    </div>
+                    <div id="attack-line-gradient-bar" class="gradient-bar">
+                      <div id="attack-line-gradient-handles" class="gradient-handles"></div>
+                    </div>
+                    <div class="stop-editor">
+                      <input id="attack-line-selected-color" type="color" value="#ff5c6c" title="飞线渐变选中颜色">
+                      <input id="attack-line-selected-position" type="range" min="0" max="1" step="0.01" value="0" title="飞线渐变色标位置">
+                      <span id="attack-line-selected-position-value" class="stop-position">0%</span>
+                      <button id="attack-line-delete-stop" type="button" class="delete-stop">删除</button>
+                    </div>
+
+                    <div class="gradient-header">
+                      <span>流光渐变</span>
+                      <div class="gradient-header-actions">
+                        <button id="zoom-attack-flow-gradient" type="button" class="zoom-stop">放大</button>
+                        <button id="add-attack-flow-stop" type="button" class="add-stop">+ 添加颜色</button>
+                      </div>
+                    </div>
+                    <div id="attack-flow-gradient-bar" class="gradient-bar">
+                      <div id="attack-flow-gradient-handles" class="gradient-handles"></div>
+                    </div>
+                    <div class="stop-editor">
+                      <input id="attack-flow-selected-color" type="color" value="#ffb36b" title="流光渐变选中颜色">
+                      <input id="attack-flow-selected-position" type="range" min="0" max="1" step="0.01" value="0" title="流光渐变色标位置">
+                      <span id="attack-flow-selected-position-value" class="stop-position">0%</span>
+                      <button id="attack-flow-delete-stop" type="button" class="delete-stop">删除</button>
+                    </div>
+
+                    <label class="slider-label" for="attack-glow">
+                      <span>飞线发光强度</span>
+                      <span id="attack-glow-value">1.20</span>
+                    </label>
+                    <input id="attack-glow" type="range" min="0" max="3" step="0.05" value="1.2">
+                    <label class="slider-label" for="attack-flow-style">
+                      <span>流光样式</span>
+                    </label>
+                    <select id="attack-flow-style" class="halo-type-select">
+                      <option value="0" selected>流星尾焰</option>
+                      <option value="1">多段脉冲</option>
+                      <option value="2">虚线行军</option>
+                      <option value="3">能量波</option>
+                    </select><label class="slider-label" for="attack-speed">
+                      <span>流动速度</span>
+                      <span id="attack-speed-value">0.42×</span>
+                    </label>
+                    <input id="attack-speed" type="range" min="0.05" max="2" step="0.01" value="0.42">
+
+                    <label class="slider-label" for="attack-line-width">
+                      <span>飞线粗细</span>
+                      <span id="attack-line-width-value">0.0024</span>
+                    </label>
+                    <input id="attack-line-width" type="range" min="0.0006" max="0.008" step="0.0001" value="0.0024">
+
+                    <div class="attack-curve-heading">
+                      <span>近端参考</span>
+                      <span id="attack-near-reference" class="attack-reference-label">Seoul · 8.6°</span>
+                    </div>
+                    <label class="slider-label" for="attack-near-arc-height">
+                      <span>弧顶高度</span>
+                      <span id="attack-near-arc-height-value">0.040</span>
+                    </label>
+                    <input id="attack-near-arc-height" type="range" min="0.02" max="0.35" step="0.005" value="0.04">
+                    <label class="slider-label" for="attack-near-takeoff">
+                      <span>起飞角</span>
+                      <span id="attack-near-takeoff-value">65°</span>
+                    </label>
+                    <input id="attack-near-takeoff" type="range" min="0" max="80" step="1" value="65">
+                    <label class="slider-label" for="attack-near-landing">
+                      <span>入罩角</span>
+                      <span id="attack-near-landing-value">55°</span>
+                    </label>
+                    <input id="attack-near-landing" type="range" min="0" max="80" step="1" value="55">
+
+                    <div class="attack-curve-heading">
+                      <span>远端参考</span>
+                      <span id="attack-far-reference" class="attack-reference-label">Sao Paulo · 158.3°</span>
+                    </div>
+                    <label class="slider-label" for="attack-far-arc-height">
+                      <span>弧顶高度</span>
+                      <span id="attack-far-arc-height-value">0.230</span>
+                    </label>
+                    <input id="attack-far-arc-height" type="range" min="0.02" max="0.35" step="0.005" value="0.23">
+                    <label class="slider-label" for="attack-far-takeoff">
+                      <span>起飞角</span>
+                      <span id="attack-far-takeoff-value">55°</span>
+                    </label>
+                    <input id="attack-far-takeoff" type="range" min="0" max="80" step="1" value="55">
+                    <label class="slider-label" for="attack-far-landing">
+                      <span>入罩角</span>
+                      <span id="attack-far-landing-value">45°</span>
+                    </label>
+                    <input id="attack-far-landing" type="range" min="0" max="80" step="1" value="45">
+
+                    <p class="hint">近端和远端参考线可单独调弧高与起止角度，其他城市按球面距离自动平滑插值。发光由攻击图层专用的选择性 Bloom 生成。</p>
+                  </div>
+        <div class="layers-entry attack-origin-entry">
+        <div class="layers-entry-head">
+        <span>攻击起始点</span><span class="attack-reference-label">点位 / 柱子</span>
+        </div>
+        <p class="hint">点位与柱子跟随飞线的显示开关。</p>
+        <div class="attack-curve-heading">
+                      <span>点位 · 扩散圆</span>
+                      <span class="attack-reference-label">圆心 → 外缘</span>
+                    </div>
+                    <label class="slider-label" for="attack-source-ripple-inner-color">
+                      <span>内侧颜色</span>
+                      <input id="attack-source-ripple-inner-color" type="color" value="#ff5c6c" title="扩散圆圆心颜色">
+                    </label>
+                    <label class="slider-label" for="attack-source-ripple-outer-color">
+                      <span>外侧颜色</span>
+                      <input id="attack-source-ripple-outer-color" type="color" value="#ffb36b" title="扩散圆外缘颜色">
+                    </label>
+                    <label class="slider-label" for="attack-source-ripple-opacity">
+                      <span>圆透明度</span>
+                      <span id="attack-source-ripple-opacity-value">90%</span>
+                    </label>
+                    <input id="attack-source-ripple-opacity" type="range" min="0" max="1" step="0.01" value="0.9">
+                    <label class="slider-label" for="attack-source-ripple-scale">
+                      <span>圆大小</span>
+                      <span id="attack-source-ripple-scale-value">1.00×</span>
+                    </label>
+                    <input id="attack-source-ripple-scale" type="range" min="0.25" max="3" step="0.05" value="1">
+
+                    <div class="attack-curve-heading">
+                      <span>柱子 · 攻击次数</span>
+                      <span class="attack-reference-label">高度 = 模拟攻击次数</span>
+                    </div>
+                    <div class="layers-entry-head">
+                      <label class="layer-toggle" for="attack-cylinder-visible">
+                        <input id="attack-cylinder-visible" type="checkbox" checked>
+                        <span>显示攻击次数柱</span>
+                      </label>
+                    </div>
+                    <label class="slider-label" for="attack-cylinder-bottom-color">
+                      <span>柱底颜色</span>
+                      <input id="attack-cylinder-bottom-color" type="color" value="#c0264d" title="攻击柱底部颜色">
+                    </label>
+                    <label class="slider-label" for="attack-cylinder-top-color">
+                      <span>柱顶颜色</span>
+                      <input id="attack-cylinder-top-color" type="color" value="#ffd166" title="攻击柱顶部颜色">
+                    </label>
+                    <label class="slider-label" for="attack-cylinder-opacity">
+                      <span>柱体总透明度</span>
+                      <span id="attack-cylinder-opacity-value">85%</span>
+                    </label>
+                    <input id="attack-cylinder-opacity" type="range" min="0" max="1" step="0.01" value="0.85">
+                    <label class="slider-label" for="attack-cylinder-bottom-opacity">
+                      <span>柱底透明度</span>
+                      <span id="attack-cylinder-bottom-opacity-value">12%</span>
+                    </label>
+                    <input id="attack-cylinder-bottom-opacity" type="range" min="0" max="1" step="0.01" value="0.12">
+                    <label class="slider-label" for="attack-cylinder-top-opacity">
+                      <span>柱顶透明度</span>
+                      <span id="attack-cylinder-top-opacity-value">95%</span>
+                    </label>
+                    <input id="attack-cylinder-top-opacity" type="range" min="0" max="1" step="0.01" value="0.95">
+                    <label class="slider-label" for="attack-cylinder-height">
+                      <span>柱高倍数</span>
+                      <span id="attack-cylinder-height-value">1.00×</span>
+                    </label>
+                    <input id="attack-cylinder-height" type="range" min="0.25" max="3" step="0.05" value="1">
+                    <label class="slider-label" for="attack-cylinder-contrast">
+                      <span>高度对比</span>
+                      <span id="attack-cylinder-contrast-value">1.35</span>
+                    </label>
+                    <input id="attack-cylinder-contrast" type="range" min="0.5" max="2.5" step="0.05" value="1.35">
+                    <label class="slider-label" for="attack-cylinder-radius">
+                      <span>柱体半径</span>
+                      <span id="attack-cylinder-radius-value">0.0032</span>
+                    </label>
+                    <input id="attack-cylinder-radius" type="range" min="0.0008" max="0.008" step="0.0001" value="0.0032">
+                    <label class="slider-label" for="attack-cylinder-glow">
+                      <span>柱体发光强度</span>
+                      <span id="attack-cylinder-glow-value">1.20</span>
+                    </label>
+                    <input id="attack-cylinder-glow" type="range" min="0" max="3" step="0.05" value="1.2">
+                    <p class="hint">攻击次数为模拟数据：美国 4 城、欧洲 5 城最高，其他地区较低。柱高按次数非线性映射，高低差更明显；柱体从底部到顶部同时改变颜色和透明度。</p>
+
+                    </div>
+        </div>
+
+        <div class="layers-submenu hidden" data-layer-content="flight">
+          <div class="layers-entry flight-main-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="flight-visible">
+                <input id="flight-visible" type="checkbox" />
+                <span>显示全球航班历史图层</span>
+              </label>
+              <span class="layers-flow-badge">离线历史样本</span>
+            </div>
+            <p class="panel-desc flight-panel-desc">机场与航班班次全部保存在本地。选择样本日后加载 24 小时计划，可拖动时间轴或自动回放；不是实时航班，也不是实际执飞记录。</p>
+            <label class="slider-label" for="flight-date">
+              <span>本地样本日</span>
+              <span id="flight-date-count">加载中…</span>
+            </label>
+            <select id="flight-date" class="halo-type-select flight-date-select" disabled>
+              <option value="">正在读取本地清单…</option>
+            </select>
+            <p id="flight-status" class="hint">航班数据：准备加载…</p>
+          </div>
+
+          <div class="layers-entry flight-airport-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="flight-airports-visible">
+                <input id="flight-airports-visible" type="checkbox" checked />
+                <span>机场点位</span>
+              </label>
+              <input id="flight-airport-color" type="color" value="#7fe6ff" title="机场点颜色" />
+            </div>
+            <label class="slider-label" for="flight-airport-size">
+              <span>机场点大小</span>
+              <span id="flight-airport-size-value">2.40 px</span>
+            </label>
+            <input id="flight-airport-size" type="range" min="0.8" max="10" step="0.1" value="2.4" />
+            <label class="slider-label" for="flight-airport-opacity">
+              <span>机场点透明度</span>
+              <span id="flight-airport-opacity-value">82%</span>
+            </label>
+            <input id="flight-airport-opacity" type="range" min="0" max="1" step="0.01" value="0.82" />
+            <p class="hint">机场点大小会按该机场当日进出港班次数自动放大。</p>
+          </div>
+
+          <div class="layers-entry flight-airport-pillar-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="flight-airport-pillar-visible">
+                <input id="flight-airport-pillar-visible" type="checkbox" checked />
+                <span>机场光柱</span>
+              </label>
+            </div>
+            <label class="slider-label" for="flight-airport-pillar-height">
+              <span>光柱高度</span>
+              <span id="flight-airport-pillar-height-value">0.050</span>
+            </label>
+            <input id="flight-airport-pillar-height" type="range" min="0.002" max="0.4" step="0.002" value="0.05" />
+            <label class="slider-label" for="flight-airport-pillar-width">
+              <span>光柱粗细</span>
+              <span id="flight-airport-pillar-width-value">0.0100</span>
+            </label>
+            <input id="flight-airport-pillar-width" type="range" min="0.0005" max="0.08" step="0.0005" value="0.01" />
+            <label class="slider-label" for="flight-airport-pillar-opacity">
+              <span>光柱亮度</span>
+              <span id="flight-airport-pillar-opacity-value">35%</span>
+            </label>
+            <input id="flight-airport-pillar-opacity" type="range" min="0" max="1" step="0.01" value="0.35" />
+            <label class="slider-label" for="flight-airport-pillar-softness">
+              <span>光柱柔和度</span>
+              <span id="flight-airport-pillar-softness-value">1.45</span>
+            </label>
+            <input id="flight-airport-pillar-softness" type="range" min="0.15" max="6" step="0.05" value="1.45" />
+            <p class="hint">每个机场升起一根和地面站同款的软光柱（亮芯 + 化开的光晕），高度/粗细会按该机场班次多少自动放大；颜色跟随「机场点颜色」，展开平面地图时自动竖直向上。</p>
+          </div>
+
+          <div class="layers-entry flight-route-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="flight-routes-visible">
+                <input id="flight-routes-visible" type="checkbox" checked />
+                <span>全日航线网络</span>
+              </label>
+              <input id="flight-route-color" type="color" value="#3f8db7" title="航线颜色" />
+            </div>
+            <label class="slider-label" for="flight-route-opacity">
+              <span>静态航线透明度</span>
+              <span id="flight-route-opacity-value">8%</span>
+            </label>
+            <input id="flight-route-opacity" type="range" min="0" max="0.5" step="0.005" value="0.08" />
+            <label class="slider-label" for="flight-route-width">
+              <span>航线宽度</span>
+              <span id="flight-route-width-value">0.00090</span>
+            </label>
+            <input id="flight-route-width" type="range" min="0.00015" max="0.004" step="0.00005" value="0.0009" />
+
+            <div class="attack-curve-heading">
+              <span>活动航班航迹</span>
+              <span class="attack-reference-label">按时间轴显示</span>
+            </div>
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="flight-active-visible">
+                <input id="flight-active-visible" type="checkbox" checked />
+                <span>显示正在飞行的航迹</span>
+              </label>
+              <input id="flight-active-color" type="color" value="#8ff5ff" title="活动航迹颜色" />
+            </div>
+            <label class="slider-label" for="flight-active-opacity">
+              <span>活动航迹透明度</span>
+              <span id="flight-active-opacity-value">92%</span>
+            </label>
+            <input id="flight-active-opacity" type="range" min="0" max="1" step="0.01" value="0.92" />
+            <label class="slider-label" for="flight-trail-minutes">
+              <span>航迹尾迹长度</span>
+              <span id="flight-trail-minutes-value">15 分钟</span>
+            </label>
+            <input id="flight-trail-minutes" type="range" min="1" max="90" step="1" value="15" />
+            <label class="slider-label" for="flight-active-glow">
+              <span>航迹发光强度</span>
+              <span id="flight-active-glow-value">1.10</span>
+            </label>
+            <input id="flight-active-glow" type="range" min="0" max="3" step="0.05" value="1.1" />
+          </div>
+
+          <div class="layers-entry flight-playback-entry">
+            <div class="flight-time-row">
+              <span>回放时间 · UTC</span>
+              <output id="flight-time-value" class="flight-time-value">12:00</output>
+            </div>
+            <input id="flight-time" class="flight-timeline-range" type="range" min="0" max="86400" step="60" value="43200" />
+            <div class="flight-playback-actions">
+              <button id="flight-play" type="button" class="flight-play-button">暂停</button>
+              <button id="flight-reset" type="button" class="flight-reset-button">回到 12:00</button>
+            </div>
+            <label class="slider-label" for="flight-speed">
+              <span>回放速度</span>
+              <span id="flight-speed-value">600×</span>
+            </label>
+            <input id="flight-speed" type="range" min="30" max="3600" step="30" value="600" />
+            <p id="flight-count" class="hint">机场 0 · 航班 0</p>
+            <p class="hint">航线按大圆方向绘制；跨平面接缝的航段会在接缝处断开。未来接入真实历史数据时，可直接替换对应 JSON 文件。</p>
+          </div>
+        </div>
+
+        <div class="layers-submenu hidden" data-layer-content="worldCities">
+          <div class="layers-entry world-population-heatmap-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="world-population-heatmap-visible">
+                <input id="world-population-heatmap-visible" type="checkbox" checked />
+                <span>显示全球人口热力底图</span>
+              </label>
+              <span class="layers-flow-badge">全球栅格</span>
+            </div>
+            <p class="panel-desc">
+              热力底图叠加在城市人口柱下方，使用本地 LandScan Global 2023 全球人口栅格生成的 4096×2048 纹理，不再依赖在线人口服务。
+            </p>
+            <label class="slider-label" for="world-population-heatmap-opacity">
+              <span>总透明度倍数</span>
+              <span id="world-population-heatmap-opacity-value">55%</span>
+            </label>
+            <input id="world-population-heatmap-opacity" type="range" min="0" max="1" step="0.01" value="0.55" />
+            <label class="slider-label" for="world-population-heatmap-intensity">
+              <span>热力亮度强度</span>
+              <span id="world-population-heatmap-intensity-value">1.00×</span>
+            </label>
+            <input id="world-population-heatmap-intensity" type="range" min="0.2" max="3" step="0.05" value="1" />
+            <label class="slider-label" for="world-population-heatmap-glow">
+              <span>热力图发光强度</span>
+              <span id="world-population-heatmap-glow-value">1.10×</span>
+            </label>
+            <input id="world-population-heatmap-glow" type="range" min="0" max="3" step="0.05" value="1.1" />
+            <div class="layers-entry-head world-population-points-head">
+              <label class="layer-toggle" for="world-population-points-visible">
+                <input id="world-population-points-visible" type="checkbox" checked />
+                <span>显示人口密度撒点</span>
+              </label>
+              <span class="layers-flow-badge">密度加权</span>
+            </div>
+            <p class="hint world-population-points-hint">点位按 LandScan 人口密度加权生成，密度越高点位越密集，并随球体展开动画一起转换到平面。</p>
+            <label class="slider-label" for="world-population-points-size">
+              <span>撒点大小</span>
+              <span id="world-population-points-size-value">2.80</span>
+            </label>
+            <input id="world-population-points-size" type="range" min="0" max="4" step="0.05" value="2.8" />
+            <label class="slider-label" for="world-population-points-opacity">
+              <span>撒点透明度</span>
+              <span id="world-population-points-opacity-value">82%</span>
+            </label>
+            <input id="world-population-points-opacity" type="range" min="0" max="1" step="0.01" value="0.82" />
+            <label class="slider-label" for="world-population-points-glow">
+              <span>撒点发光强度</span>
+              <span id="world-population-points-glow-value">1.60×</span>
+            </label>
+            <input id="world-population-points-glow" type="range" min="0" max="3" step="0.05" value="1.6" />
+            <p id="world-population-points-status" class="hint world-population-points-status">人口密度撒点：正在生成点位…</p>
+            <div class="layers-entry-head world-city-hotspots-head">
+              <label class="layer-toggle" for="world-city-hotspots-visible">
+                <input id="world-city-hotspots-visible" type="checkbox" checked />
+                <span>高人口 / 高密度城市标记</span>
+              </label>
+              <span class="layers-flow-badge">城市热点</span>
+            </div>
+            <p class="hint">参考航班机场点样式，标记东京、德里、上海、达卡、圣保罗、开罗、墨西哥城、北京、孟买、首尔、新加坡、拉各斯、金沙萨和纽约。</p>
+            <label class="slider-label" for="world-city-hotspots-size">
+              <span>标记大小</span>
+              <span id="world-city-hotspots-size-value">3.20</span>
+            </label>
+            <input id="world-city-hotspots-size" type="range" min="0.5" max="8" step="0.05" value="3.2" />
+            <label class="slider-label" for="world-city-hotspots-opacity">
+              <span>标记不透明度</span>
+              <span id="world-city-hotspots-opacity-value">90%</span>
+            </label>
+            <input id="world-city-hotspots-opacity" type="range" min="0" max="1" step="0.01" value="0.9" />
+            <div class="layers-entry-head">
+              <label class="slider-label" for="world-city-hotspots-color">
+                <span>标记颜色</span>
+                <input id="world-city-hotspots-color" type="color" value="#7fe6ff" title="高人口城市标记颜色" />
+              </label>
+            </div>
+            <div class="gradient-section">
+              <div class="gradient-header">
+                <span>热力颜色渐变</span>
+                <div class="gradient-header-actions">
+                  <button id="zoom-world-heatmap-gradient" type="button" class="zoom-stop">放大</button>
+                  <button id="add-world-heatmap-stop" type="button" class="add-stop">+ 添加颜色</button>
+                </div>
+              </div>
+              <div id="world-heatmap-gradient-bar" class="gradient-bar">
+                <div id="world-heatmap-gradient-handles" class="gradient-handles"></div>
+              </div>
+              <div class="stop-editor">
+                <input id="world-heatmap-selected-color" type="color" value="#1646a8" title="热力渐变选中颜色" />
+                <input id="world-heatmap-selected-position" type="range" min="0" max="1" step="0.01" value="0" title="热力渐变色标位置" />
+                <span id="world-heatmap-selected-position-value" class="stop-position">0%</span>
+                <button id="world-heatmap-delete-stop" type="button" class="delete-stop">删除</button>
+              </div>
+            </div>
+            <div class="gradient-section world-heatmap-alpha-section">
+              <div class="gradient-header">
+                <span>密度 → 透明度渐变</span>
+                <div class="gradient-header-actions">
+                  <button id="world-heatmap-alpha-add-stop" type="button" class="add-stop">+ 添加节点</button>
+                </div>
+              </div>
+              <div id="world-heatmap-alpha-bar" class="gradient-bar world-heatmap-alpha-bar">
+                <div id="world-heatmap-alpha-handles" class="gradient-handles"></div>
+              </div>
+              <div class="world-heatmap-alpha-editor">
+                <label for="world-heatmap-alpha-selected-position">密度位置</label>
+                <input id="world-heatmap-alpha-selected-position" type="range" min="0" max="1" step="0.01" value="0" />
+                <span id="world-heatmap-alpha-selected-position-value" class="stop-position">0%</span>
+                <label for="world-heatmap-alpha-selected-opacity">节点透明度</label>
+                <input id="world-heatmap-alpha-selected-opacity" type="range" min="0" max="1" step="0.01" value="0" />
+                <span id="world-heatmap-alpha-selected-opacity-value" class="stop-position">0%</span>
+                <button id="world-heatmap-alpha-delete-stop" type="button" class="delete-stop">删除节点</button>
+              </div>
+              <p class="hint">低密度到高密度依次采样透明度；总透明度倍数会再乘到整条渐变上。</p>
+            </div>
+            <button id="world-population-heatmap-reload" type="button" class="layers-refresh">重新加载本地人口纹理</button>
+            <p id="world-population-heatmap-status" class="hint">全球人口热力：本地人口纹理准备加载…</p>
+          </div>
+          <div class="layers-entry world-city-population-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="world-city-population-visible">
+                <input id="world-city-population-visible" type="checkbox" checked />
+                <span>显示世界主要城市人口柱</span>
+              </label>
+              <span class="layers-flow-badge">人口</span>
+            </div>
+            <p class="panel-desc">
+              世界主要城市按约 2025 年城市集聚区人口绘制柱形图，柱高由人口数量映射；球体和平面模式均支持。
+            </p>
+            <label class="slider-label" for="world-city-population-opacity">
+              <span>柱体透明度</span>
+              <span id="world-city-population-opacity-value">86%</span>
+            </label>
+            <input id="world-city-population-opacity" type="range" min="0" max="1" step="0.01" value="0.86" />
+            <label class="slider-label" for="world-city-population-height">
+              <span>柱高倍数</span>
+              <span id="world-city-population-height-value">1.00×</span>
+            </label>
+            <input id="world-city-population-height" type="range" min="0.2" max="3" step="0.05" value="1" />
+            <label class="slider-label" for="world-city-population-radius">
+              <span>柱体半径</span>
+              <span id="world-city-population-radius-value">0.0032</span>
+            </label>
+            <input id="world-city-population-radius" type="range" min="0.001" max="0.008" step="0.0001" value="0.0032" />
+            <label class="slider-label" for="world-city-population-glow">
+              <span>柱体发光强度</span>
+              <span id="world-city-population-glow-value">1.20×</span>
+            </label>
+            <input id="world-city-population-glow" type="range" min="0" max="3" step="0.05" value="1.2" />
+            <div class="attack-curve-heading">
+              <span>人口颜色映射</span>
+              <span class="attack-reference-label">低 → 高</span>
+            </div>
+            <div class="layers-entry-head">
+              <label class="slider-label" for="world-city-population-low-color">
+                <span>低人口颜色</span>
+                <input id="world-city-population-low-color" type="color" value="#2d6dff" title="低人口城市柱颜色" />
+              </label>
+              <label class="slider-label" for="world-city-population-high-color">
+                <span>高人口颜色</span>
+                <input id="world-city-population-high-color" type="color" value="#ffb347" title="高人口城市柱颜色" />
+              </label>
+            </div>
+            <p id="world-city-population-status" class="hint">世界城市人口：65 个城市 · 高度按人口数量映射</p>
+          </div>
+        </div>
+
+    <div class="layers-submenu hidden" data-layer-content="earthquake">
+      <div class="layers-entry earthquake-main-entry">
+        <div class="layers-entry-head">
+          <label class="layer-toggle" for="earthquake-visible">
+            <input id="earthquake-visible" type="checkbox" checked />
+            <span>显示全球地震</span>
+          </label>
+          <span class="layers-flow-badge">过去 30 天 M2.5+</span>
+        </div>
+        <p class="panel-desc earthquake-panel-desc">点位置是震中，点越大震级越高；每个点是一枚「中心实心圆 + 外圈细描边环」的标记，颜色表示震源深度（浅源暖红 / 中源橙 / 深源冷蓝），环与圆心之间持续向外扩散波圈，最近 24 小时的余震波圈更快更亮。数据是 USGS 地震目录的本地快照，页面运行时不联网。下面的「时间轴」默认按时间演进：拖进度条或点「播放」，就能看这 30 天的地震一条条冒出来；停在最新时刻，就是上面这种全量摊开的样子。</p>
+        <p id="earthquake-status" class="hint">地震数据：准备加载…</p>
+        <div class="color-actions">
+          <button id="earthquake-reload" type="button">重新读取本地数据</button>
+          <button id="earthquake-reset" type="button">恢复默认</button>
+        </div>
+      </div>
+
+      <div class="layers-entry earthquake-filter-entry">
+        <div class="layers-entry-head">
+          <span>震级与形态</span>
+        </div>
+        <label class="slider-label" for="earthquake-min-magnitude">
+          <span>最低震级</span>
+          <span id="earthquake-min-magnitude-value">M4.0</span>
+        </label>
+        <input id="earthquake-min-magnitude" type="range" min="2.5" max="7.5" step="0.1" value="4" />
+        <label class="slider-label" for="earthquake-max-count">
+          <span>最多显示</span>
+          <span id="earthquake-max-count-value">600 条</span>
+        </label>
+        <input id="earthquake-max-count" type="range" min="100" max="2000" step="50" value="600" />
+        <label class="slider-label" for="earthquake-point-size">
+          <span>点大小</span>
+          <span id="earthquake-point-size-value">1.00×</span>
+        </label>
+        <input id="earthquake-point-size" type="range" min="0.4" max="3" step="0.05" value="1" />
+        <label class="slider-label" for="earthquake-pulse-speed">
+          <span>波圈速度</span>
+          <span id="earthquake-pulse-speed-value">0.55</span>
+        </label>
+        <input id="earthquake-pulse-speed" type="range" min="0" max="3" step="0.05" value="0.55" />
+        <label class="slider-label" for="earthquake-opacity">
+          <span>亮度</span>
+          <span id="earthquake-opacity-value">85%</span>
+        </label>
+        <input id="earthquake-opacity" type="range" min="0" max="1" step="0.01" value="0.85" />
+        <label class="slider-label" for="earthquake-glow">
+          <span>光晕强度</span>
+          <span id="earthquake-glow-value">1.00</span>
+        </label>
+        <input id="earthquake-glow" type="range" min="0" max="3" step="0.05" value="1" />
+      </div>
+
+      <div class="layers-entry earthquake-time-entry">
+        <div class="layers-entry-head">
+          <span>时间轴</span>
+          <span id="earthquake-time-count" class="hint">—</span>
+        </div>
+        <label class="layer-toggle" for="earthquake-time-axis">
+          <input id="earthquake-time-axis" type="checkbox" checked />
+          <span>按时间演进</span>
+        </label>
+        <div class="flight-time-row">
+          <span>播放时刻 · UTC</span>
+          <output id="earthquake-time-value" class="flight-time-value">—</output>
+        </div>
+        <input id="earthquake-time" class="flight-timeline-range" type="range" min="0" max="1000" step="1" value="1000" />
+        <div class="flight-playback-actions">
+          <button id="earthquake-time-play" type="button" class="flight-play-button">播放</button>
+          <button id="earthquake-time-latest" type="button" class="flight-reset-button">回到最新</button>
+        </div>
+        <label class="slider-label" for="earthquake-time-speed">
+          <span>播放速度</span>
+          <span id="earthquake-time-speed-value">2.0 天/秒</span>
+        </label>
+        <input id="earthquake-time-speed" type="range" min="0.5" max="10" step="0.1" value="2" />
+        <label class="slider-label" for="earthquake-time-fresh">
+          <span>新震高亮</span>
+          <span id="earthquake-time-fresh-value">24 小时</span>
+        </label>
+        <input id="earthquake-time-fresh" type="range" min="1" max="240" step="1" value="24" />
+        <label class="slider-label" for="earthquake-time-tail">
+          <span>拖尾窗口</span>
+          <span id="earthquake-time-tail-value">最近 7 天</span>
+        </label>
+        <input id="earthquake-time-tail" type="range" min="0" max="30" step="0.5" value="7" />
+        <p class="hint">播放头走到哪一天，就只显示它「最近 N 天」（拖尾窗口）里发生的地震：老地震会自己退场，画面始终是一条跟着时间走的震带；调到 0 就全都留着，30 天的地震会一直堆在地球上。每个点刚出现时会闪一下、炸开一圈冲击波，之后按「新震高亮」的小时数慢慢暗下去。关掉开关就回到静态全量（也恢复「最多显示」的截断）。</p>
+      </div>
+
+      <div class="layers-entry earthquake-color-entry">
+        <div class="layers-entry-head">
+          <span>震源深度配色</span>
+        </div>
+        <div class="earthquake-color-row">
+          <label for="earthquake-color-shallow">浅源 ≤70 km</label>
+          <input id="earthquake-color-shallow" type="color" value="#ff7b87" title="浅源地震颜色" />
+        </div>
+        <div class="earthquake-color-row">
+          <label for="earthquake-color-mid">中源 70–300 km</label>
+          <input id="earthquake-color-mid" type="color" value="#ffb36b" title="中源地震颜色" />
+        </div>
+        <div class="earthquake-color-row">
+          <label for="earthquake-color-deep">深源 &gt;300 km</label>
+          <input id="earthquake-color-deep" type="color" value="#8ec7ff" title="深源地震颜色" />
+        </div>
+        <p class="hint">颜色按每个点的深度在三种颜色之间平滑过渡，不是硬分段。</p>
+      </div>
+    </div>
+
+    <div class="layers-submenu hidden" data-layer-content="typhoon">
+      <div class="layers-entry typhoon-main-entry">
+        <div class="layers-entry-head">
+          <label class="layer-toggle" for="typhoon-visible">
+            <input id="typhoon-visible" type="checkbox" checked />
+            <span>显示台风 / 气旋路径</span>
+          </label>
+          <span class="layers-flow-badge">近 3 年最佳路径</span>
+        </div>
+        <p class="panel-desc typhoon-panel-desc">每条线是一个热带气旋的一生路径，颜色按当时的风速分档：热带风暴偏青、一级到二级黄、三级以上橙红。线末端最亮的那团是它最后一次被记录的位置，图标里是旋转的螺旋云臂和台风眼，南半球自动反向旋转。默认打开「聚焦系统」，只画 2016 年的超强台风<b>莫兰蒂</b>（MERANTI）：时间轴播的就是它 9 月 8 日生成、15 日凌晨登陆厦门、17 日消散的全过程，同时给出后续预报轨迹和 34/50/64 kt 三层风圈。关掉聚焦就回到 IBTrACS 近三年的全部系统。数据是本地快照，页面运行时不联网。</p>
+        <p id="typhoon-status" class="hint">台风数据：准备加载…</p>
+        <div class="color-actions">
+          <button id="typhoon-reload" type="button">重新读取本地数据</button>
+          <button id="typhoon-reset" type="button">恢复默认</button>
+        </div>
+      </div>
+
+      <div class="layers-entry typhoon-focus-entry">
+        <div class="layers-entry-head">
+          <span>聚焦系统</span>
+          <span id="typhoon-focus-state" class="hint">—</span>
+        </div>
+        <label class="layer-toggle" for="typhoon-focus">
+          <input id="typhoon-focus" type="checkbox" checked />
+          <span>只看这一个系统</span>
+        </label>
+        <p id="typhoon-focus-info" class="hint">莫兰蒂 MERANTI · 西北太平洋 · 2016-09-08 → 09-17 · 峰值 170 kt / 895 hPa</p>
+        <div class="flight-playback-actions">
+          <button id="typhoon-focus-aim" type="button" class="flight-reset-button">定位到台风</button>
+        </div>
+        <label class="layer-toggle" for="typhoon-forecast">
+          <input id="typhoon-forecast" type="checkbox" checked />
+          <span>预报轨迹</span>
+        </label>
+        <label class="slider-label" for="typhoon-forecast-opacity">
+          <span>预报亮度</span>
+          <span id="typhoon-forecast-opacity-value">0.55</span>
+        </label>
+        <input id="typhoon-forecast-opacity" type="range" min="0" max="1" step="0.05" value="0.55" />
+        <label class="layer-toggle" for="typhoon-wind-radii">
+          <input id="typhoon-wind-radii" type="checkbox" checked />
+          <span>影响范围（风圈）</span>
+        </label>
+        <label class="slider-label" for="typhoon-wind-radii-opacity">
+          <span>风圈亮度</span>
+          <span id="typhoon-wind-radii-opacity-value">0.45</span>
+        </label>
+        <input id="typhoon-wind-radii-opacity" type="range" min="0" max="1" step="0.05" value="0.45" />
+        <label class="slider-label" for="typhoon-wind-radii-scale">
+          <span>风圈放大</span>
+          <span id="typhoon-wind-radii-scale-value">1.6×</span>
+        </label>
+        <input id="typhoon-wind-radii-scale" type="range" min="1" max="6" step="0.2" value="1.6" />
+        <p class="hint">预报轨迹画的是播放头之后的那段路径（虚线 + 越远越宽的锥）。IBTrACS 只有最佳路径、没有当年的预报存档，所以这里按最佳路径前推作示意，不是历史预报原文。风圈用 IBTrACS 的四象限 USA_R34 / R50 / R64 半径，三层对应七级、十级、十二级风。</p>
+      </div>
+
+      <div class="layers-entry typhoon-time-entry">
+        <div class="layers-entry-head">
+          <span>时间轴</span>
+          <span id="typhoon-time-count" class="hint typhoon-time-count">—</span>
+        </div>
+        <label class="layer-toggle" for="typhoon-time-axis">
+          <input id="typhoon-time-axis" type="checkbox" checked />
+          <span>按时间演进</span>
+        </label>
+        <div class="flight-time-row">
+          <span>播放时刻 · UTC</span>
+          <output id="typhoon-time-value" class="flight-time-value">—</output>
+        </div>
+        <input id="typhoon-time" class="flight-timeline-range" type="range" min="0" max="1000" step="1" value="1000" />
+        <div class="flight-playback-actions">
+          <button id="typhoon-time-play" type="button" class="flight-play-button">播放</button>
+          <button id="typhoon-time-latest" type="button" class="flight-reset-button">回到最新</button>
+        </div>
+        <label class="slider-label" for="typhoon-time-speed">
+          <span>播放速度</span>
+          <span id="typhoon-time-speed-value">30 天/秒</span>
+        </label>
+        <input id="typhoon-time-speed" type="range" min="2" max="180" step="1" value="30" />
+        <label class="slider-label" for="typhoon-time-tail">
+          <span>历史保留</span>
+          <span id="typhoon-time-tail-value">120 天</span>
+        </label>
+        <input id="typhoon-time-tail" type="range" min="3" max="240" step="1" value="120" />
+        <p class="hint">播放头走到哪儿，台风就长到哪儿：轨迹按时刻生长，图标沿路径移动，过去的系统在「历史保留」天之后淡出。关掉开关就回到静态摊开的样子（也恢复「最多显示」的截断）。<b>聚焦模式</b>下时间轴换成本系统的一生（莫兰蒂是 2016-09-08 → 09-17，约 9 天），「播放速度」也会切成适合几天的慢速档，「历史保留」不生效（不做淡出）。</p>
+      </div>
+
+      <div class="layers-entry typhoon-filter-entry">
+        <div class="layers-entry-head">
+          <span>范围与形态</span>
+        </div>
+        <label class="slider-label" for="typhoon-max-storms">
+          <span>最多显示</span>
+          <span id="typhoon-max-storms-value">36 个</span>
+        </label>
+        <input id="typhoon-max-storms" type="range" min="4" max="120" step="2" value="36" />
+        <p class="hint">按「结束时间最新」截断。时间轴打开时这一项不生效——那时靠「历史保留」控制同屏数量，否则拖到早期一个系统都不会剩。</p>
+        <label class="slider-label" for="typhoon-min-wind">
+          <span>最低强度</span>
+          <span id="typhoon-min-wind-value">34 kt</span>
+        </label>
+        <input id="typhoon-min-wind" type="range" min="34" max="140" step="2" value="34" />
+        <label class="slider-label" for="typhoon-line-width">
+          <span>路径宽度</span>
+          <span id="typhoon-line-width-value">0.0055</span>
+        </label>
+        <input id="typhoon-line-width" type="range" min="0.0008" max="0.02" step="0.0002" value="0.0055" />
+        <label class="slider-label" for="typhoon-opacity">
+          <span>亮度</span>
+          <span id="typhoon-opacity-value">90%</span>
+        </label>
+        <input id="typhoon-opacity" type="range" min="0" max="1" step="0.01" value="0.9" />
+        <label class="slider-label" for="typhoon-flow-speed">
+          <span>路径流光速度</span>
+          <span id="typhoon-flow-speed-value">0.50</span>
+        </label>
+        <input id="typhoon-flow-speed" type="range" min="0" max="2" step="0.05" value="0.5" />
+        <label class="slider-label" for="typhoon-marker-size">
+          <span>气旋图标大小</span>
+          <span id="typhoon-marker-size-value">1.00×</span>
+        </label>
+        <input id="typhoon-marker-size" type="range" min="0.4" max="3" step="0.05" value="1" />
+        <label class="slider-label" for="typhoon-spin-speed">
+          <span>气旋旋转速度</span>
+          <span id="typhoon-spin-speed-value">1.20</span>
+        </label>
+        <input id="typhoon-spin-speed" type="range" min="0" max="4" step="0.05" value="1.2" />
+      </div>
+
+      <div class="layers-entry typhoon-color-entry">
+        <div class="layers-entry-head">
+          <span>强度配色</span>
+        </div>
+        <div class="layer-color-row">
+          <label for="typhoon-color-weak">弱 · 热带风暴 34 kt</label>
+          <input id="typhoon-color-weak" type="color" value="#74e0ff" title="热带风暴级颜色" />
+        </div>
+        <div class="layer-color-row">
+          <label for="typhoon-color-mid">中 · 一级到二级 64–95 kt</label>
+          <input id="typhoon-color-mid" type="color" value="#ffd166" title="一到二级颜色" />
+        </div>
+        <div class="layer-color-row">
+          <label for="typhoon-color-strong">强 · 三级以上 ≥96 kt</label>
+          <input id="typhoon-color-strong" type="color" value="#ff5b7f" title="三级以上颜色" />
+        </div>
+        <p class="hint">颜色按每个路径点的风速在三种颜色之间平滑过渡，140 kt 以上取最右色。</p>
+      </div>
+    </div>
+
+        <div class="layers-submenu hidden" data-layer-content="satellites">
+          <div class="layers-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="satellite-visible">
+                <input id="satellite-visible" type="checkbox" checked />
+                <span>显示千帆卫星</span>
+              </label>
+              <span class="layers-flow-badge">真实 TLE</span>
+            </div>
+            <p class="panel-desc">
+              使用 CelesTrak 公开的千帆（Qianfan / G60）两行轨道根数快照，逐颗按开普勒方程实时推进，不再使用模拟星座。当前快照 238 颗，其中 197 颗是约 1,076 km 的近极轨主网（89° 倾角），画面上只显示这部分；另有 41 颗早期试验星分布在 800–1,050 km，数据完整保留但默认不画（模块常量 `MAIN_SHELL_MIN_ALTITUDE_KM` 控制）。数据完全离线，不发起任何外部请求。
+            </p>
+            <p class="panel-desc">
+              地面站为 12 个全球大城市构成的<strong>演示站点</strong>，不是千帆真实信关站——千帆的站点清单与精确坐标未公开，因此这里只用来表示地面接入点，地面链路数量按站点与卫星的仰角关系计算。
+            </p>
+
+            <label class="layer-toggle" for="satellite-orbit-planes">
+              <input id="satellite-orbit-planes" type="checkbox" checked />
+              <span>显示轨道面</span>
+            </label>
+
+            <label class="slider-label" for="satellite-orbit-opacity">
+              <span>轨道面透明度</span>
+              <span id="satellite-orbit-opacity-value">20%</span>
+            </label>
+            <input id="satellite-orbit-opacity" type="range" min="0" max="1" step="0.01" value="0.2" />
+
+            <p class="hint">卫星已对齐到本面（各面按平均 RAAN/倾角绘制），所以每颗都落在白圈上；真实 TLE 面内散度最大 1.7°。</p>
+
+            <label class="layer-toggle" for="satellite-ground-links">
+              <input id="satellite-ground-links" type="checkbox" checked />
+              <span>显示地面通信链路</span>
+            </label>
+            <label class="layer-toggle" for="satellite-station-triangle">
+              <input id="satellite-station-triangle" type="checkbox" checked />
+              <span>地面站三角面</span>
+            </label>
+            <label class="slider-label" for="satellite-triangle-opacity">
+              <span>三角面透明度</span>
+              <span id="satellite-triangle-opacity-value">18%</span>
+            </label>
+            <input id="satellite-triangle-opacity" type="range" min="0" max="0.8" step="0.01" value="0.18" />
+            <p class="hint">把「地面站 + 它最近的两颗卫星」这三点、三条链路围成的面填成半透明；三条边都是直边（站到卫星、卫星到卫星都是两点直连的直线），地面链路关掉时一起隐藏；「星间链路弯曲度」只影响星间连线，不再影响这个面。</p>
+            <label class="layer-toggle" for="satellite-inter-links">
+              <input id="satellite-inter-links" type="checkbox" checked />
+              <span>显示星间链路</span>
+            </label>
+            <label class="layer-toggle" for="satellite-station-sprite">
+              <input id="satellite-station-sprite" type="checkbox" checked />
+              <span>地面站动画</span>
+            </label>
+            <p class="hint">
+              地面站动画读 tex/ground-station 下的序列帧雪碧图，颜色跟随「地面站颜色」；调成纯白即可显示素材原色。素材缺失时自动回落到圆点。
+            </p>
+
+            <label class="layer-toggle" for="satellite-station-pillar">
+              <input id="satellite-station-pillar" type="checkbox" checked />
+              <span>地面站光柱</span>
+            </label>
+            <label class="slider-label" for="satellite-pillar-height">
+              <span>光柱高度</span>
+              <span id="satellite-pillar-height-value">0.080</span>
+            </label>
+            <input id="satellite-pillar-height" type="range" min="0.005" max="0.3" step="0.005" value="0.08" />
+            <label class="slider-label" for="satellite-pillar-width">
+              <span>光柱粗细</span>
+              <span id="satellite-pillar-width-value">0.012</span>
+            </label>
+            <input id="satellite-pillar-width" type="range" min="0.002" max="0.05" step="0.001" value="0.012" />
+            <label class="slider-label" for="satellite-pillar-opacity">
+              <span>光柱亮度</span>
+              <span id="satellite-pillar-opacity-value">40%</span>
+            </label>
+            <input id="satellite-pillar-opacity" type="range" min="0" max="1" step="0.01" value="0.4" />
+            <label class="slider-label" for="satellite-pillar-softness">
+              <span>光柱柔和度</span>
+              <span id="satellite-pillar-softness-value">1.45</span>
+            </label>
+            <input id="satellite-pillar-softness" type="range" min="0" max="3.5" step="0.05" value="1.45" />
+            <div class="light-color-row">
+              <label for="satellite-pillar-grad-low">光柱渐变 · 淡部色</label>
+              <input id="satellite-pillar-grad-low" type="color" value="#ffd166" />
+            </div>
+            <div class="light-color-row">
+              <label for="satellite-pillar-grad-high">光柱渐变 · 亮部色</label>
+              <input id="satellite-pillar-grad-high" type="color" value="#ffd166" />
+            </div>
+            <label class="slider-label" for="satellite-pillar-grad-pos">
+              <span>光柱渐变位置</span>
+              <span id="satellite-pillar-grad-pos-value">0.50</span>
+            </label>
+            <input id="satellite-pillar-grad-pos" type="range" min="0.05" max="0.95" step="0.01" value="0.5" />
+            <p class="hint">渐变按**透明度/明度**映射：越淡（越透明）的地方用「淡部色」，越亮（越实）的地方用「亮部色」，「渐变位置」是两种颜色切换的临界点。两个色块相同 = 纯色，观感和原来一致。</p>
+            <p class="hint">每个地面站从地表升起一根软边光柱：下粗上细，底端亮芯、越往上越淡；轮廓按视线夹角化开，不会画成实体圆锥。「柔和度」越大边缘越早散开（越小越接近实体，0 = 最硬、只有亮芯），颜色跟随「地面站颜色」，展开平面地图时自动竖直向上。</p>
+            <label class="slider-label" for="satellite-opacity">
+              <span>卫星模型透明度</span>
+              <span id="satellite-opacity-value">88%</span>
+            </label>
+            <input id="satellite-opacity" type="range" min="0" max="1" step="0.01" value="0.88" />
+
+            <label class="slider-label" for="satellite-line-opacity">
+              <span>链路透明度</span>
+              <span id="satellite-line-opacity-value">52%</span>
+            </label>
+            <input id="satellite-line-opacity" type="range" min="0" max="1" step="0.01" value="0.52" />
+
+            <label class="slider-label" for="satellite-point-size">
+              <span>卫星模型大小</span>
+              <span id="satellite-point-size-value">2.40</span>
+            </label>
+            <input id="satellite-point-size" type="range" min="0.5" max="10" step="0.05" value="2.4" />
+
+            <label class="slider-label" for="satellite-station-size">
+              <span>地面站动画大小</span>
+              <span id="satellite-station-size-value">0.20</span>
+            </label>
+            <input id="satellite-station-size" type="range" min="0.02" max="0.6" step="0.01" value="0.2" />
+
+            <label class="slider-label" for="satellite-station-glow">
+              <span>地面站发光强度</span>
+              <span id="satellite-station-glow-value">1.25</span>
+            </label>
+            <input id="satellite-station-glow" type="range" min="0.2" max="4" step="0.05" value="1.25" />
+
+            <label class="slider-label" for="satellite-station-alpha-boost">
+              <span>淡部提亮</span>
+              <span id="satellite-station-alpha-boost-value">1.00</span>
+            </label>
+            <input id="satellite-station-alpha-boost" type="range" min="0.1" max="2" step="0.05" value="1" />
+            <p class="hint">1.00 = 完全按素材原 alpha 显示，和 AE 里看到的一致；小于 1 会把低透明度区域抬亮（层次会变平），大于 1 会压暗淡部。</p>
+
+            <label class="slider-label" for="satellite-station-speed">
+              <span>地面站动画速度</span>
+              <span id="satellite-station-speed-value">1.00×</span>
+            </label>
+            <input id="satellite-station-speed" type="range" min="0.2" max="3" step="0.05" value="1" />
+            <p class="hint">1.00× = 按素材原速（24 fps）播放；调小会放慢，两层同时生效。</p>
+
+            <label class="slider-label" for="satellite-min-elevation">
+              <span>最低通信仰角</span>
+              <span id="satellite-min-elevation-value">10°</span>
+            </label>
+            <input id="satellite-min-elevation" type="range" min="0" max="60" step="1" value="10" />
+
+            <label class="slider-label" for="satellite-max-ground-links">
+              <span>每个地面站连接数</span>
+              <span id="satellite-max-ground-links-value">2</span>
+            </label>
+            <input id="satellite-max-ground-links" type="range" min="1" max="6" step="1" value="2" />
+
+            <label class="slider-label" for="satellite-link-range">
+              <span>星间最大连接距离</span>
+              <span id="satellite-link-range-value">2600 km</span>
+            </label>
+            <input id="satellite-link-range" type="range" min="300" max="6000" step="100" value="2600" />
+
+            <label class="slider-label" for="satellite-link-curve">
+              <span>星间链路弯曲度</span>
+              <span id="satellite-link-curve-value">1.00×</span>
+            </label>
+            <input id="satellite-link-curve" type="range" min="0" max="3" step="0.05" value="1" />
+            <p class="hint">1 = 沿卫星所在球面连线（球面最短路径），0 = 两点直连，大于 1 会鼓出球面。</p>
+
+            <label class="layer-toggle" for="satellite-uniform-height">
+              <input id="satellite-uniform-height" type="checkbox" checked />
+              <span>统一轨道高度</span>
+            </label>
+            <p class="hint">勾选后所有卫星与轨道面线圈都锁在主网壳同一球面上（各面高度原本差 0–0.5 km），链路弧线也落在这一层。</p>
+
+            <label class="slider-label" for="satellite-time-scale">
+              <span>轨道时间倍率</span>
+              <span id="satellite-time-scale-value">12.0×</span>
+            </label>
+            <input id="satellite-time-scale" type="range" min="0" max="300" step="1" value="12" />
+
+            <div class="layers-entry-head">
+              <label class="slider-label" for="satellite-color">
+                <span>卫星颜色</span>
+                <input id="satellite-color" type="color" value="#7fe8ff" />
+              </label>
+              <label class="slider-label" for="satellite-station-color">
+                <span>地面站颜色</span>
+                <input id="satellite-station-color" type="color" value="#ffd166" />
+              </label>
+            </div>
+            <div class="light-color-row">
+              <label for="satellite-station-grad-low">地面站渐变 · 淡部色</label>
+              <input id="satellite-station-grad-low" type="color" value="#ffd166" />
+            </div>
+            <div class="light-color-row">
+              <label for="satellite-station-grad-high">地面站渐变 · 亮部色</label>
+              <input id="satellite-station-grad-high" type="color" value="#ffd166" />
+            </div>
+            <label class="slider-label" for="satellite-station-grad-pos">
+              <span>地面站渐变位置</span>
+              <span id="satellite-station-grad-pos-value">0.50</span>
+            </label>
+            <input id="satellite-station-grad-pos" type="range" min="0.05" max="0.95" step="0.01" value="0.5" />
+            <div class="light-color-row">
+              <label for="satellite-line-color">星间链路颜色</label>
+              <input id="satellite-line-color" type="color" value="#58d7ff" />
+            </div>
+            <div class="light-color-row">
+              <label for="satellite-ground-line-color">地面链路颜色</label>
+              <input id="satellite-ground-line-color" type="color" value="#58d7ff" />
+            </div>
+            <div class="light-color-row">
+              <label for="satellite-orbit-color">轨道面颜色</label>
+              <input id="satellite-orbit-color" type="color" value="#7fe8ff" />
+            </div>
+
+            <p class="hint">卫星使用带贴图的三维示意模型，不代表千帆真实工程外形；模型大小经过视觉放大，支持球体与平面同步展开。</p>
+            <p id="satellite-status" class="hint">千帆卫星：准备中…</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="layers-submenu hidden" data-layer-content="flow">
+        <div class="layers-entry flow-main-entry">
+          <div class="layers-entry-head">
+            <label class="layer-toggle" for="wind-flow-visible">
+              <input id="wind-flow-visible" type="checkbox" checked />
+              <span>显示风场 / 洋流粒子</span>
+            </label>
+            <span class="layers-flow-badge">Open-Meteo 网格</span>
+          </div>
+          <p class="panel-desc flow-panel-desc">近地面 10 米风场与表层洋流按 6° 经纬网格取回，粒子沿流线滑动：流线越长、跑得越快，说明那一带的风 / 流越强。数据是 Open-Meteo 的模式场（不是观测站实测），用来看方向与强弱趋势；海洋格点上的洋流来自海洋模式，陆地上没有洋流。</p>
+
+          <label class="layer-toggle" for="flow-show-wind">
+            <input id="flow-show-wind" type="checkbox" checked />
+            <span>风场粒子</span>
+          </label>
+          <label class="layer-toggle" for="flow-show-current">
+            <input id="flow-show-current" type="checkbox" checked />
+            <span>洋流粒子</span>
+          </label>
+
+          <label class="slider-label" for="wind-flow-opacity">
+            <span>透明度</span>
+            <span id="wind-flow-opacity-value">80%</span>
+          </label>
+          <input id="wind-flow-opacity" type="range" min="0" max="1" step="0.01" value="0.8" />
+          <label class="slider-label" for="flow-speed">
+            <span>流动速度</span>
+            <span id="flow-speed-value">1.00×</span>
+          </label>
+          <input id="flow-speed" type="range" min="0" max="4" step="0.05" value="1" />
+          <label class="slider-label" for="flow-width">
+            <span>线条粗细</span>
+            <span id="flow-width-value">1.00×</span>
+          </label>
+          <input id="flow-width" type="range" min="0.2" max="3" step="0.05" value="1" />
+          <label class="slider-label" for="flow-dashes">
+            <span>拖尾节数</span>
+            <span id="flow-dashes-value">2.4</span>
+          </label>
+          <input id="flow-dashes" type="range" min="0.4" max="6" step="0.1" value="2.4" />
+
+          <div class="quality-row">
+            <span>流线数量</span>
+            <div class="quality-buttons" role="group" aria-label="流线密度">
+              <button id="flow-density-sparse" type="button" data-flow-density="sparse">稀疏</button>
+              <button id="flow-density-normal" type="button" class="active" data-flow-density="normal">标准</button>
+              <button id="flow-density-dense" type="button" data-flow-density="dense">密集</button>
+            </div>
+          </div>
+
+          <div class="light-color-row">
+            <label for="flow-wind-color">风场颜色</label>
+            <input id="flow-wind-color" type="color" value="#6fd7ff" />
+          </div>
+          <div class="light-color-row">
+            <label for="flow-current-color">洋流颜色</label>
+            <input id="flow-current-color" type="color" value="#2f8bff" />
+          </div>
+
+          <p id="wind-flow-status" class="hint">风场 / 洋流：准备加载…</p>
+          <p class="hint">数据：Open-Meteo 风场与海洋预报（CC BY 4.0）· 页面运行时不联网。</p>
+        </div>
+      </div>
+
+      <div class="layers-submenu hidden" data-layer-content="powerPlants">
+        <div class="layers-entry power-plants-main-entry">
+          <div class="layers-entry-head">
+            <label class="layer-toggle" for="power-visible">
+              <input id="power-visible" type="checkbox" checked />
+              <span>显示全球电厂</span>
+            </label>
+            <span class="layers-flow-badge">约 3.5 万座</span>
+          </div>
+          <p class="panel-desc power-plants-panel-desc">点位颜色按燃料类型区分，点越大装机容量越高（按容量开方压缩，1 GW 的煤电不会把小水电完全盖住）。数据来自 World Resources Institute《Global Power Plant Database》，是 2019 年前后的容量快照，不含之后新建的电站。</p>
+
+          <label class="slider-label" for="power-opacity">
+            <span>透明度</span>
+            <span id="power-opacity-value">85%</span>
+          </label>
+          <input id="power-opacity" type="range" min="0" max="1" step="0.01" value="0.85" />
+          <label class="slider-label" for="power-size">
+            <span>点大小</span>
+            <span id="power-size-value">2.20</span>
+          </label>
+          <input id="power-size" type="range" min="0.5" max="8" step="0.1" value="2.2" />
+          <label class="slider-label" for="power-glow">
+            <span>光晕强度</span>
+            <span id="power-glow-value">1.10</span>
+          </label>
+          <input id="power-glow" type="range" min="0" max="3" step="0.05" value="1.1" />
+          <label class="slider-label" for="power-min-capacity">
+            <span>最低装机容量</span>
+            <span id="power-min-capacity-value">不限</span>
+          </label>
+          <input id="power-min-capacity" type="range" min="1" max="1000" step="5" value="1" />
+
+          <div class="quality-row">
+            <span>燃料筛选</span>
+            <button id="power-fuels-all" type="button">全选</button>
+          </div>
+          <div id="power-fuel-grid" class="power-fuel-grid" role="group" aria-label="燃料类型筛选"></div>
+
+          <p id="power-status" class="hint">全球电厂：准备加载…</p>
+          <p class="hint">数据：Global Power Plant Database, World Resources Institute（CC BY 4.0）· 页面运行时不联网。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="effects-panel" class="layers-panel effects-panel hidden" aria-label="动效">
+    <div class="layers-panel-header">
+      <div>
+        <div class="panel-kicker">MOTION EFFECTS</div>
+        <h2>动效</h2>
+      </div>
+      <button id="close-effects-panel" type="button" class="layers-close" aria-label="关闭动效面板">×</button>
+    </div>
+
+    <div class="layers-menu">
+      <nav class="layers-categories" aria-label="动效分类">
+        <button type="button" class="layers-category active" data-effect-category="scan">表面扫描</button>
+        <button type="button" class="layers-category" data-effect-category="orbit">轨道光环</button>
+
+        <button type="button" class="layers-category" data-effect-category="points">球面点阵</button>
+        <button type="button" class="layers-category" data-effect-category="countryFill">国家着色</button>
+        <button type="button" class="layers-category" data-effect-category="nightLights">夜间灯光</button>
+      </nav>
+      <div class="layers-submenus">
+        <div class="layers-submenu" data-effect-content="scan">
+          <div class="layers-entry layers-surface-scan-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="scan-visible">
+                <input id="scan-visible" type="checkbox" checked />
+                <span>表面扫描线</span>
+              </label>
+              <input id="scan-color" type="color" value="#8fe8ff" title="扫描线颜色" />
+            </div>
+
+            <label class="slider-label" for="scan-opacity">
+              <span>不透明度</span>
+              <span id="scan-opacity-value">75%</span>
+            </label>
+            <input id="scan-opacity" type="range" min="0" max="1" step="0.01" value="0.75" />
+
+            <label class="slider-label" for="scan-speed">
+              <span>扫描速度</span>
+              <span id="scan-speed-value">0.12</span>
+            </label>
+            <input id="scan-speed" type="range" min="0.01" max="0.5" step="0.01" value="0.12" />
+
+            <label class="slider-label" for="scan-rings">
+              <span>环线数量</span>
+              <span id="scan-rings-value">13</span>
+            </label>
+            <input id="scan-rings" type="range" min="4" max="300" step="1" value="13" />
+
+            <label class="slider-label" for="scan-line-width">
+              <span>线宽</span>
+              <span id="scan-line-width-value">1.5px</span>
+            </label>
+            <input id="scan-line-width" type="range" min="0" max="8" step="0.1" value="1.5" />
+
+            <label class="slider-label" for="scan-band-width">
+              <span>扫描带宽</span>
+              <span id="scan-band-width-value">0.025</span>
+            </label>
+            <input id="scan-band-width" type="range" min="0.005" max="0.15" step="0.005" value="0.025" />
+
+            <label class="slider-label" for="scan-trail">
+              <span>拖尾长度</span>
+              <span id="scan-trail-value">25%</span>
+            </label>
+            <input id="scan-trail" type="range" min="0" max="1" step="0.01" value="0.25" />
+
+            <p class="hint">线宽以像素计算；扫描带从北向南移动，未扫描到的环线保持隐藏，扫描位置亮度最高。</p>
+          </div>
+        </div>
+
+        <div class="layers-submenu hidden" data-effect-content="orbit">
+          <div class="layers-entry orbit-ring-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="orbit-visible">
+                <input id="orbit-visible" type="checkbox" checked />
+                <span>双环光点</span>
+              </label>
+            </div>
+
+            <p class="hint">显示千帆卫星时自动关闭，取消卫星后恢复原状态</p>
+
+            <div class="orbit-color-row">
+              <label for="orbit-ring-color">光环颜色</label>
+              <input id="orbit-ring-color" type="color" value="#6fd6ff" />
+            </div>
+
+            <label class="slider-label" for="orbit-ring-thickness">
+              <span>光环粗细</span>
+              <span id="orbit-ring-thickness-value">1.0×</span>
+            </label>
+            <input id="orbit-ring-thickness" type="range" min="0.2" max="3" step="0.05" value="1" />
+
+            <div class="orbit-angle-heading">A 环转动角度</div>
+            <label class="slider-label" for="orbit-angle-a-min">
+              <span>角度下限</span>
+              <span id="orbit-angle-a-min-value">-35°</span>
+            </label>
+            <input id="orbit-angle-a-min" type="range" min="-180" max="180" step="1" value="-35" />
+            <label class="slider-label" for="orbit-angle-a-max">
+              <span>角度上限</span>
+              <span id="orbit-angle-a-max-value">35°</span>
+            </label>
+            <input id="orbit-angle-a-max" type="range" min="-180" max="180" step="1" value="35" />
+
+            <div class="orbit-angle-heading">B 环转动角度</div>
+            <label class="slider-label" for="orbit-angle-b-min">
+              <span>角度下限</span>
+              <span id="orbit-angle-b-min-value">-60°</span>
+            </label>
+            <input id="orbit-angle-b-min" type="range" min="-180" max="180" step="1" value="-60" />
+            <label class="slider-label" for="orbit-angle-b-max">
+              <span>角度上限</span>
+              <span id="orbit-angle-b-max-value">60°</span>
+            </label>
+            <input id="orbit-angle-b-max" type="range" min="-180" max="180" step="1" value="60" />
+
+            <div class="orbit-color-row">
+              <label for="orbit-dot-color">光点颜色</label>
+              <input id="orbit-dot-color" type="color" value="#eaffff" />
+            </div>
+
+            <label class="slider-label" for="orbit-opacity">
+              <span>整体透明度</span>
+              <span id="orbit-opacity-value">85%</span>
+            </label>
+            <input id="orbit-opacity" type="range" min="0" max="1" step="0.01" value="0.85" />
+
+            <label class="slider-label" for="orbit-speed">
+              <span>动画速度</span>
+              <span id="orbit-speed-value">1.00×</span>
+            </label>
+            <input id="orbit-speed" type="range" min="0" max="3" step="0.01" value="1" />
+
+            <label class="slider-label" for="orbit-dot-count">
+              <span>每环光点数量</span>
+              <span id="orbit-dot-count-value">18</span>
+            </label>
+            <input id="orbit-dot-count" type="range" min="3" max="48" step="1" value="18" />
+
+            <label class="slider-label" for="orbit-dot-size">
+              <span>光点大小</span>
+              <span id="orbit-dot-size-value">6.0px</span>
+            </label>
+            <input id="orbit-dot-size" type="range" min="1" max="12" step="0.5" value="6" />
+
+            <p class="hint">两环在各自设定的角度区间内非周期摆动；角度绕地球竖直轴计算，发光点继续沿环流动。</p>
+          </div>
+        </div>
+
+        <div class="layers-submenu hidden" data-effect-content="points">
+          <div class="layers-entry layers-surface-points-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="surface-points-visible">
+                <input id="surface-points-visible" type="checkbox" checked />
+                <span>均匀球面点阵</span>
+              </label>
+              <input id="surface-points-color" type="color" value="#b9efff" title="球面点颜色" />
+            </div>
+
+            <label class="slider-label" for="surface-points-opacity">
+              <span>不透明度</span>
+              <span id="surface-points-opacity-value">65%</span>
+            </label>
+            <input id="surface-points-opacity" type="range" min="0" max="1" step="0.01" value="0.65" />
+
+            <label class="slider-label" for="surface-points-size">
+              <span>点大小</span>
+              <span id="surface-points-size-value">1.6px</span>
+            </label>
+            <input id="surface-points-size" type="range" min="0.5" max="6" step="0.1" value="1.6" />
+
+            <label class="slider-label" for="surface-points-count">
+              <span>点数量</span>
+              <span id="surface-points-count-value">30000</span>
+            </label>
+            <input id="surface-points-count" type="range" min="1000" max="120000" step="1000" value="30000" />
+
+            <label class="slider-label" for="surface-points-twinkle">
+              <span>闪烁强度</span>
+              <span id="surface-points-twinkle-value">20%</span>
+            </label>
+            <input id="surface-points-twinkle" type="range" min="0" max="1" step="0.01" value="0.2" />
+
+            <label class="slider-label" for="surface-points-twinkle-speed">
+              <span>闪烁速度</span>
+              <span id="surface-points-twinkle-speed-value">0.70×</span>
+            </label>
+            <input id="surface-points-twinkle-speed" type="range" min="0" max="3" step="0.01" value="0.7" />
+
+            <p class="hint">使用斐波那契球面分布；每个点面沿球面切向贴合，法线与球面法线一致，背面由地球深度遮挡。点大小以默认视角为基准，放大视角靠近地球时自动跟随放大。</p>
+          </div>
+        </div>
+
+        <div class="layers-submenu hidden" data-effect-content="countryFill">
+          <div class="layers-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="country-fill-visible">
+                <input id="country-fill-visible" type="checkbox" checked />
+                <span>国家着色</span>
+              </label>
+              <input id="country-fill-color" type="color" value="#ffffff" title="着色颜色" />
+            </div>
+
+            <p id="country-fill-status" class="hint">国家着色：等待生成国家面片</p>
+
+            <label class="slider-label" for="country-fill-min-opacity">
+              <span>透明度下限</span>
+              <span id="country-fill-min-opacity-value">3%</span>
+            </label>
+            <input id="country-fill-min-opacity" type="range" min="0" max="1" step="0.01" value="0.03" />
+
+            <label class="slider-label" for="country-fill-max-opacity">
+              <span>透明度上限</span>
+              <span id="country-fill-max-opacity-value">20%</span>
+            </label>
+            <input id="country-fill-max-opacity" type="range" min="0" max="1" step="0.01" value="0.2" />
+
+            <label class="slider-label" for="country-fill-speed">
+              <span>摆动速度</span>
+              <span id="country-fill-speed-value">0.35×</span>
+            </label>
+            <input id="country-fill-speed" type="range" min="0" max="2" step="0.01" value="0.35" />
+
+            <label class="slider-label" for="country-fill-randomness">
+              <span>随机程度</span>
+              <span id="country-fill-randomness-value">60%</span>
+            </label>
+            <input id="country-fill-randomness" type="range" min="0" max="1" step="0.01" value="0.6" />
+
+            <p class="hint">每个国家的透明度在下限与上限之间各自摆动：相位和频率由国名固定算出，所以刷新后还是同一批节奏，相邻国家不同步。着色面片比国界线低一层、球体与平面都跟随形变。</p>
+
+            <div class="color-actions">
+              <button id="country-fill-reload" type="button">重新生成国家面片</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="layers-submenu hidden" data-effect-content="nightLights">
+          <div class="layers-entry night-lights-entry">
+            <div class="layers-entry-head">
+              <label class="layer-toggle" for="night-lights-visible">
+                <input id="night-lights-visible" type="checkbox" checked />
+                <span>夜间城市灯光</span>
+              </label>
+              <input id="night-lights-color" type="color" value="#ffd9a0" title="夜间灯光颜色" />
+            </div>
+            <p class="hint">只在夜半球叠加城市灯光（NASA Black Marble 2012 年全球合成），白天一侧完全看不出来。每片灯光按自己的相位呼吸闪烁，整体还有一层很慢的明暗起伏；转到平面模式时淡出晨昏线、整张图均匀点亮。</p>
+
+            <label class="slider-label" for="night-lights-intensity">
+              <span>亮度</span>
+              <span id="night-lights-intensity-value">1.00</span>
+            </label>
+            <input id="night-lights-intensity" type="range" min="0.2" max="3" step="0.05" value="1" />
+            <label class="slider-label" for="night-lights-shimmer">
+              <span>闪烁强度</span>
+              <span id="night-lights-shimmer-value">45%</span>
+            </label>
+            <input id="night-lights-shimmer" type="range" min="0" max="1" step="0.01" value="0.45" />
+            <label class="slider-label" for="night-lights-speed">
+              <span>闪烁速度</span>
+              <span id="night-lights-speed-value">0.80</span>
+            </label>
+            <input id="night-lights-speed" type="range" min="0" max="3" step="0.05" value="0.8" />
+
+            <p id="night-lights-status" class="hint">夜间灯光：准备加载贴图…</p>
+            <p class="hint">贴图：NASA Earth Observatory「Black Marble」2012 年全球合成（公有领域）· 页面运行时不联网。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="download-progress" class="download-progress hidden" role="status" aria-live="polite">
+    <div class="download-progress-head">
+      <span id="download-progress-label">正在下载天地图 8K 贴图</span>
+      <strong id="download-progress-value">0 / 512</strong>
+    </div>
+    <div class="download-progress-track">
+      <div id="download-progress-bar"></div>
+    </div>
+    <a id="download-progress-link" class="download-progress-link hidden" href="#" download="tianditu-global-8k.jpg">点击保存 8K 贴图</a>
+  </div>
+
+  <div id="recording-toast" class="recording-toast hidden" role="status" aria-live="polite" data-tone="info">
+    <span class="recording-toast-dot" aria-hidden="true"></span>
+    <span id="recording-toast-text" class="recording-toast-text"></span>
+    <button id="recording-toast-action" type="button" class="recording-toast-action hidden">重新保存</button>
+    <button id="recording-toast-close" type="button" class="recording-toast-close" aria-label="关闭录屏提示">×</button>
+  </div>
+
+  <div id="hud" class="hud">
+    <button id="reset-view" type="button">重置视角</button>
+    <button id="save-default-view" type="button" title="把当前这个视角设为默认视角：以后刷新、点「重置视角」都回到这里">设为默认视角</button>
+    <button id="toggle-map-mode" type="button" title="左键拖动旋转，右键拖动平移，滚轮缩放">展开平面</button>
+    <button id="toggle-rotate" type="button">暂停旋转</button>
+    <button id="toggle-recording" type="button" title="录制系统屏幕（当前环境不支持时录制地球画面），结束录制后视频自动保存">录屏</button>
+    <button id="toggle-light-panel" type="button" aria-controls="light-panel" aria-expanded="false">光照调节</button>
+    <button id="toggle-halo-panel" type="button" aria-controls="halo-panel" aria-expanded="false">光晕</button>
+    <button id="toggle-cloud-panel" type="button" aria-controls="cloud-panel" aria-expanded="false">云层</button>
+    <button id="toggle-color-panel" type="button" aria-controls="color-panel" aria-expanded="false">地表配色</button>
+    <button id="toggle-country-panel" type="button" aria-controls="country-panel" aria-expanded="false">国界名称</button>
+    <button id="toggle-effects-panel" type="button" aria-controls="effects-panel" aria-expanded="false">动效</button>
+    <button id="toggle-template-panel" type="button" aria-controls="template-panel" aria-expanded="false">效果模板</button>
+  </div>
+
+  <div id="attribution" class="attribution">影像 © 项目本地全球贴图 / 天地图 · 海陆边界 Natural Earth · 地形 Mapzen / AWS Terrain Tiles · 人口 WorldPop 2020 / GHSL · 高铁线路与站点：项目本地数据 / OpenStreetMap · 风场 / 洋流 Open-Meteo（CC BY 4.0）· 电厂 WRI Global Power Plant Database v1.3.0（CC BY 4.0）· 夜间灯光 NASA Black Marble（2012）</div>
+  <div id="scene-status" class="scene-status">等待生成</div>
+
+  <section id="key-panel" class="panel">
+    <div class="panel-kicker">3D EARTH GENERATOR</div>
+    <h1>天地图地球</h1>
+    <p class="panel-desc">
+      默认读取 <code>tex/世界地图-卫星图实景.jpg</code>，作为一整张全球等距圆柱贴图渲染；取消勾选后切换回天地图 WMTS 分级瓦片。
+    </p>
+
+    <label for="key-input">天地图 Key</label>
+    <input id="key-input" type="text" autocomplete="off" spellcheck="false" placeholder="粘贴你的 tk（每次打开都需要重新填）" value="" />
+
+    <label class="source-mode" for="use-global-texture">
+      <input id="use-global-texture" type="checkbox" checked />
+      <span>使用 tex 全球贴图（单张纹理，不加载瓦片）</span>
+    </label>
+
+    <div class="quality-row">
+      <span>瓦片缩放细节上限</span>
+      <div class="quality-buttons" role="group" aria-label="瓦片缩放细节上限">
+        <button type="button" data-level="8">标准</button>
+        <button type="button" data-level="11" class="active">高清</button>
+        <button type="button" data-level="14">极致</button>
+      </div>
+    </div>
+
+    <button id="start-button" class="primary" type="button">生成地球</button>
+    <p id="error" class="error" role="alert"></p>
+    <p id="transport-hint" class="hint"></p>
+    <p class="hint">
+      全球贴图模式不需要 Key；切换为瓦片模式时再使用默认或自己的天地图 Key。请用鼠标滚轮在地球上缩放。
+    </p>
+  </section>
+
+  <section id="color-panel" class="panel color-panel hidden">
+    <div class="panel-kicker">SURFACE &amp; MATERIAL</div>
+    <h2>地表配色与材质</h2>
+
+    <div class="gradient-section">
+      <div class="gradient-header">
+        <span>陆地渐变</span>
+        <div class="gradient-header-actions">
+          <button id="zoom-land-gradient" type="button" class="zoom-stop">放大</button>
+          <button id="add-land-stop" type="button" class="add-stop">+ 添加颜色</button>
+        </div>
+      </div>
+      <div id="land-gradient-bar" class="gradient-bar">
+        <div id="land-gradient-handles" class="gradient-handles"></div>
+      </div>
+      <div class="stop-editor">
+        <input id="land-selected-color" type="color" value="#15271d" title="选中的颜色" />
+        <input id="land-selected-position" type="range" min="0" max="1" step="0.01" value="0" title="选中色标的位置" />
+        <span id="land-selected-position-value" class="stop-position">0%</span>
+        <button id="land-delete-stop" type="button" class="delete-stop">删除</button>
+      </div>
+    </div>
+
+    <div class="gradient-section">
+      <div class="gradient-header">
+        <span>海洋渐变</span>
+        <div class="gradient-header-actions">
+          <button id="zoom-ocean-gradient" type="button" class="zoom-stop">放大</button>
+          <button id="add-ocean-stop" type="button" class="add-stop">+ 添加颜色</button>
+        </div>
+      </div>
+      <div id="ocean-gradient-bar" class="gradient-bar">
+        <div id="ocean-gradient-handles" class="gradient-handles"></div>
+      </div>
+      <div class="stop-editor">
+        <input id="ocean-selected-color" type="color" value="#03182b" title="选中的颜色" />
+        <input id="ocean-selected-position" type="range" min="0" max="1" step="0.01" value="0" title="选中色标的位置" />
+        <span id="ocean-selected-position-value" class="stop-position">0%</span>
+        <button id="ocean-delete-stop" type="button" class="delete-stop">删除</button>
+      </div>
+    </div>
+
+    <p id="mask-status" class="hint">海陆边界：颜色识别</p>
+    <p class="hint">点击色标选中，左右拖动调整位置；双击渐变条可直接添加颜色。</p>
+
+    <label class="slider-label" for="gradient-strength">
+      <span>渐变强度</span>
+      <span id="gradient-strength-value">100%</span>
+    </label>
+    <input id="gradient-strength" type="range" min="0" max="1" step="0.01" value="1" />
+
+    <label class="slider-label" for="water-threshold">
+      <span>海洋识别（回退）</span>
+      <span id="water-threshold-value">0.020</span>
+    </label>
+    <input id="water-threshold" type="range" min="0" max="0.12" step="0.001" value="0.02" />
+
+    <h3 class="material-title">表面材质与地形</h3>
+    <div class="material-targets" role="group" aria-label="材质目标">
+      <button id="material-target-land" type="button" class="active">陆地</button>
+      <button id="material-target-ocean" type="button">海洋</button>
+    </div>
+    <div class="light-control-group material-control-group">
+      <div class="light-slider-grid">
+        <div class="light-slider">
+          <label class="slider-label" for="material-roughness">
+            <span>粗糙度</span>
+            <span id="material-roughness-value">0.55</span>
+          </label>
+          <input id="material-roughness" type="range" min="0" max="1" step="0.01" value="0.55" />
+        </div>
+
+        <div class="light-slider">
+          <label class="slider-label" for="material-specular">
+            <span>高光强度</span>
+            <span id="material-specular-value">0.45</span>
+          </label>
+          <input id="material-specular" type="range" min="0" max="1" step="0.01" value="0.45" />
+        </div>
+
+        <div class="light-slider">
+          <label class="slider-label" for="material-reflection">
+            <span>反射强度</span>
+            <span id="material-reflection-value">0.60</span>
+          </label>
+          <input id="material-reflection" type="range" min="0" max="2" step="0.01" value="0.6" />
+        </div>
+      </div>
+    </div>
+
+    <h3 class="material-title">平面底部纯色海洋</h3>
+    <div class="light-color-row">
+      <label for="flat-ocean-color">纯色海洋颜色</label>
+      <input id="flat-ocean-color" type="color" value="#4f93b1" />
+    </div>
+    <label class="slider-label" for="flat-ocean-opacity">
+      <span>纯色海洋透明度</span>
+      <span id="flat-ocean-opacity-value">95%</span>
+    </label>
+    <input id="flat-ocean-opacity" type="range" min="0" max="1" step="0.01" value="0.95" />
+    <label class="slider-label" for="flat-ocean-fade">
+      <span>底部海洋渐隐距离</span>
+      <span id="flat-ocean-fade-value">6.0</span>
+    </label>
+    <input id="flat-ocean-fade" type="range" min="0.5" max="12" step="0.1" value="6" />
+    <label class="slider-label" for="flat-ocean-edge-fade">
+      <span>纹理海洋四周渐隐</span>
+      <span id="flat-ocean-edge-fade-value">6%</span>
+    </label>
+    <input id="flat-ocean-edge-fade" type="range" min="0.01" max="0.3" step="0.01" value="0.06" />
+
+    <div class="light-slider terrain-bump-control">
+      <label class="slider-label" for="terrain-bump">
+        <span>陆地地形起伏</span>
+        <span id="terrain-bump-value">1.00</span>
+      </label>
+      <input id="terrain-bump" type="range" min="0" max="3" step="0.05" value="1" />
+    </div>
+    <div class="light-slider terrain-bump-control">
+      <label class="slider-label" for="terrain-bump-threshold">
+        <span>起伏高度阈值</span>
+        <span id="terrain-bump-threshold-value">0%</span>
+      </label>
+      <input id="terrain-bump-threshold" type="range" min="0" max="0.6" step="0.01" value="0" />
+    </div>
+
+        <p class="hint terrain-bump-note">提高阈值后，只有高于该高度的地形才产生起伏；放大后自动加载更高分辨率地形瓦片。</p>
+
+    <h3 class="material-title">平面网格</h3>
+    <div class="light-control-group">
+      <div class="light-slider-grid">
+        <div class="light-slider">
+          <label class="slider-label" for="flat-grid-size">
+            <span>网格单元尺寸</span>
+            <span id="flat-grid-size-value">3.2</span>
+          </label>
+          <input id="flat-grid-size" type="range" min="0.1" max="8" step="0.1" value="3.2" />
+        </div>
+
+        <div class="light-slider">
+          <label class="slider-label" for="flat-grid-opacity">
+            <span>网格透明度</span>
+            <span id="flat-grid-opacity-value">55%</span>
+          </label>
+          <input id="flat-grid-opacity" type="range" min="0" max="1" step="0.01" value="0.55" />
+        </div>
+      </div>
+    </div>
+
+    <div class="light-color-row">
+      <label for="flat-grid-color">网格颜色</label>
+      <input id="flat-grid-color" type="color" value="#ffffff" />
+    </div>
+    <p class="hint">平面模式下网格贴图位于两层海洋上方、陆地表面下方，并在远处渐隐。</p>
+<div class="color-actions">
+      <button id="gradient-toggle" type="button">关闭渐变</button>
+      <button id="color-reset" type="button">恢复默认</button>
+      <button id="material-reset" type="button">恢复默认材质</button>
+    </div>
+  </section>
+  <section id="gradient-zoom-panel" class="gradient-zoom-panel hidden" aria-label="渐变放大编辑">
+    <div class="gradient-zoom-header">
+      <h2 id="gradient-zoom-title">陆地渐变</h2>
+      <button id="gradient-zoom-close" class="gradient-zoom-close" type="button">关闭</button>
+    </div>
+    <div id="gradient-zoom-bar" class="gradient-bar gradient-bar-large">
+      <div id="gradient-zoom-handles" class="gradient-handles"></div>
+    </div>
+    <div class="gradient-zoom-editor">
+      <input id="gradient-zoom-color" type="color" value="#15271d" title="选中的颜色" />
+      <input id="gradient-zoom-position" type="range" min="0" max="1" step="0.001" value="0" title="选中色标的位置" />
+      <span id="gradient-zoom-position-value" class="stop-position">0%</span>
+      <button id="gradient-zoom-delete" type="button" class="delete-stop">删除</button>
+      <button id="gradient-zoom-add" type="button" class="add-stop">+ 添加颜色</button>
+    </div>
+  </section>
+  <section id="light-panel" class="panel light-panel hidden" aria-label="光照调节">
+    <div class="panel-kicker">LIGHT RIG</div>
+    <h2>光照调节</h2>
+    <p class="panel-desc light-panel-desc">
+      方向相对当前画面。旋转地球时，主光会保持在相同方位。
+    </p>
+
+    <div class="light-pad-layout">
+      <div
+        id="light-pad"
+        class="light-pad"
+        tabindex="0"
+        role="group"
+        aria-label="拖动设置主光方向和入射高度"
+        aria-describedby="light-pad-hint"
+      >
+        <span class="light-pad-label light-pad-label-top">上</span>
+        <span class="light-pad-label light-pad-label-right">右</span>
+        <span class="light-pad-label light-pad-label-bottom">下</span>
+        <span class="light-pad-label light-pad-label-left">左</span>
+        <span class="light-pad-front">正面光</span>
+        <span id="light-pad-handle" class="light-pad-handle" aria-hidden="true"></span>
+      </div>
+
+      <div class="light-readouts" aria-live="polite">
+        <div>
+          <span>方位</span>
+          <strong id="light-azimuth-value">-20° · 左上</strong>
+        </div>
+        <div>
+          <span>入射高度</span>
+          <strong id="light-elevation-value">30°</strong>
+        </div>
+      </div>
+    </div>
+
+    <p id="light-pad-hint" class="light-pad-hint">拖动圆点：中心为正面光，边缘为侧光。</p>
+
+    <label class="slider-label" for="light-azimuth">
+      <span>水平方位</span>
+      <span id="light-azimuth-readout">-20° · 左上</span>
+    </label>
+    <input id="light-azimuth" type="range" min="-180" max="180" step="1" value="-20" />
+
+    <label class="slider-label" for="light-elevation">
+      <span>入射高度</span>
+      <span id="light-elevation-readout">30°</span>
+    </label>
+    <input id="light-elevation" type="range" min="0" max="89" step="1" value="30" />
+
+    <div class="light-control-group">
+      <div class="light-slider-grid">
+        <div class="light-slider">
+          <label class="slider-label" for="light-intensity">
+            <span>主光强度</span>
+            <span id="light-intensity-value">2.70</span>
+          </label>
+          <input id="light-intensity" type="range" min="0" max="5" step="0.05" value="2.7" />
+        </div>
+
+        <div class="light-slider">
+          <label class="slider-label" for="light-fill-intensity">
+            <span>补光强度</span>
+            <span id="light-fill-intensity-value">0.30</span>
+          </label>
+          <input id="light-fill-intensity" type="range" min="0" max="2" step="0.05" value="0.3" />
+        </div>
+
+        <div class="light-slider">
+          <label class="slider-label" for="light-ambient-intensity">
+            <span>环境光</span>
+            <span id="light-ambient-intensity-value">0.24</span>
+          </label>
+          <input id="light-ambient-intensity" type="range" min="0" max="2" step="0.01" value="0.24" />
+        </div>
+
+        <div class="light-slider">
+          <label class="slider-label" for="light-exposure">
+            <span>曝光</span>
+            <span id="light-exposure-value">1.05</span>
+          </label>
+          <input id="light-exposure" type="range" min="0.5" max="2" step="0.01" value="1.05" />
+        </div>
+        <div class="light-slider light-slider-wide">
+          <label class="slider-label" for="light-terminator-softness">
+            <span>明暗过渡</span>
+            <span id="light-terminator-softness-value">50%</span>
+          </label>
+          <input
+            id="light-terminator-softness"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.5"
+            title="0% 为硬边，100% 为柔和过渡"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="light-control-group">
+      <div class="light-slider-grid">
+        <div class="light-slider">
+          <div class="slider-label">
+            <span>高光方位</span>
+            <span id="light-specular-azimuth-value">跟随主光 · 51°</span>
+          </div>
+          <p class="hint light-follow-hint">由主光水平方位自动决定</p>
+        </div>
+
+        <div class="light-slider">
+          <label class="slider-label" for="light-specular-elevation">
+            <span>高光高度</span>
+            <span id="light-specular-elevation-value">43°</span>
+          </label>
+          <input id="light-specular-elevation" type="range" min="0" max="89" step="1" value="43" />
+        </div>
+      </div>
+    </div>
+
+    <div class="light-color-row">
+      <label for="light-color">主光颜色</label>
+      <input id="light-color" type="color" value="#ffffff" />
+    </div>
+
+    <div class="light-color-row">
+      <label for="light-fill-color">补光颜色</label>
+      <input id="light-fill-color" type="color" value="#8fb7ff" />
+    </div>
+
+    <div class="light-color-row">
+      <label for="light-ambient-color">环境光颜色</label>
+      <input id="light-ambient-color" type="color" value="#7b99c0" />
+    </div>
+
+    <div class="light-color-row">
+      <label for="light-background-color">太空背景颜色</label>
+      <input id="light-background-color" type="color" value="#03060d" />
+    </div>
+
+    <p class="hint">球体与平面分别保存一套光照参数，切换模式时方位、高度、颜色和强度会随展开进度平滑过渡。</p>
+    <p class="hint">高光方位跟随主光水平方位，高光高度、粗糙度和高光强度仍可独立调节。</p>
+<div class="color-actions">
+      <button id="light-reset" type="button">恢复默认光照</button>
+    </div>
+  </section>
+  <section id="country-panel" class="panel country-panel hidden" aria-label="国界与名称">
+    <div class="panel-kicker">BORDERS & LABELS</div>
+    <h2>国界与名称</h2>
+    <p class="panel-desc country-panel-desc">
+      Natural Earth 国家边界与本地中国省级边界数据。中国边界、省界可与世界边界分别调色。
+    </p>
+
+    <div class="country-layer">
+      <div class="country-layer-header">
+        <label class="layer-toggle" for="country-world-visible">
+          <input id="country-world-visible" type="checkbox" checked />
+          <span>世界各国边界</span>
+        </label>
+        <input id="country-world-color" type="color" value="#55b8ff" title="世界边界颜色" />
+      </div>
+      <label class="slider-label" for="country-world-opacity">
+        <span>不透明度</span>
+        <span id="country-world-opacity-value">55%</span>
+      </label>
+      <input id="country-world-opacity" type="range" min="0" max="1" step="0.01" value="0.55" />
+    </div>
+
+    <div class="country-layer">
+      <div class="country-layer-header">
+        <label class="layer-toggle" for="country-china-visible">
+          <input id="country-china-visible" type="checkbox" checked />
+          <span>中国边界</span>
+        </label>
+        <input id="country-china-color" type="color" value="#ffd166" title="中国边界颜色" />
+      </div>
+      <label class="slider-label" for="country-china-opacity">
+        <span>不透明度</span>
+        <span id="country-china-opacity-value">95%</span>
+      </label>
+      <input id="country-china-opacity" type="range" min="0" max="1" step="0.01" value="0.95" />
+    </div>
+
+    <div class="country-layer">
+      <div class="country-layer-header">
+        <label class="layer-toggle" for="country-south-china-sea-visible">
+          <input id="country-south-china-sea-visible" type="checkbox" checked />
+          <span>南海十段线</span>
+        </label>
+        <input id="country-south-china-sea-color" type="color" value="#ff8a65" title="南海十段线颜色" />
+      </div>
+      <label class="slider-label" for="country-south-china-sea-opacity">
+        <span>不透明度</span>
+        <span id="country-south-china-sea-opacity-value">95%</span>
+      </label>
+      <input id="country-south-china-sea-opacity" type="range" min="0" max="1" step="0.01" value="0.95" />
+      <p id="country-south-china-sea-status" class="hint">十段线数据：准备加载…</p>
+    </div>
+
+    <div class="country-layer">
+      <div class="country-layer-header">
+        <label class="layer-toggle" for="country-provinces-visible">
+          <input id="country-provinces-visible" type="checkbox" checked />
+          <span>中国省级边界</span>
+        </label>
+        <input id="country-provinces-color" type="color" value="#7fe0ff" title="中国省级边界颜色" />
+      </div>
+      <label class="slider-label" for="country-provinces-opacity">
+        <span>不透明度</span>
+        <span id="country-provinces-opacity-value">72%</span>
+      </label>
+      <input id="country-provinces-opacity" type="range" min="0" max="1" step="0.01" value="0.72" />
+      <p id="country-provinces-status" class="hint">省界数据：准备加载…</p>
+    </div>
+
+    <div class="country-layer">
+      <div class="country-layer-header">
+        <label class="layer-toggle" for="country-labels-visible">
+          <input id="country-labels-visible" type="checkbox" checked />
+          <span>国家名称</span>
+        </label>
+        <input id="country-label-color" type="color" value="#f5fbff" title="国家名称颜色" />
+      </div>
+      <label class="slider-label" for="country-label-opacity">
+        <span>不透明度</span>
+        <span id="country-label-opacity-value">82%</span>
+      </label>
+      <input id="country-label-opacity" type="range" min="0" max="1" step="0.01" value="0.82" />
+
+      <label class="slider-label" for="country-label-size">
+        <span>名称大小</span>
+        <span id="country-label-size-value">12px</span>
+      </label>
+      <input id="country-label-size" type="range" min="2" max="22" step="1" value="12" />
+    </div>
+
+    <p id="country-status" class="hint">国界数据：准备加载…</p>
+    <p class="hint">英文国家名称沿球面排布，并与地球保持相同缩放比例；放大后显示更多。</p>
+    <p class="hint">国界和名称会跟随主光方向产生明暗变化，夜侧会自动变暗。</p>
+<div class="color-actions">
+      <button id="country-reset" type="button">恢复默认</button>
+    </div>
+  </section>
+  <section id="cloud-panel" class="panel cloud-panel hidden" aria-label="动态云层">
+    <div class="panel-kicker">CLOUD LAYER</div>
+    <h2>动态云层</h2>
+    <p class="panel-desc cloud-panel-desc">
+      云图已分割为独立连续云团。每个云团在一个周期内，云量覆盖度从可调的 0%–80% 低点平滑升到固定 100% 的高点，再从 100% 回落，因此每个云团每个周期都会完全消失一次；各云团相位错开，不会同时闪烁。整张云图同时自西向东移动；展开平面时，南极附近云层会自动渐隐。
+    </p>
+    <label class="layer-toggle" for="cloud-visible">
+      <input id="cloud-visible" type="checkbox" checked />
+      <span>显示动态云层</span>
+    </label>
+    <label class="layer-toggle" for="cloud-show-clump-ids">
+      <input id="cloud-show-clump-ids" type="checkbox" />
+      <span>显示云团编号（调试）</span>
+    </label>
+    <p class="hint">当前共 671 个云团；编号仅用于观察调整，不会保存到效果模板。</p>
+    <label class="slider-label" for="cloud-opacity">
+      <span>云层透明度</span>
+      <span id="cloud-opacity-value">62%</span>
+    </label>
+    <input id="cloud-opacity" type="range" min="0" max="1" step="0.01" value="0.62" />
+    <label class="slider-label" for="cloud-coverage">
+      <span>最低云量覆盖度</span>
+      <span id="cloud-coverage-value">54%</span>
+    </label>
+    <input id="cloud-coverage" type="range" min="0" max="0.8" step="0.01" value="0.54" />
+    <label class="slider-label" for="cloud-speed">
+      <span>移动速度</span>
+      <span id="cloud-speed-value">1.00×</span>
+    </label>
+    <input id="cloud-speed" type="range" min="0" max="5" step="0.05" value="1" />
+    <label class="slider-label" for="cloud-direction">
+      <span>移动方向</span>
+      <span id="cloud-direction-value">0°</span>
+    </label>
+    <input id="cloud-direction" type="range" min="0" max="360" step="1" value="0" />
+    <label class="slider-label" for="cloud-evolution">
+      <span>云系重组速度</span>
+      <span id="cloud-evolution-value">1.00×</span>
+    </label>
+    <input id="cloud-evolution" type="range" min="0" max="3" step="0.05" value="1" />
+    <label class="slider-label" for="cloud-scale">
+      <span>云团最低覆盖差异</span>
+      <span id="cloud-scale-value">20%</span>
+    </label>
+    <input id="cloud-scale" type="range" min="0" max="100" step="1" value="20" />
+    <label class="slider-label" for="cloud-softness">
+      <span>边缘柔和度</span>
+      <span id="cloud-softness-value">12%</span>
+    </label>
+    <input id="cloud-softness" type="range" min="0.02" max="1" step="0.01" value="0.12" />
+    <label class="slider-label" for="cloud-noise-scale">
+      <span>内部噪波尺度</span>
+      <span id="cloud-noise-scale-value">24</span>
+    </label>
+    <input id="cloud-noise-scale" type="range" min="2" max="80" step="1" value="24" />
+    <label class="slider-label" for="cloud-noise-influence">
+      <span>内部噪波影响</span>
+      <span id="cloud-noise-influence-value">16%</span>
+    </label>
+    <input id="cloud-noise-influence" type="range" min="0" max="0.5" step="0.01" value="0.16" />
+    <label class="slider-label" for="cloud-noise-speed">
+      <span>内部噪波速度</span>
+      <span id="cloud-noise-speed-value">1.00×</span>
+    </label>
+    <input id="cloud-noise-speed" type="range" min="0" max="10" step="0.05" value="1" />
+    <label class="slider-label" for="cloud-flat-edge">
+      <span>平面四周渐隐宽度</span>
+      <span id="cloud-flat-edge-value">12%</span>
+    </label>
+    <input id="cloud-flat-edge" type="range" min="0.01" max="0.3" step="0.01" value="0.12" />
+    <label class="slider-label" for="cloud-height">
+      <span>云层高度</span>
+      <span id="cloud-height-value">0.0000</span>
+    </label>
+    <input id="cloud-height" type="range" min="0" max="0.006" step="0.0001" value="0" />
+    <label class="slider-label" for="cloud-light-strength">
+      <span>明暗影响强度</span>
+      <span id="cloud-light-strength-value">75%</span>
+    </label>
+    <input id="cloud-light-strength" type="range" min="0" max="1" step="0.01" value="0.75" />
+    <div class="layers-entry-head">
+      <label class="slider-label" for="cloud-day-color">
+        <span>白天颜色</span>
+        <input id="cloud-day-color" type="color" value="#f4fbff" title="白天云层颜色" />
+      </label>
+      <label class="slider-label" for="cloud-night-color">
+        <span>夜晚颜色</span>
+        <input id="cloud-night-color" type="color" value="#526884" title="夜晚云层颜色" />
+      </label>
+    </div>
+    <div class="layers-entry-head">
+      <label class="slider-label" for="cloud-terminator-color">
+        <span>交界线颜色</span>
+        <input id="cloud-terminator-color" type="color" value="#ffd2a6" title="晨昏线云层颜色" />
+      </label>
+    </div>
+    <p id="cloud-status" class="hint">动态云层：本地纹理准备加载…</p>
+  </section>
+  <section id="halo-panel" class="panel halo-panel hidden" aria-label="多层光晕">
+    <div class="panel-kicker">ATMOSPHERE HALOS</div>
+    <h2>多层光晕</h2>
+    <p class="panel-desc halo-panel-desc">
+      每层光晕可选择向内或向外，并单独调色、调整半径和柔化。透明度会跟随主光方向，受光面更亮，背光面更淡。
+    </p>
+
+    <div class="gradient-section image-halo-section">
+      <div class="gradient-header">
+        <span>图片光晕 · 始终朝向镜头</span>
+        <div class="gradient-header-actions">
+          <button id="zoom-image-halo-gradient" type="button" class="zoom-stop">放大</button>
+          <button id="add-image-halo-stop" type="button" class="add-stop">+ 添加颜色</button>
+        </div>
+      </div>
+
+      <label class="layer-toggle image-halo-toggle">
+        <input id="image-halo-visible" type="checkbox" checked />
+        <span>显示图片光晕</span>
+      </label>
+
+      <label class="slider-label" for="image-halo-opacity">
+        <span>透明度</span>
+        <span id="image-halo-opacity-value">85%</span>
+      </label>
+      <input id="image-halo-opacity" type="range" min="0" max="1" step="0.01" value="0.85" />
+
+      <label class="slider-label" for="image-halo-scale">
+        <span>缩放</span>
+        <span id="image-halo-scale-value">100%</span>
+      </label>
+      <input id="image-halo-scale" type="range" min="0.5" max="2.5" step="0.01" value="1" />
+
+      <div id="image-halo-gradient-bar" class="gradient-bar">
+        <div id="image-halo-gradient-handles" class="gradient-handles"></div>
+      </div>
+
+      <div class="stop-editor">
+        <input id="image-halo-selected-color" type="color" value="#2b8cff" title="选中的颜色" />
+        <input id="image-halo-selected-position" type="range" min="0" max="1" step="0.01" value="0.5" title="选中色标的位置" />
+        <span id="image-halo-selected-position-value" class="stop-position">50%</span>
+        <button id="image-halo-delete-stop" type="button" class="delete-stop">删除</button>
+      </div>
+
+      <p class="hint">图片始终面向摄像机，图片亮度会映射到上面的多色渐变；透明度单独控制。</p>
+    </div>
+
+    <div id="halo-layers" class="halo-layers"></div>
+
+    <button id="add-halo-layer" type="button" class="add-stop halo-add-layer">+ 新增光晕层</button>
+    <p class="hint">光照响应为 0% 时整圈均匀；为 100% 时只有受光面保留最强光晕。</p>
+<div class="color-actions">
+      <button id="halo-reset" type="button">恢复默认光晕</button>
+    </div>
+  </section>
+  <section id="template-panel" class="panel template-panel hidden" aria-label="地球效果模板">
+    <div class="panel-kicker">EARTH STYLE TEMPLATES</div>
+    <h2>地球效果模板</h2>
+    <p class="panel-desc template-panel-desc">
+      保存当前地表配色、材质、地形起伏、平面网格、光晕、动态云层、表面扫描动效、国家着色、国界和名称设置。光照参数、人口/交通/攻击/航班图层及其倒影参数、视角、地图模式和数据缓存不会写入模板。
+    </p>
+
+    <div class="template-save-row">
+      <input id="template-name-input" type="text" maxlength="40" placeholder="模板名称，可留空" autocomplete="off" />
+      <button id="template-save-button" type="button">保存为新模板</button>
+    </div>
+    <button id="template-update-button" class="template-update-button" type="button" disabled>更新当前模板</button>
+    <button id="template-cloud-sync" class="template-update-button" type="button">当前云层参数同步到全部模板</button>
+    <button id="template-country-fill-sync" class="template-update-button" type="button">当前国家着色同步到全部模板</button>
+    <p class="hint">应用或保存一个模板后，调整参数，再点“更新”即可覆盖该模板；云层参数、国家着色参数都可以单独同步到全部模板。</p>
+
+    <div id="template-list" class="template-list" aria-live="polite"></div>
+    <p id="template-status" class="hint">还没有保存模板。</p>
+<div class="color-actions">
+      <button id="template-clear-all" type="button">清空全部模板</button>
+    </div>
+  </section>
+  <section id="loading-panel" class="panel loading hidden" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <h2 id="loading-title">正在连接天地图</h2>
+    <p id="status">准备中…</p>
+    <div class="progress-track">
+      <div id="progress-bar"></div>
+    </div>
+    <p id="progress-text"></p>
+  </section>
+
+  <section id="boot-error" class="panel hidden">
+    <div class="panel-kicker">BOOT ERROR</div>
+    <h2>Three.js 加载失败</h2>
+    <p class="panel-desc">
+      页面没能从 CDN 加载 Three.js。请检查网络，或在 index.html 中切换 import map 的 CDN 地址。
+    </p>
+  </section>
+
+  <script>
+    window.setTimeout(function () {
+      if (!window.__earthBooted) {
+        document.getElementById('boot-error').classList.remove('hidden');
+      }
+    }, 8000);
+  </script>
+  <script type="module" src="./src/layer-prune.js?v=layer-prune-3"></script>
+  <script type="module" src="./src/demo-config.js?v=demo-1"></script>
+  <script type="module" src="./src/main.js?v=key-not-stored-1"></script>
+  <script type="module" src="./src/ui-slider-fill.js?v=slider-fill-2"></script>
+  <script type="module" src="./src/screen-recorder-ui.js?v=screen-recorder-3"></script>
+  <script type="module" src="./src/attribution-fit.js?v=attribution-fit-2"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

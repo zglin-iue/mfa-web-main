@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "timezone": "UTC",
+  "mode": "historical-sample",
+  "badge": "离线历史样本",
+  "notice": "所有数据保存在本地；切换到日期时只读取对应 JSON 文件。",
+  "days": [
+    {
+      "id": "sample-01",
+      "label": "历史计划样本 A",
+      "file": "sample-01.json",
+      "durationSeconds": 86400
+    },
+    {
+      "id": "sample-02",
+      "label": "历史计划样本 B",
+      "file": "sample-02.json",
+      "durationSeconds": 86400
+    },
+    {
+      "id": "sample-03",
+      "label": "历史计划样本 C",
+      "file": "sample-03.json",
+      "durationSeconds": 86400
+    }
+  ]
+}

@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/dev-preflight.js",
+    "dev": "pnpm run build:earth-mars && node scripts/dev-preflight.js",
     "build:agent-data": "node scripts/build-trade-map-agent-index.mjs",
-    "build:3d-map": "pnpm -C 410globeMapGd build",
-    "build": "pnpm run build:3d-map && next build",
+    "build:earth-mars": "pnpm -C earth-mars build",
+    "build": "pnpm run build:earth-mars && next build",
     "start": "next start",
     "lint": "eslint"
   },
@@ -49,6 +49,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

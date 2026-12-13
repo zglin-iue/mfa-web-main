@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN" data-mfa-home="true">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#040e1c" />
+    <meta name="description" content="全球原材料碳溯源平台：从原材料开采到回收利用，覆盖全球贸易路线分析。" />
+    <title>全球原材料碳溯源平台 | 首页</title>
+    <link rel="icon" type="image/png" href="./media/earth-card.png" />
+    <link rel="stylesheet" href="/assets/fonts.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#worlds">Skip to planet explorer</a>
+    <main>
+      <div class="stage" id="top">
+        <div class="sky" data-planet="earth" aria-hidden="true" style="background-image:url('/media/earth-still.png')"></div>
+        <div class="ui">
+          <header class="navbar">
+            <div class="navrow" data-open="false">
+              <a class="logo" href="#top" aria-label="SpaceEdu home">space<i>edu</i></a>
+              <nav class="links" id="site-nav">
+                <a href="#worlds" aria-current="page">Planets</a>
+                <a href="#course">The course</a>
+                <a href="#journey">Our approach</a>
+                <a class="enroll" href="#enroll">Start learning</a>
+              </nav>
+              <button class="burger" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">
+                <span></span><span></span><span></span>
+              </button>
+            </div>
+          </header>
+          <div class="copy">
+            <div class="col eyebrow"><span class="ent-mask"><span class="ent-line">PLANET</span></span></div>
+            <h1 class="col title"><span class="ent-mask"><span class="ent-line">Tracing the<br />transformation</span></span></h1>
+            <div class="col rule"><span></span></div>
+            <p class="col lede">“Nothing is lost, nothing is created, everything is transformed.”</p>
+            <div class="col cta">
+              <button class="planet planet-l" type="button" data-slot="l" data-planet="venus" aria-label="Show VENUS">
+                <img data-planet="earth" alt="" src="/media/earth-card.png" />
+                <img data-planet="venus" alt="" src="/media/venus-card.png" class="is-shown" />
+                <img data-planet="mars" alt="" src="/media/mars-card.png" />
+              </button>
+              <button class="planet planet-r" type="button" data-slot="r" data-planet="mars" aria-label="Show MARS">
+                <img data-planet="earth" alt="" src="/media/earth-card.png" />
+                <img data-planet="venus" alt="" src="/media/venus-card.png" />
+                <img data-planet="mars" alt="" src="/media/mars-card.png" class="is-shown" />
+              </button>
+              <a href="/trade-map" target="_top" aria-label="开始探索贸易地图">开始探索</a>
+              <span class="label label-l">VENUS</span>
+              <span class="label label-r">MARS</span>
+            </div>
+          </div>
+        </div>
+        <a class="scroll" href="#worlds" aria-label="Explore the rest of the page">
+          <svg viewBox="0 0 26 33" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M13 1.5V31.5M1.9 20.4 13 31.5l11.1-11.1" stroke="#fff" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" />
+          </svg>
+        </a>
+        <div class="planet-interaction" tabindex="0" role="group" aria-roledescription="interactive planet" aria-label="earth. Drag to spin. Arrow keys rotate; Home resets the view." hidden></div>
+      </div>
+
+      <section class="page-section worlds-section" id="worlds" aria-labelledby="worlds-title">
+        <div class="section-wrap">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker"><span>01</span> THE NEIGHBORHOOD</p>
+              <h2 id="worlds-title">A world of wonder.<br />And worlds beyond.</h2>
+            </div>
+            <p class="section-intro">Begin with the place we call home.<br />Then get to know the extraordinary<br class="desktop-break" /> worlds right next door.</p>
+          </div>
+          <div class="world-grid">
+            <article class="world-card world-earth">
+              <a href="#top" data-explore="earth" aria-label="Explore Earth in 3D">
+                <div class="world-art"><span class="world-coordinate">03 / SOLAR SYSTEM</span><span class="world-orbit" aria-hidden="true"></span><img loading="lazy" width="256" height="256" alt="" src="/media/earth-card.png" /></div>
+                <div class="world-copy"><p class="world-category">THE LIVING PLANET</p><h3>Earth</h3><p>Blue oceans. Shifting clouds.<br />A remarkable place to belong.</p><span class="world-link">Get to know our home <span class="circle-arrow" aria-hidden="true">↗</span></span></div>
+              </a>
+            </article>
+            <article class="world-card world-venus">
+              <a href="#top" data-explore="venus" aria-label="Explore Venus in 3D">
+                <div class="world-art"><span class="world-coordinate">02 / SOLAR SYSTEM</span><span class="world-orbit" aria-hidden="true"></span><img loading="lazy" width="256" height="256" alt="" src="/media/venus-card.png" /></div>
+                <div class="world-copy"><p class="world-category">BEHIND THE CLOUDS</p><h3>Venus</h3><p>A familiar size.<br />An entirely different world.</p><span class="world-link">Look a little closer <span class="circle-arrow" aria-hidden="true">↗</span></span></div>
+              </a>
+            </article>
+            <article class="world-card world-mars">
+              <a href="#top" data-explore="mars" aria-label="Explore Mars in 3D">
+                <div class="world-art"><span class="world-coordinate">04 / SOLAR SYSTEM</span><span class="world-orbit" aria-hidden="true"></span><img loading="lazy" width="256" height="256" alt="" src="/media/mars-card.png" /></div>
+                <div class="world-copy"><p class="world-category">THE NEXT HORIZON</p><h3>Mars</h3><p>Rust-red landscapes.<br />Questions waiting to be explored.</p><span class="world-link">Meet the red planet <span class="circle-arrow" aria-hidden="true">↗</span></span></div>
+              </a>
+            </article>
+          </div>
+          <p class="section-footnote"><span class="tiny-star" aria-hidden="true">✦</span> Pick a planet above. Take it for a spin. Follow your curiosity.</p>
+        </div>
+      </section>
+
+      <section class="page-section course-section" id="course" aria-labelledby="course-title">
+        <div class="section-wrap course-grid">
+          <div class="course-art" aria-hidden="true">
+            <div class="orbital-grid"></div><div class="course-orbit orbit-one"></div><div class="course-orbit orbit-two"></div><div class="course-orbit orbit-three"></div><span class="orbit-point"></span>
+            <p class="art-coordinate">A CHANGE IN PERSPECTIVE</p><img class="course-earth" loading="lazy" width="400" height="400" alt="" src="/media/earth-card.png" />
+            <span class="art-cross cross-one">+</span><span class="art-cross cross-two">+</span>
+            <div class="art-caption"><span>EARTH</span><span>Our first classroom.</span></div>
+          </div>
+          <div class="course-copy">
+            <p class="section-kicker"><span>02</span> A CLOSER LOOK</p>
+            <h2 id="course-title">Go beyond<br />the surface.</h2>
+            <p class="section-intro">There’s more to a planet than a beautiful view. Discover the stories, systems, and small details that make a world what it is.</p>
+            <div class="course-modules">
+              <details open><summary><span class="module-number">01</span><span>A world in motion</span><span class="module-toggle" aria-hidden="true"></span></summary><p>Follow Earth’s rotation from daylight into darkness. Start to see the familiar rhythm of a day from an entirely new angle.</p></details>
+              <details><summary><span class="module-number">02</span><span>The air around us</span><span class="module-toggle" aria-hidden="true"></span></summary><p>Look at the atmosphere as part of the planet. Compare Earth’s sky with the thick clouds of Venus and the thin air of Mars.</p></details>
+              <details><summary><span class="module-number">03</span><span>Reading a planet’s story</span><span class="module-toggle" aria-hidden="true"></span></summary><p>Look for clues in colors, clouds, and landscapes. Connect what you can see from space with what makes each world different.</p></details>
+            </div>
+            <button class="text-link" type="button" data-lesson="earth">Take a first look <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section journey-section" id="journey" aria-labelledby="journey-title">
+        <div class="section-wrap">
+          <div class="centered-heading"><p class="section-kicker"><span>03</span> MADE FOR CURIOUS MINDS</p><h2 id="journey-title">Big questions.<br />Small, fascinating steps.</h2><p class="section-intro">You don’t need to know where to start.<br />Just bring your sense of wonder.</p></div>
+          <ol class="journey-steps">
+            <li><div class="step-top"><span class="step-number">01</span><span class="step-dot" aria-hidden="true"></span></div><h3>Choose your world.</h3><p>Start close to home or follow a fascination. Every planet offers a different way in.</p><span class="step-tag">FOLLOW YOUR CURIOSITY</span></li>
+            <li><div class="step-top"><span class="step-number">02</span><span class="step-dot" aria-hidden="true"></span></div><h3>Change your perspective.</h3><p>Turn a planet in your hands. Look closely. Let what you notice lead to your next question.</p><span class="step-tag">LEARN BY EXPLORING</span></li>
+            <li><div class="step-top"><span class="step-number">03</span><span class="step-dot" aria-hidden="true"></span></div><h3>Connect the dots.</h3><p>Explore a short lesson and try a question. Build understanding, one discovery at a time.</p><span class="step-tag">MAKE DISCOVERIES YOUR OWN</span></li>
+          </ol>
+          <div class="curiosity-note"><span class="tiny-star" aria-hidden="true">✦</span><p>No telescope required.<span> Just a little curiosity.</span></p><a class="text-link" href="#enroll">Let’s begin <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </section>
+
+      <section class="page-section enroll-section" id="enroll" aria-labelledby="enroll-title">
+        <div class="enroll-orbits" aria-hidden="true"><i></i><i></i><i></i><span>✦</span></div>
+        <div class="section-wrap enroll-content">
+          <p class="section-kicker"><span>04</span> YOUR JOURNEY STARTS HERE</p>
+          <h2 id="enroll-title">Make room for<br />a little <span>wonder.</span></h2>
+          <p class="section-intro">Some journeys begin with a single question.<br />Yours starts with a world.</p>
+          <form class="start-form">
+            <fieldset class="world-picker"><legend>Where would you like to begin?</legend>
+              <label><input type="radio" name="starting-world" value="earth" checked /><span><i class="picker-dot earth-dot"></i>Earth</span></label>
+              <label><input type="radio" name="starting-world" value="venus" /><span><i class="picker-dot venus-dot"></i>Venus</span></label>
+              <label><input type="radio" name="starting-world" value="mars" /><span><i class="picker-dot mars-dot"></i>Mars</span></label>
+            </fieldset>
+            <button class="pill-button" type="submit">START LEARNING <span aria-hidden="true">↗</span></button>
+            <p class="enroll-note">A free first lesson. A whole new perspective.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="section-wrap footer-top"><div><a class="footer-logo" href="#top" aria-label="SpaceEdu home">space<span>edu</span></a><p>A little closer to the universe.</p></div><nav aria-label="Footer"><a href="#worlds">The planets</a><a href="#course">The course</a><a href="#journey">Our approach</a></nav><a class="back-to-orbit" href="#top">Back to orbit <span aria-hidden="true">↑</span></a></div>
+      <div class="section-wrap footer-bottom"><span>Made for the endlessly curious.</span><a href="./credits.txt" target="_blank" rel="noopener">Image credits ↗</a></div>
+    </footer>
+
+    <dialog class="lesson-dialog" aria-labelledby="lesson-title">
+      <button class="dialog-close" type="button" aria-label="Close lesson">×</button>
+      <p class="section-kicker" id="lesson-kicker"></p><h2 id="lesson-title"></h2><div class="lesson-reading" id="lesson-reading"></div>
+      <div class="lesson-quiz"><p class="world-category">A LITTLE DISCOVERY</p><h3 id="lesson-question"></h3><div id="lesson-answers" class="lesson-answers"></div><p class="lesson-feedback" role="status" aria-live="polite"></p></div>
+      <div class="lesson-footer"><a class="text-link" id="lesson-source" target="_blank" rel="noopener">Explore more at NASA <span aria-hidden="true">↗</span></a><button class="text-link" type="button" data-close-lesson>Keep exploring <span aria-hidden="true">→</span></button></div>
+    </dialog>
+  </body>
+</html>

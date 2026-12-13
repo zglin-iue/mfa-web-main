@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const IFRAME_SRC = '/3d-map-assets/index.html?v=vue-ui-panel-20260622-scene-center';
+const IFRAME_SRC = '/earth-demo/index.html';
 const LOAD_TIMEOUT_MS = 15000;
 
 export default function GlobeMapApp() {
@@ -50,14 +50,14 @@ export default function GlobeMapApp() {
             LOADING
           </div>
           <p className="mt-2 text-sm text-gray-400">
-            正在加载 3D Map 可视化模块…
+            正在加载 3D 地球…
           </p>
         </div>
       )}
       <iframe
         ref={iframeRef}
         src={IFRAME_SRC}
-        title="3D Map"
+        title="3D地球"
         className="w-full h-full border-0"
         allow="autoplay"
       />

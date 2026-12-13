@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useEffect, useCallback, useState } from "react";
 import * as d3 from "d3";
-import { geoNaturalEarth1, geoPath, geoCentroid, geoGraticule } from "d3-geo";
+import { geoNaturalEarth1, geoPath, geoCentroid, geoGraticule } from "d3";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import {
   BarChart3, CalendarIcon, ChevronDown, Globe2, Minus, Move, Plus,

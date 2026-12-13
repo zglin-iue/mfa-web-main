@@ -1,4 +1,4 @@
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Options, SetData } from "@/lib/interface";
 import OperateView from "@/lib/operateView";
 import {

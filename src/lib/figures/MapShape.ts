@@ -17,7 +17,7 @@ import {
   MeshBasicMaterial,
 } from "three";
 import { Feature, Position } from "geojson";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { lon2xyz } from "@/lib/utils/math";
 import Delaunator from "delaunator";
 import MapStore from "@/lib/store/mapStore";

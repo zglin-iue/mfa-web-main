@@ -1,0 +1,220 @@
+:root {
+  --gutter: 25;
+  --vshift: 0px;
+}
+
+.copy {
+  transform: translateY(var(--vshift));
+}
+
+.col {
+  left: 0;
+  right: calc(var(--gutter) * var(--u));
+  width: auto;
+}
+
+.col.lede {
+  left: 0;
+  width: auto;
+  max-width: none;
+}
+
+.planet-l {
+  width: calc(143 * var(--u));
+  left: calc(-69.5 * var(--u));
+  top: calc(-38.3 * var(--u));
+}
+
+.planet-r {
+  width: calc(143 * var(--u));
+  right: calc(-64.7 * var(--u));
+  top: calc(-40.6 * var(--u));
+}
+
+.label.label-l {
+  left: calc(111 * var(--u));
+}
+
+.label.label-r {
+  right: calc(104 * var(--u));
+}
+
+.scroll {
+  margin-left: calc((-48 - (var(--gutter) / 2)) * var(--u));
+  bottom: calc(68 * var(--u));
+}
+
+@media (min-width: 580px) and (max-width: 1030px) and (min-height: 621px) {
+  :root {
+    --gutter: 0;
+    --u: min(max(min(.85px, calc(100vh / 780)), min(calc(100vw / 900), calc(100vh / 1163))), 1.15px);
+    --dh-px: calc(1120 * var(--u));
+    --vshift: calc(max(0px, (100vh - var(--dh-px)) * .38));
+  }
+
+  @supports (height: 100dvh) {
+    :root {
+      --u: min(max(min(.85px, calc(100dvh / 780)), min(calc(100vw / 900), calc(100dvh / 1163))), 1.15px);
+      --vshift: calc(max(0px, (100dvh - var(--dh-px)) * .38));
+    }
+  }
+
+  .col.lede {
+    max-width: calc(620 * var(--u));
+    margin-inline: auto;
+    text-wrap: pretty;
+  }
+
+  .col.lede br {
+    display: none;
+  }
+
+  .label.label-r {
+    right: calc(116 * var(--u));
+  }
+}
+
+@media (max-width: 579px), (max-height: 620px) {
+  :root {
+    --gutter: 0;
+    --u: max(min(.92px, calc(100vh / 620)), min(calc(100vw / 430), calc(100vh / 880)));
+    --dh-px: calc(880 * var(--u));
+    --vshift: calc(max(0px, (100vh - var(--dh-px)) * .34));
+  }
+
+  @supports (height: 100dvh) {
+    :root {
+      --u: max(min(.92px, calc(100dvh / 620)), min(calc(100vw / 430), calc(100dvh / 880)));
+      --vshift: calc(max(0px, (100dvh - var(--dh-px)) * .34));
+    }
+  }
+
+  .copy {
+    padding-top: calc(56 * var(--u));
+  }
+
+  .col {
+    position: static;
+    width: 100%;
+    right: auto;
+  }
+
+  h1.title {
+    font-size: calc(86 * var(--u));
+    margin-top: calc(15 * var(--u));
+  }
+
+  .rule {
+    margin-top: calc(20 * var(--u));
+    padding-right: 0;
+  }
+
+  .col.lede {
+    margin-top: calc(19 * var(--u));
+    max-width: calc(400 * var(--u));
+    text-wrap: balance;
+  }
+
+  .col.lede br {
+    display: none;
+  }
+
+  .cta {
+    position: relative;
+    margin-top: calc(32 * var(--u));
+  }
+
+  .label {
+    font-size: calc(16 * var(--u));
+    letter-spacing: calc(4 * var(--u));
+  }
+
+  .label.label-l {
+    left: calc(56 * var(--u));
+  }
+
+  .label.label-r {
+    right: calc(60 * var(--u));
+  }
+
+  .planet-l {
+    width: calc(89 * var(--u));
+    left: calc(-44.5 * var(--u));
+    top: calc(-17 * var(--u));
+  }
+
+  .planet-r {
+    width: calc(89 * var(--u));
+    right: calc(-44.5 * var(--u));
+    top: calc(-18.3 * var(--u));
+  }
+
+  .scroll {
+    width: calc(74 * var(--u));
+    height: calc(74 * var(--u));
+    margin-left: calc(-37 * var(--u));
+    bottom: calc(49 * var(--u));
+  }
+
+  .scroll svg {
+    width: calc(15.5 * var(--u));
+    height: calc(19.5 * var(--u));
+  }
+}
+
+@media (max-height: 620px) {
+  :root {
+    --u: max(min(.85px, calc(100vh / 470)), min(calc(100vw / 640), calc(100vh / 560)));
+    --dh-px: calc(560 * var(--u));
+    --vshift: 0px;
+  }
+
+  @supports (height: 100dvh) {
+    :root {
+      --u: max(min(.85px, calc(100dvh / 470)), min(calc(100vw / 640), calc(100dvh / 560)));
+    }
+  }
+
+  .copy {
+    padding-top: calc(26 * var(--u));
+  }
+
+  h1.title {
+    font-size: calc(64 * var(--u));
+    margin-top: calc(8 * var(--u));
+  }
+
+  .rule {
+    margin-top: calc(12 * var(--u));
+  }
+
+  .col.lede {
+    margin-top: calc(12 * var(--u));
+  }
+
+  .cta {
+    margin-top: calc(20 * var(--u));
+  }
+}
+
+@media (min-width: 821px) and (max-height: 660px) {
+  .copy {
+    transform: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .label {
+    top: calc(100% + 34 * var(--u));
+    transform: none;
+    font-size: calc(15 * var(--u));
+  }
+
+  .label.label-l {
+    left: calc(6 * var(--u));
+  }
+
+  .label.label-r {
+    right: calc(6 * var(--u));
+  }
+}

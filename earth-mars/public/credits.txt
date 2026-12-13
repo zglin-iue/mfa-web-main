@@ -1,0 +1,11 @@
+Planet textures by Solar System Scope (https://www.solarsystemscope.com/textures/).
+Licensed under Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+Earth day map, Earth clouds, Mars, and Venus atmosphere. Original texture files;
+colors, illumination, and atmospheric effects are adjusted at render time.
+
+Three.js is licensed under MIT. See https://github.com/mrdoob/three.js/blob/dev/LICENSE.
+
+The planet cards and fallback stills are copied from the reference website's
+public image URLs. The reference credits page describes them as user-supplied,
+but does not state a separate reuse license.

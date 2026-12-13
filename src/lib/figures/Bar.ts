@@ -10,7 +10,7 @@ import {
   Vector3,
 } from "three";
 import { lon2xyz } from "@/lib/utils/math";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export default class Bar {
   private readonly _config: StoreConfig;
