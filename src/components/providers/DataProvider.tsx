@@ -50,7 +50,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState(2024);
   const shouldLoadData = pathname
-    ? pathname.startsWith('/trade-map') || pathname.startsWith('/dashboard')
+    ? pathname.startsWith('/trade-map') ||
+      pathname.startsWith('/dashboard') ||
+      pathname.startsWith('/3d-map')
     : false;
 
   useEffect(() => {

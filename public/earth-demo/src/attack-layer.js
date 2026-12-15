@@ -669,6 +669,86 @@ function addAttackTubeCenterAttribute(geometry, curve) {
   );
 }
 
+export function createAttackStyledRoute({
+  source,
+  target,
+  globeLonOffset = 0,
+  normalizedDistance = 0.5,
+  lineWidth = DEFAULT_LINE_WIDTH,
+  seed = 0.21,
+  uniforms,
+  curveSettings = DEFAULT_CURVE_SETTINGS
+}) {
+  const settings = normalizeCurveSettings(curveSettings);
+  const sourcePosition = lonLatToVec3(
+    source.lng,
+    source.lat,
+    1.008,
+    globeLonOffset
+  );
+  const targetPosition = lonLatToVec3(
+    target.lng,
+    target.lat,
+    1.008,
+    globeLonOffset
+  );
+  const sourceDirection = sourcePosition.clone().normalize();
+  const targetDirection = targetPosition.clone().normalize();
+  const angle = Math.acos(
+    THREE.MathUtils.clamp(sourceDirection.dot(targetDirection), -1, 1)
+  );
+  const distance = THREE.MathUtils.clamp(normalizedDistance, 0, 1);
+  const curve = new AttackArcCurve({
+    sourceDirection,
+    targetDirection,
+    sourceRadius: sourcePosition.length(),
+    targetRadius: targetPosition.length(),
+    angle,
+    arcHeight: THREE.MathUtils.lerp(
+      settings.nearArcHeight,
+      settings.farArcHeight,
+      distance
+    ),
+    startAngle: THREE.MathUtils.lerp(
+      settings.nearTakeoffAngle,
+      settings.farTakeoffAngle,
+      distance
+    ) * DEG2RAD,
+    endAngle: THREE.MathUtils.lerp(
+      settings.nearLandingAngle,
+      settings.farLandingAngle,
+      distance
+    ) * DEG2RAD
+  });
+  const approximateLength =
+    curve.angle * (curve.sourceRadius + curve.targetRadius) * 0.5 +
+    curve.arcHeight;
+  const endpointFade = THREE.MathUtils.clamp(
+    0.014 / Math.max(approximateLength, 1e-4),
+    0.008,
+    0.06
+  );
+  const geometry = new THREE.TubeGeometry(
+    curve,
+    56,
+    Math.max(0.0006, Number(lineWidth) || DEFAULT_LINE_WIDTH),
+    5,
+    false
+  );
+  addAttackTubeCenterAttribute(geometry, curve);
+  const flatCurve = createFlatAttackCurve(curve, globeLonOffset);
+  const material = createLineMaterial(
+    uniforms,
+    seed,
+    endpointFade,
+    flatCurve
+  );
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.renderOrder = 5.6;
+  mesh.frustumCulled = false;
+  return { curve, flatCurve, geometry, material, mesh };
+}
+
 function buildLineMeshes(
   lineGroup,
   uniforms,

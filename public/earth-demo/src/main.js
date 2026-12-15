@@ -9,13 +9,14 @@ import { createWorldPopulationDensityPoints } from './world-population-density-p
 import { createWorldCityHotspots } from './world-city-hotspots.js?v=20261021-city-hotspots-23';
 import { createCloudLayer } from './cloud-layer.js?v=20261022-cloud-id-labels-3';
 import { createCommunicationSatelliteLayer } from './communication-satellite-layer.js?v=gradient-map-1';
-import { createAttackLayer, getAttackReferenceInfo } from './attack-layer.js?v=20261021-002';
+import { createAttackLayer, getAttackReferenceInfo } from './attack-layer.js?v=attack-style-1';
 import { createFlightLayer } from './flight-layer.js?v=airport-pillar-1';
 import { createEarthquakeLayer } from './earthquake-layer.js?v=quake-tail-window-1';
 import { createTyphoonLayer } from './typhoon-layer.js?v=typhoon-focus-2';
 import { createFlowLayer, FLOW_DENSITY_PRESETS } from './flow-layer.js?v=flow-layer-2';
 import { createPowerPlantLayer, POWER_FUEL_PALETTE } from './power-plant-layer.js?v=power-plant-layer-15';
 import { createNightLightsEffect } from './night-lights.js?v=night-lights-5';
+import { createTradeFlowLayer } from './trade-flow-layer.js?v=trade-flow-3';
 import {
   createSubmarineCableLayer,
   sanitizeSubmarineCableSettings,
@@ -1682,6 +1683,11 @@ let attackAnimationTime = 0;
 let attackAnimationPaused = false;
 let attackEffectLayer = null;
 let attackReflectionLayer = null;
+let tradeFlowLayer = null;
+let hoveredTradeRouteId = null;
+let lastTradeHoverMessageAt = 0;
+let tradeCameraTransition = null;
+let pendingTradeCountryFocus = null;
 let flightSettings = readSavedFlightSettings();
 let flightLayer = null;
 let flightManifest = null;
@@ -2898,6 +2904,95 @@ attackEffectLayer = createAttackLayer({
   splitUniform: gradientUniforms.uSplit
 });
 scene.add(attackEffectLayer.group);
+
+tradeFlowLayer = createTradeFlowLayer({
+  globeLonOffset: GLOBE_LON_OFFSET,
+  lineGradientTexture: attackLineLut.texture,
+  flowGradientTexture: attackFlowLut.texture,
+  morphUniform: gradientUniforms.uMorph,
+  splitUniform: gradientUniforms.uSplit,
+  settings: attackSettings
+});
+scene.add(tradeFlowLayer.group);
+
+function postTradeBridgeMessage(type, payload = {}) {
+  if (window.parent === window) return;
+  window.parent.postMessage(
+    { channel: 'trade-globe', type, ...payload },
+    window.location.origin
+  );
+}
+
+window.addEventListener('message', (event) => {
+  if (event.source !== window.parent || event.origin !== window.location.origin) return;
+  const message = event.data;
+  if (!message || message.channel !== 'trade-globe') return;
+
+  if (message.type === 'routes') {
+    tradeFlowLayer.setRoutes(Array.isArray(message.routes) ? message.routes : []);
+    tradeFlowLayer.setFocusedCountry(
+      message.focusedCountry || null,
+      message.focusedCoordinate || null
+    );
+    if (message.focus) focusTradeCountry(message.focus);
+  } else if (message.type === 'focus-country') {
+    focusTradeCountry(message.country);
+  } else if (message.type === 'set-hover') {
+    tradeFlowLayer.setHoveredRoute(message.routeId || null);
+  }
+});
+
+postTradeBridgeMessage('ready');
+
+function updateTradeRouteHover(event) {
+  if (!tradeFlowLayer) return;
+  const now = performance.now();
+  if (now - lastTradeHoverMessageAt < 28) return;
+  lastTradeHoverMessageAt = now;
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  const routeId = tradeFlowLayer.pickRoute(
+    event.clientX,
+    event.clientY,
+    camera,
+    rect,
+    gradientUniforms.uMorph.value
+  );
+  if (routeId !== hoveredTradeRouteId) {
+    hoveredTradeRouteId = routeId;
+    tradeFlowLayer.setHoveredRoute(routeId);
+  }
+  postTradeBridgeMessage('route-hover', {
+    routeId,
+    x: event.clientX - rect.left,
+    y: event.clientY - rect.top
+  });
+}
+
+function clearTradeRouteHover() {
+  hoveredTradeRouteId = null;
+  tradeFlowLayer?.setHoveredRoute(null);
+  postTradeBridgeMessage('route-hover', { routeId: null });
+}
+
+renderer.domElement.addEventListener('pointermove', updateTradeRouteHover);
+renderer.domElement.addEventListener('pointerleave', clearTradeRouteHover);
+renderer.domElement.addEventListener('pointercancel', clearTradeRouteHover);
+renderer.domElement.addEventListener('click', (event) => {
+  const rect = renderer.domElement.getBoundingClientRect();
+  const routeId = tradeFlowLayer?.pickRoute(
+    event.clientX,
+    event.clientY,
+    camera,
+    rect,
+    gradientUniforms.uMorph.value
+  ) || null;
+  postTradeBridgeMessage('route-select', {
+    routeId,
+    x: event.clientX - rect.left,
+    y: event.clientY - rect.top
+  });
+});
 
 attackReflectionLayer = createAttackLayer({
   globeLonOffset: GLOBE_LON_OFFSET,
@@ -5578,6 +5673,8 @@ function animate() {
 
   if (mapTransition) {
     updateMapTransition(now);
+  } else if (tradeCameraTransition) {
+    updateTradeCameraTransition(now);
   } else {
     controls.update();
     enforceFlatCamera();
@@ -5588,6 +5685,12 @@ function animate() {
   updateSurfacePointsAnimation(delta);
   updateCountryFillAnimation(delta);
   updateAttackAnimation(delta);
+  tradeFlowLayer?.update(
+    delta,
+    gradientUniforms.uMorph.value,
+    attackSettings,
+    attackAnimationTime
+  );
   updateFlightAnimation(delta);
   updateEarthquakeAnimation(delta);
   updateTyphoonAnimation(delta);
@@ -11352,6 +11455,11 @@ function updateFlightAnimation(delta) {
 function updateAttackAnimation(delta) {
   if (!attackAnimationPaused) attackAnimationTime += delta;
   if (!attackEffectLayer) return;
+  if (window.parent !== window) {
+    attackEffectLayer.group.visible = false;
+    if (attackReflectionLayer) attackReflectionLayer.group.visible = false;
+    return;
+  }
   if (!layerMasterStates.attack) {
     attackEffectLayer.group.visible = false;
     if (attackReflectionLayer) {
@@ -19596,12 +19704,92 @@ function updateMapTransition(now) {
     enforceFlatCamera();
     mapModeButton.textContent = finishedMode === 'flat' ? '回到球体' : '展开平面';
     toggleRotateButton.disabled = finishedMode === 'flat';
+
+    if (pendingTradeCountryFocus) {
+      const pendingFocus = pendingTradeCountryFocus;
+      pendingTradeCountryFocus = null;
+      focusTradeCountry(pendingFocus);
+    }
   }
 }
 function setCameraToLonLat(lon, lat, distance) {
   camera.position.copy(lonLatToVec3(lon, lat, distance));
   controls.target.set(0, 0, 0);
   controls.update();
+}
+
+function focusTradeCountry(country) {
+  if (!country || !Number.isFinite(Number(country.lon)) || !Number.isFinite(Number(country.lat))) {
+    return;
+  }
+
+  const focus = {
+    code: typeof country.code === 'string' ? country.code : null,
+    lon: Number(country.lon),
+    lat: Number(country.lat)
+  };
+
+  if (mapTransition || mapModePreparing) {
+    pendingTradeCountryFocus = focus;
+    return;
+  }
+
+  if (mapMode !== 'globe' || gradientUniforms.uMorph.value > 1e-3) {
+    pendingTradeCountryFocus = focus;
+    void setMapMode('globe');
+    return;
+  }
+
+  const fromPosition = camera.position.clone();
+  const fromTarget = controls.target.clone();
+  const currentDistance = fromPosition.distanceTo(fromTarget);
+  const toDistance = THREE.MathUtils.clamp(
+    Math.min(currentDistance, 2.7),
+    1.55,
+    4.2
+  );
+  const toPosition = lonLatToVec3(focus.lon, focus.lat, toDistance);
+  const toTarget = new THREE.Vector3(0, 0, 0);
+
+  tradeCameraTransition = {
+    start: performance.now(),
+    duration: 1100,
+    fromPosition,
+    toPosition,
+    fromTarget,
+    toTarget,
+    controlsEnabled: controls.enabled,
+    autoRotate: controls.autoRotate
+  };
+  controls.enabled = false;
+  controls.autoRotate = false;
+}
+
+function updateTradeCameraTransition(now) {
+  const transition = tradeCameraTransition;
+  if (!transition) return;
+
+  const t = Math.min(1, (now - transition.start) / transition.duration);
+  const eased = t * t * t * (t * (t * 6 - 15) + 10);
+  setCameraOnMapOrbit(
+    transition.fromPosition,
+    transition.toPosition,
+    transition.fromTarget,
+    transition.toTarget,
+    eased,
+    camera.position,
+    controls.target
+  );
+  camera.lookAt(controls.target);
+
+  if (t >= 1) {
+    camera.position.copy(transition.toPosition);
+    controls.target.copy(transition.toTarget);
+    tradeCameraTransition = null;
+    controls.enabled = transition.controlsEnabled;
+    controls.autoRotate = transition.autoRotate;
+    controls.update();
+  }
 }
 
 /* ---------------------------------------------------------------- 视角 · 默认视角 */

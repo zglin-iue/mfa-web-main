@@ -16,6 +16,11 @@ import TradeMapExportStructurePanel from "./TradeMapExportStructurePanel";
 import TradeMapChatWidget from "./TradeMapChatWidget";
 import { ISO3_TO_LABEL } from "@/lib/iso3-labels";
 import countryCentroids from "../../../public/data/country-centroids.json";
+import {
+  aggregateBilateralTradeFlows,
+  TRADE_PRODUCT_LABELS as ENGLISH_TO_CHINESE,
+  type AggregatedTradeFlow,
+} from "@/lib/trade-flow-data";
 
 // ── Circular Progress Component ──────────────────────────────────────
 
@@ -209,30 +214,6 @@ function getQuadraticBezierPoint(
 const MAP_ANIMATION_FRAME_MS = 1000 / 60;
 
 // ── Table options for country panel ──────────────────────────────────
-
-const ENGLISH_TO_CHINESE: Record<string, string> = {
-  AL_BAUXITE: '铝土矿',
-  AL_ALUMINA: '氧化铝',
-  AL_PRIMARY: '原铝',
-  AL_SECONDARY: '再生铝',
-  AL_SCRAP_NEW: '新废铝',
-  AL_SCRAP_OLD: '旧废铝',
-  AL_SEMI_CAST: '铝铸件',
-  AL_SEMI_EXTRUDED: '铝挤压材',
-  AL_SEMI_SHEET: '铝板片带材',
-  AL_SEMI_FOIL: '铝箔',
-  AL_SEMI_FORGING: '铝锻件',
-  AL_SEMI_WIRE: '铝线材',
-  AL_SEMI_CONDUCTOR: '铝导体',
-  AL_SEMI_POWDER: '铝粉',
-  'Machinery Equipment': '机械设备',
-  'Electrical Engineering': '电气设备',
-  Transportation: '交通运输',
-  'Building Construction': '建筑业',
-  'Consumer Durables': '耐用消费品',
-  'Containers Packaging': '容器包装',
-  Others: '其他',
-};
 
 const TABLE_OPTIONS = [
   { value: "table3", label: "生产结构", icon: Factory },
@@ -721,16 +702,7 @@ type PartnerPanelData = {
 
 // ── Aggregated flow for map rendering ────────────────────────────────
 
-interface ProductDetail { qty: number; emissions: number; }
-
-interface AggFlow {
-  exporter: string;
-  importer: string;
-  totalQty: number;
-  totalEmissions: number;
-  products: string[];
-  /** Per-product breakdown so hover card can show filtered values */
-  productBreakdown: Record<string, ProductDetail>;
+interface AggFlow extends AggregatedTradeFlow {
   /** Get active value based on selected field */
   getActiveValue: () => number;
   /** Get active product value based on selected field */
@@ -1053,106 +1025,39 @@ export default function TradeMap() {
   }, [setCountryTable]);
 
   // ── Build aggregated flows from table 6 ──
-  const allBilateralFlows: AggFlow[] = useMemo(() => {
-    const byPair = new Map<string, AggFlow>();
-    bilateralFlowsAll
-      .filter(r =>
-        r.year === selectedYear &&
-        !EXCLUDED_ROUTE_COUNTRIES.has(r.exporter_location_code) &&
-        !EXCLUDED_ROUTE_COUNTRIES.has(r.importer_location_code)
-      )
-      .forEach(r => {
-        const key = `${r.exporter_location_code}|${r.importer_location_code}`;
-        const product = r["product_id / sector"];
-        const existing = byPair.get(key);
-        if (existing) {
-          existing.totalQty += r.export_qty_eq_t;
-          existing.totalEmissions += r.embodied_exports_kgco2e;
-          if (!existing.products.includes(product))
-            existing.products.push(product);
-          // Accumulate per-product breakdown
-          const bd = existing.productBreakdown[product] || { qty: 0, emissions: 0 };
-          bd.qty += r.export_qty_eq_t;
-          bd.emissions += r.embodied_exports_kgco2e;
-          existing.productBreakdown[product] = bd;
-        } else {
-          byPair.set(key, {
-            exporter: r.exporter_location_code,
-            importer: r.importer_location_code,
-            totalQty: r.export_qty_eq_t,
-            totalEmissions: r.embodied_exports_kgco2e,
-            products: [product],
-            productBreakdown: { [product]: { qty: r.export_qty_eq_t, emissions: r.embodied_exports_kgco2e } },
-            getActiveValue: function() { return selectedDataField === 'emissions' ? this.totalEmissions : this.totalQty; },
-            getActiveProductValue: function(productId: string) {
-              const detail = this.productBreakdown[productId];
-              if (!detail) return 0;
-              return selectedDataField === 'emissions' ? detail.emissions : detail.qty;
-            }
-          });
-        }
-      });
-    // Add methods to all flows
-    return Array.from(byPair.values()).map(flow => ({
+  const allBilateralFlows: AggFlow[] = useMemo(() =>
+    aggregateBilateralTradeFlows(bilateralFlowsAll, {
+      year: selectedYear,
+      excludedCountries: EXCLUDED_ROUTE_COUNTRIES,
+    }).map((flow) => ({
       ...flow,
-      getActiveValue: function() { return selectedDataField === 'emissions' ? this.totalEmissions : this.totalQty; },
+      getActiveValue: function() {
+        return selectedDataField === 'emissions' ? this.totalEmissions : this.totalQty;
+      },
       getActiveProductValue: function(productId: string) {
         const detail = this.productBreakdown[productId];
         if (!detail) return 0;
         return selectedDataField === 'emissions' ? detail.emissions : detail.qty;
-      }
-    }));
-  }, [bilateralFlowsAll, selectedYear, selectedDataField]);
+      },
+    })),
+  [bilateralFlowsAll, selectedYear, selectedDataField]);
 
   // Calculate all-years aggregated flows (2005-2024)
-  const allBilateralFlowsAllYears = useMemo(() => {
-    const byPair = new Map<string, AggFlow>();
-    bilateralFlowsAll
-      .filter(r =>
-        !EXCLUDED_ROUTE_COUNTRIES.has(r.exporter_location_code) &&
-        !EXCLUDED_ROUTE_COUNTRIES.has(r.importer_location_code)
-      )
-      .forEach(r => {
-      const key = `${r.exporter_location_code}|${r.importer_location_code}`;
-      const product = r["product_id / sector"];
-      const existing = byPair.get(key);
-      if (existing) {
-        existing.totalQty += r.export_qty_eq_t;
-        existing.totalEmissions += r.embodied_exports_kgco2e;
-        if (!existing.products.includes(product))
-          existing.products.push(product);
-        const bd = existing.productBreakdown[product] || { qty: 0, emissions: 0 };
-        bd.qty += r.export_qty_eq_t;
-        bd.emissions += r.embodied_exports_kgco2e;
-        existing.productBreakdown[product] = bd;
-      } else {
-        byPair.set(key, {
-          exporter: r.exporter_location_code,
-          importer: r.importer_location_code,
-          totalQty: r.export_qty_eq_t,
-          totalEmissions: r.embodied_exports_kgco2e,
-          products: [product],
-          productBreakdown: { [product]: { qty: r.export_qty_eq_t, emissions: r.embodied_exports_kgco2e } },
-          getActiveValue: function() { return selectedDataField === 'emissions' ? this.totalEmissions : this.totalQty; },
-          getActiveProductValue: function(productId: string) {
-            const detail = this.productBreakdown[productId];
-            if (!detail) return 0;
-            return selectedDataField === 'emissions' ? detail.emissions : detail.qty;
-          }
-        });
-      }
-      });
-    // Add methods to all flows
-    return Array.from(byPair.values()).map(flow => ({
+  const allBilateralFlowsAllYears: AggFlow[] = useMemo(() =>
+    aggregateBilateralTradeFlows(bilateralFlowsAll, {
+      excludedCountries: EXCLUDED_ROUTE_COUNTRIES,
+    }).map((flow) => ({
       ...flow,
-      getActiveValue: function() { return selectedDataField === 'emissions' ? this.totalEmissions : this.totalQty; },
+      getActiveValue: function() {
+        return selectedDataField === 'emissions' ? this.totalEmissions : this.totalQty;
+      },
       getActiveProductValue: function(productId: string) {
         const detail = this.productBreakdown[productId];
         if (!detail) return 0;
         return selectedDataField === 'emissions' ? detail.emissions : detail.qty;
-      }
-    }));
-  }, [bilateralFlowsAll, selectedDataField]);
+      },
+    })),
+  [bilateralFlowsAll, selectedDataField]);
 
   // Year selection state
   const [viewMode, setViewMode] = useState<'single' | 'all'>('single');
